@@ -3,6 +3,8 @@ title: "Storage Backends"
 section: "guides/uploads"
 order: 20
 description: "Configure FileSystem, S3, and Memory storage for file uploads"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # Storage Backends

@@ -3,6 +3,8 @@ title: "Callbacks"
 section: "guides/models/grant"
 order: 40
 description: "Lifecycle hooks and callback methods in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Callbacks

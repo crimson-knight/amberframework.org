@@ -3,6 +3,9 @@ title: "Mica on Stock Crystal"
 section: "guides/fast-from-the-start"
 order: 10
 description: "Which Mica regex features work with the stock Crystal compiler and which need crystal-alpha"
+written_for: {crystal_alpha: 1.21.0-incremental-8}
+written_on: 2026-11-22
+cites: [1.21.0-incremental-6, 2.0.0, 0.2.0]
 ---
 
 # Mica on Stock Crystal
@@ -36,7 +39,7 @@ or later, where Mica is the default engine for both.
 The `mica` shard requires Crystal `>= 1.21.0, < 2.0.0`. Mica became
 crystal-alpha's default `Regex` and `YAML` engine in the tagged release
 `1.21.0-incremental-6`; the `agent-crystal` Homebrew formula installs
-`1.21.0-incremental-8`. Releases before `1.21.0-incremental-6` run `Regex` on
+`{{release:crystal_alpha}}`. Releases before `1.21.0-incremental-6` run `Regex` on
 PCRE2 and `YAML` on libyaml by default.
 
 ## Add the shard

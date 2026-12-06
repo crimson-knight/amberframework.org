@@ -4,6 +4,8 @@ section: "guides/models"
 order: 10
 is_section: true
 description: "The ActiveRecord-style ORM included in Amber V2 web applications"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Grant ORM

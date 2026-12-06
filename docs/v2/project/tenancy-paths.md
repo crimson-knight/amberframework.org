@@ -3,6 +3,8 @@ title: "One app, several organizations"
 section: "project"
 order: 60
 description: "Choosing shared-table or PostgreSQL schema tenancy with Grant"
+written_for: {amber_cli: 2.0.7}
+written_on: 2026-10-12
 ---
 
 # One app, several organizations

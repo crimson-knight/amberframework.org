@@ -3,6 +3,8 @@ title: "File Attachments"
 section: "guides/uploads"
 order: 10
 description: "Attaching single and multiple files to Grant models"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # File Attachments

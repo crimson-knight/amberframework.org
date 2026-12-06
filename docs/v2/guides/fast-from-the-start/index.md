@@ -4,6 +4,9 @@ section: "guides"
 order: 88
 is_section: true
 description: "The compiler, regex patterns, settings and build flags that give an Amber V2 app its best speed and memory from day one"
+written_for: {amber: 2.0.0-beta.12, amber_cli: 2.0.12, crystal_alpha: 1.21.0-incremental-8}
+written_on: 2026-11-22
+cites: [2.0.0-beta.11, 2.0.0-beta.10, 2.0.0-beta.7, 2.0.11, 1.21.0-incremental-6, 0.2.0]
 ---
 
 # Fast from the Start
@@ -105,7 +108,7 @@ engine instead of linking PCRE2. The app's own spec suite passed on both
 engines: 370 examples, 0 failures.
 
 Mica is the default from crystal-alpha 1.21.0-incremental-6; the
-`agent-crystal` Homebrew formula installs 1.21.0-incremental-8. To run one
+`agent-crystal` Homebrew formula installs {{release:crystal_alpha}}. To run one
 engine on its C library again, build with `-Duse_pcre2` (Regex on PCRE2) or
 `-Duse_libyaml` (YAML on libyaml); the app then links that library, where it
 is built and where it runs. `-Duse_mica` is still accepted. On the stock
@@ -463,7 +466,7 @@ results kept beside the report:
 - Mica as the default `Regex` and `YAML` engine, and the `-Duse_pcre2` and
   `-Duse_libyaml` opt-outs: crystal-alpha 1.21.0-incremental-6 release notes
   (crimson-knight/crystal#19). The `agent-crystal` Homebrew formula pins
-  1.21.0-incremental-8.
+  {{release:crystal_alpha}}.
 - Amber's own [performance guide](https://github.com/amberframework/amber/blob/v2-dev/docs/guides/performance.md)
   (amberframework/amber#1471).
 - Real-app Mica results (built with `-Duse_mica`): the Scribe license server

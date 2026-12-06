@@ -4,6 +4,9 @@ section: "guides"
 order: 30
 is_section: true
 description: "Build and serve fingerprinted Amber V2 assets with exact file and deployment boundaries"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10, asset_pipeline: 0.37.1}
+written_on: 2026-11-07
+cites: [0.37.0, 2.0.6]
 ---
 
 # Asset Pipeline

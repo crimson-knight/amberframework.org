@@ -3,6 +3,8 @@ title: "Transactions"
 section: "guides/models/grant"
 order: 60
 description: "Database transactions and locking strategies in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Transactions

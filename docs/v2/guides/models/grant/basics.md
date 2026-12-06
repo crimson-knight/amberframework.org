@@ -3,6 +3,8 @@ title: "Models and Columns"
 section: "guides/models/grant"
 order: 10
 description: "Defining models, columns, and data types in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Models and Columns

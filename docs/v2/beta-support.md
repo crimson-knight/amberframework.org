@@ -2,13 +2,16 @@
 title: "Beta Support"
 section: ""
 order: 20
-description: "Supported platforms and feature boundaries for Amber 2.0.0-beta.10"
+description: "Supported platforms and feature boundaries for Amber {{release:amber}}"
+written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
+cites: [2.0.6]
 ---
 
 # Amber V2 Beta Support
 
 **Status checked November 7, 2026.** Amber Framework
-[`2.0.0-beta.10`](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.10) is the latest V2 framework release. Its
+[`{{release:amber}}`]({{release:amber.url}}) is the latest V2 framework release. Its
 request path uses no regex engine, so a JSON API built on it links no PCRE2. XML
 request bodies are opt-in through Mica. Amber CLI `2.0.10` generates applications
 pinned to `2.0.0-beta.10`. Amber `1.5.0`
@@ -93,11 +96,11 @@ must test against the server versions they deploy.
 
 ## Versions
 
-- Amber V2 framework beta: [`2.0.0-beta.10`](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.10) — published November 7, 2026, and the version Amber CLI `2.0.10` pins in new applications
-- Amber CLI: `2.0.10` — published November 7, 2026
-- Minecart: `2025.11.25.9` — published November 7, 2026
-- Asset Pipeline: `0.37.1` — published November 6, 2026
-- Grant: `0.23.4`, pinned by commit by Amber CLI `2.0.10`
+- Amber V2 framework beta: [`{{release:amber}}`]({{release:amber.url}}) — published {{release:amber.date}}
+- Amber CLI: [`{{release:amber_cli}}`]({{release:amber_cli.url}}) — published {{release:amber_cli.date}}
+- Minecart: [`{{release:minecart}}`]({{release:minecart.url}}) — published {{release:minecart.date}}
+- Asset Pipeline: [`{{release:asset_pipeline}}`]({{release:asset_pipeline.url}}) — published {{release:asset_pipeline.date}}
+- Grant: [`{{release:grant}}`]({{release:grant.url}}) — published {{release:grant.date}}
 - Micrate: `0.16.0-beta.1`, embedded and pinned by Amber CLI `2.0.10`
 - Amber final 1.x release (deprecated): `1.5.0` — published August 1, 2026
 - Crystal: `>= 1.20.0, < 2.0`

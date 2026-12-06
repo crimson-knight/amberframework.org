@@ -4,6 +4,9 @@ section: ""
 order: 80
 is_section: true
 description: "Upgrade an Amber 1.x application to the Amber 2.0 web-framework core"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.6}
+written_on: 2026-11-07
+cites: [2.0.0-beta.5]
 ---
 
 # Migration Guide: Amber 1.x to 2.0
@@ -18,7 +21,7 @@ The standalone Amber CLI is independent from this runtime upgrade. Install or
 update it when you want V2 generators; an existing application can change its
 framework shard without being regenerated.
 
-> Amber [`2.0.0-beta.10`](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.10) is the latest framework release. Since
+> Amber [`{{release:amber}}`]({{release:amber.url}}) is the latest framework release. Since
 > `2.0.0-beta.5` the framework core and the new ECR web template are
 > release-gated with Grant, Micrate, and SQLite. Existing applications do not have
 > to replace a working ORM to adopt the framework beta. Gemma, Asset Pipeline,

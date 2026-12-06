@@ -3,6 +3,8 @@ title: "Security Features"
 section: "guides/models/grant"
 order: 70
 description: "Encrypted attributes, secure tokens, and signed IDs in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Security Features

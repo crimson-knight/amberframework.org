@@ -3,6 +3,8 @@ title: "Schema Basics"
 section: "guides/schema-api"
 order: 10
 description: "Field types, constraints, sources, and relationships in Amber V2 schemas"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
 ---
 
 # Schema basics

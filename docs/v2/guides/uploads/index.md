@@ -4,6 +4,9 @@ section: "guides"
 order: 50
 is_section: true
 description: "File attachment toolkit for Crystal applications"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
+cites: [0.6.5]
 ---
 
 # File Uploads with Gemma

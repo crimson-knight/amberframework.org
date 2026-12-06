@@ -3,6 +3,8 @@ title: "Associations"
 section: "guides/models/grant"
 order: 20
 description: "Defining relationships between models in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Associations

@@ -3,6 +3,8 @@ title: "Querying"
 section: "guides/models/grant"
 order: 50
 description: "Finding and filtering data with Grant's fluent query interface"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Querying

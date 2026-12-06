@@ -4,6 +4,8 @@ section: "guides"
 order: 25
 is_section: true
 description: "Pluggable session storage and pub/sub messaging in Amber 2.0"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # Adapter System

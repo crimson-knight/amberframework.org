@@ -3,6 +3,8 @@ title: "Import Maps"
 section: "guides/assets"
 order: 10
 description: "Map browser-native JavaScript modules through Amber's fingerprinted asset manifest"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Import Maps

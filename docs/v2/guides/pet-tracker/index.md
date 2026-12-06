@@ -4,6 +4,9 @@ section: "guides"
 order: 5
 is_section: true
 description: "Build and test a complete Amber V2 app with Grant, Micrate, SQLite, HTML, JSON, ECR, local CSS, and import maps"
+written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
+cites: [2.0.6]
 ---
 
 # Build a Pet Tracker

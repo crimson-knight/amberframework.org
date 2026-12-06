@@ -3,6 +3,8 @@ title: "Validation and Migration"
 section: "guides/schema-api"
 order: 20
 description: "Automatic schema enforcement, response contracts, and gradual V1 migration"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
 ---
 
 # Validation and migration

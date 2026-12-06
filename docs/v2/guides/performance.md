@@ -3,6 +3,9 @@ title: "Performance"
 section: "guides"
 order: 90
 description: "Amber V2 benchmark results, methodology, limits, and reproduction evidence"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
+cites: [0.4.4, 2.0.0-beta.4]
 ---
 
 # Performance

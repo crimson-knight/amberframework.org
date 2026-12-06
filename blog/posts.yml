@@ -8,6 +8,8 @@ category: Release
 character: Amber
 character_image: characters/amber-id-original-studio.webp
 summary: The next V2 beta keeps legacy validation working while adding automatic typed request and response contracts, OpenAPI 3.1, CBOR, COSE, and measured costs on a $4 server.
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
 ---
 title: "We Reran Amber V2's Router on a $4 DigitalOcean Droplet"
 file: blog/2026/08/13/amber-v2-router-on-a-four-dollar-droplet.md
@@ -19,6 +21,9 @@ category: Performance
 character: Grant
 character_image: characters/grant-id-original-studio.webp
 summary: A controlled beta.4-versus-0.4.4 cloud rerun confirms the router improvement, corrects the old 55.7x headline, and publishes every paired trial.
+written_for: {amber: 2.0.0-beta.4}
+written_on: 2026-08-13
+cites: [0.4.4]
 ---
 title: "Amber V2 Can Remember Things Now"
 file: blog/2026/08/11/amber-v2-persistence-by-default.md
@@ -30,6 +35,9 @@ category: Release
 character: Grant
 character_image: characters/grant-id-original-studio.webp
 summary: Amber 2.0.0-beta.3 and Amber CLI 2.0.4 make Grant, Micrate migrations, and SQLite part of the tested default web application.
+written_for: {amber: 2.0.0-beta.3, amber_cli: 2.0.5}
+written_on: 2026-08-11
+cites: [2.0.4]
 ---
 title: "Meet Amber: The Framework Has a Face"
 file: blog/2026/08/11/meet-amber-and-the-new-website.md
@@ -52,6 +60,8 @@ category: Release
 character: Amber
 character_image: characters/amber-id-original-studio.webp
 summary: A new public home, Amber CLI 2.0.3, a branded web starter, and one documented path for testing Amber V2.
+written_for: {amber_cli: 2.0.3, amber: 2.0.0-beta.2}
+written_on: 2026-08-10
 ---
 title: Amber 2.0 Beta 2 - A Complete First-Run Path
 file: blog/2026/07/31/amber-2-beta-2.md
@@ -63,6 +73,9 @@ category: Release
 character: Amber
 character_image: characters/amber-id-original-studio.webp
 summary: A verified installation path, a standalone CLI, and the release boundary for evaluating Amber 2.0.0-beta.2.
+written_for: {amber: 2.0.0-beta.2, amber_cli: 2.0.2}
+written_on: 2026-07-31
+cites: [2.0.0-beta.1]
 ---
 title: "Shards-Alpha: Supply Chain Compliance + AI Tooling for Crystal"
 file: blog/2026/02/16/shards-alpha-supply-chain-compliance-and-ai-tooling-for-crystal.md
@@ -107,6 +120,9 @@ category: Retrospective
 character: Amber
 character_image: characters/amber-id-original-studio.webp
 summary: The releases, contributors, and lessons that shaped Amber during 2017.
+written_for: {amber: 0.6.1}
+written_on: 2018-01-08
+cites: [0.3.5, 0.3.6, 0.3.7, 0.5.0, 0.6.0]
 ---
 title: Amber 0.3.0 has been released including enhancements and bug fixes
 file: blog/2017/10/18/amber-0.3.0-has-been-released-including-enhancements-and-bug-fixes.md
@@ -118,6 +134,8 @@ category: Release
 character: Grant
 character_image: characters/grant-id-original-studio.webp
 summary: Enhancements and fixes included in the Amber 0.3.0 release.
+written_for: {amber: 0.3.0}
+written_on: 2017-10-18
 ---
 title: Amber 0.2.7 has been released including enhancements and bug fixes
 file: blog/2017/10/11/amber-0.2.7-has-been-released-including-enhancements-and-bug-fixes.md
@@ -129,6 +147,8 @@ category: Release
 character: Gemma
 character_image: characters/gemma-id-original-studio.webp
 summary: The Amber 0.2.7 maintenance release and its collection of improvements.
+written_for: {amber: 0.2.7}
+written_on: 2017-10-11
 ---
 title: New website for Amber Framework
 file: blog/2017/10/07/new-website-for-amber-framework.md

@@ -2,15 +2,18 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI 2.0.10, Minecart and the rules for Amber 2.0.0-beta.10 on Apple Silicon macOS and Linux"
+description: "Install Amber CLI {{release:amber_cli}}, Minecart and the rules for Amber {{release:amber}} on Apple Silicon macOS and Linux"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10, minecart: 2025.11.25.9}
+written_on: 2026-11-07
+cites: [0.1.1]
 ---
 
 # Install Amber V2
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. It covers Amber CLI 2.0.10, Amber 2.0.0-beta.10 and Minecart
-2025.11.25.9 on Apple Silicon macOS and Linux.
+from the first edit. It covers Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
+{{release:minecart}} on Apple Silicon macOS and Linux.
 
 ## What you get
 
@@ -20,7 +23,7 @@ from the first edit. It covers Amber CLI 2.0.10, Amber 2.0.0-beta.10 and Minecar
 | `amber-lsp` | Language server, API lookup and rule checks | Same formula |
 | `minecart` | Installs dependencies and verifies their checksums | Dependency of the formula |
 | Crystal | Compiles the app | Dependency of the formula |
-| Amber 2.0.0-beta.10 | The framework, its rule pack and its guides | Pinned in each new app |
+| Amber V2 | The framework, its rule pack and its guides | Pinned in each new app |
 | Grant | The ORM and its tenancy rule pack | Pinned in each new app |
 | Asset Pipeline | CSS, JavaScript and image assets | Pinned in each new app |
 | micrate | Database migrations | Built into `amber database` |
@@ -45,9 +48,9 @@ HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
 Check the result:
 
 ```bash
-amber --version      # Amber CLI v2.0.10
-amber-lsp --version  # amber-lsp 1.0.0 (amber_cli 2.0.10, ...)
-minecart --version   # Minecart 2025.11.25.9
+amber --version      # Amber CLI {{release:amber_cli.tag}}
+amber-lsp --version  # amber-lsp 1.0.0 (amber_cli {{release:amber_cli}}, ...)
+minecart --version   # Minecart {{release:minecart}}
 ```
 
 ### Optional: the Crystal Alpha compiler
@@ -100,8 +103,8 @@ Teammates who clone the app run one command to install exactly what the lock say
 minecart install --frozen
 ```
 
-Everyone on the team uses Minecart 2025.11.25.9 or newer, the version these steps
-install. An older Minecart reports a checksum mismatch on this `shard.lock`.
+Everyone on the team uses Minecart 2025.11.25.9 or newer; these steps install
+{{release:minecart}}. An older Minecart reports a checksum mismatch on this `shard.lock`.
 
 ## 4. See the rules work
 

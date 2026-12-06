@@ -3,6 +3,8 @@ title: "amber new"
 section: "cli"
 order: 10
 description: "Create the supported Amber V2 beta web application"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # `amber new`

@@ -3,6 +3,9 @@ title: "Granite to Grant Migration"
 section: "migration-guide"
 order: 20
 description: "Move an existing Granite model layer to the Grant version pinned by Amber CLI 2.0.6"
+written_for: {amber_cli: 2.0.6, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
+cites: [0.30.0]
 ---
 
 # Migrating from Granite to Grant

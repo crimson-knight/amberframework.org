@@ -3,6 +3,8 @@ title: "Manual Binary Deployment"
 section: "deployment"
 order: 10
 description: "Compile an Amber V2 application and run it as an unprivileged Linux service"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Manual Binary Deployment

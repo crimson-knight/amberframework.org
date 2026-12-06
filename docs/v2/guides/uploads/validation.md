@@ -3,6 +3,8 @@ title: "File Validation"
 section: "guides/uploads"
 order: 30
 description: "Validating file uploads for size, type, and dimensions"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # File Validation

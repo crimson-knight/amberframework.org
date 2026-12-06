@@ -3,6 +3,9 @@ title: "Configuration"
 section: "guides/assets"
 order: 30
 description: "Configure the Asset Pipeline compiler, runtime manifest, and release boundary"
+written_for: {amber: 2.0.0-beta.10, asset_pipeline: 0.37.1}
+written_on: 2026-11-07
+cites: [2.0.10, 0.37.0]
 ---
 
 # Asset Pipeline configuration

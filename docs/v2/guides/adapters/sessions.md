@@ -3,6 +3,8 @@ title: "Session Adapters"
 section: "guides/adapters"
 order: 10
 description: "Implement and register Amber V2 session storage adapters"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # Session Adapters

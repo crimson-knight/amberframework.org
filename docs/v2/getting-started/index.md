@@ -4,6 +4,8 @@ section: ""
 order: 20
 is_section: true
 description: "Create, test, build, and run the supported Amber V2 beta web app"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.6}
+written_on: 2026-11-07
 ---
 
 # Build Your First Amber V2 Web App

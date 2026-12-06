@@ -4,6 +4,8 @@ section: "guides"
 order: 20
 is_section: true
 description: "Executable request, response, and OpenAPI contracts in Amber V2"
+written_for: {amber: 2.0.0-beta.5, amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Request and response schemas

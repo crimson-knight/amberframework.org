@@ -3,6 +3,8 @@ title: "Migrations"
 section: "guides/models/grant"
 order: 15
 description: "Create, apply, inspect, roll back, and ship Micrate SQL migrations with Amber V2"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Database Migrations

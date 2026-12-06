@@ -4,6 +4,8 @@ section: "guides"
 order: 50
 is_section: true
 description: "Model-layer choices and release boundaries for Amber V2 applications"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Models in Amber V2

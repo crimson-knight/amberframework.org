@@ -3,6 +3,8 @@ title: "Validations"
 section: "guides/models/grant"
 order: 30
 description: "Data validation and error handling in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Validations
