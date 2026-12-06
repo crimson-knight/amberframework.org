@@ -1,0 +1,20 @@
+# Version-shaped strings the version-reference check
+# (scripts/check_version_references.cr) accepts in one named file. Keep this
+# list short: docs pages and blog posts declare historical versions in
+# written_for / cites instead, and "the current release" is always a
+# {{release:KEY}} token or current_release("KEY"). An entry here is for a fixed
+# historical fact in a view or app code, or for a string that is not a tracked
+# project's version at all. Every entry states why. See CONTRIBUTING.md
+# ("Version references").
+- file: src/views/home/amber_way.ecr
+  literal: beta.3
+  reason: Historical fact - request-aware work stealing arrived in Amber 2.0.0-beta.3.
+- file: src/controllers/home_controller.cr
+  literal: beta.3
+  reason: Historical fact - request-aware work stealing arrived in Amber 2.0.0-beta.3.
+- file: src/views/home/index.ecr
+  literal: beta.5
+  reason: Historical benchmark label - the schema-contract run measured Amber 2.0.0-beta.5.
+- file: src/views/home/performance.ecr
+  literal: 2.0.0-beta.5
+  reason: Historical benchmark label - the schema-contract run measured Amber 2.0.0-beta.5.

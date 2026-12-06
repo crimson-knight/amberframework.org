@@ -76,13 +76,22 @@ if rg -n 'document\.cookie|localStorage|sessionStorage|indexedDB' app/assets/js/
   fail "preview JavaScript persists visitor data"
 fi
 
+# Published versions come from the release catalog (CONTRIBUTING.md, "Version
+# references"). The catalog must name a current framework and CLI release, and
+# the homepage must show them through the resolver rather than as literals.
+eval "$(crystal-alpha run scripts/version_references/print_current_releases.cr)"
+test -n "${amber_version:-}" || fail "the release catalog has no current Amber Framework release"
+test -n "${amber_cli_version:-}" || fail "the release catalog has no current Amber CLI release"
+
 grep -F 'amber new my_app' src/views/home/index.ecr >/dev/null
 grep -F 'web is the default' src/views/home/index.ecr >/dev/null
 grep -F 'amber new field_app --type native' src/views/home/index.ecr >/dev/null
-grep -F 'beta.10</a> · Nov 7, 2026 · CLI 2.0.10 · Nov 7, 2026' src/views/home/index.ecr >/dev/null
+grep -F '<a href="<%= amber_release.url %>"><%= amber_release.version %></a>' src/views/home/index.ecr >/dev/null
+grep -F 'CLI <a href="<%= cli_release.url %>"><%= cli_release.version %></a>' src/views/home/index.ecr >/dev/null
 grep -F 'image_tag("brand/crys-mascot.svg"' src/views/home/index.ecr >/dev/null
 grep -F 'Crystal</strong> 1.20+ · latest stable recommended' src/views/home/index.ecr >/dev/null
-grep -F 'amber_cli</strong> 2.0.10 · Nov 7' src/views/home/index.ecr >/dev/null
+grep -F '<strong>amber_cli</strong> <%= cli_release.version %>' src/views/home/index.ecr >/dev/null
+grep -F '<strong>Amber</strong> <%= amber_release.version %>' src/views/home/index.ecr >/dev/null
 grep -F 'Linux native UI bindings remain frontier work' src/views/home/index.ecr >/dev/null
 grep -F 'image_tag("characters/amber-hero-desk-transparent-higgsfield.webp"' src/views/home/index.ecr >/dev/null
 grep -F 'asset_path("characters/amber-hero-desk-desktop-higgsfield.webp")' src/views/home/index.ecr >/dev/null

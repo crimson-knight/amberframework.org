@@ -38,6 +38,18 @@ jobs:
             curl --fail --silent --show-error "http://127.0.0.1:3212$path" >/dev/null
           done
           curl --fail --silent http://127.0.0.1:3212/pioneers | grep -F 'amber-pioneers-crystal-trail-v1-'
+          # Published versions come from the release catalog: the pages show
+          # the resolver's current releases and the written-for strip.
+          eval "$(docker run --rm amberframework-builder:test crystal-alpha run scripts/version_references/print_current_releases.cr)"
+          test -n "$amber_version" && test -n "$amber_cli_version"
+          curl --fail --silent http://127.0.0.1:3212/ | grep -F ">$amber_version</a>"
+          curl --fail --silent http://127.0.0.1:3212/ | grep -F "CLI <a href=\"https://github.com/amberframework/amber_cli/releases/tag/$amber_cli_tag\">$amber_cli_version</a>"
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F "Amber CLI $amber_cli_tag"
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F 'class="written-for"'
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/beta-support | grep -F "$amber_version"
+          if curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F '{{release:'; then
+            echo "an unresolved release token reached a published page" >&2; exit 1
+          fi
       # The droplet (agentc-agency-01) never compiles. It runs this exact image's /app,
       # shipped by scripts/deploy_droplet.sh, which checks both sha256 values below
       # on the operator's machine and again on the server before `current` moves.

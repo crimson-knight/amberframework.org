@@ -30,6 +30,7 @@ Open <http://localhost:3000>. Authored CSS, JavaScript, images, and fonts live i
 crystal run scripts/build_assets.cr
 crystal run scripts/build_assets.cr -- --check
 crystal spec
+crystal run scripts/check_version_references.cr
 scripts/check_v2_beta_docs.sh
 scripts/check_v2_site_launch.sh
 scripts/check_v2_preview.sh
@@ -57,3 +58,6 @@ docker compose up --build
 4. Open a pull request with desktop and mobile screenshots for visual changes.
 5. Keep the CLI, framework pin, generated starter, and public documentation in
    one verified release contract.
+6. Write versions the way [CONTRIBUTING.md](CONTRIBUTING.md) describes under
+   "Version references": current releases come from the release catalog, and
+   every page declares the release it was written for.
