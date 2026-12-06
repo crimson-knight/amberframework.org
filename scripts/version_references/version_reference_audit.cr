@@ -20,10 +20,10 @@ module VersionReferenceAudit
   # type: "2.0.0-beta.19", "v2.0.0-BETA.19", "2.0.0.beta.19", "2.0.0-beta19",
   # "Beta.19". Boundaries are checked in code so the pattern stays free of
   # lookaround (the Mica regex engine has none).
-  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+|-incremental-\d+)?|(?:alpha|beta|rc)\.\d+/i
+  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+/i
 
   PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+)\z/
-  SHORTHAND         = /\A(?:alpha|beta|rc)\.\d+\z/
+  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+\z/
 
   ZERO_SHAPE = /\A0\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/
 
@@ -233,7 +233,7 @@ module VersionReferenceAudit
         project_key = if SHORTHAND.matches?(literal.downcase)
                         "amber"
                       else
-                        project_named_before(line[segment_begin...literal_begin]) || project_by_shape(canonical)
+                        project_for_literal(line[segment_begin...literal_begin], canonical)
                       end
         # Amber 0.x (2017-2018) is older than anything the catalog tracks.
         project_key = UNTRACKED_PROJECT if project_key == "amber" && ZERO_SHAPE.matches?(canonical)
@@ -253,7 +253,7 @@ module VersionReferenceAudit
   # "v0.30.0" => "0.30.0".
   def canonical_version(literal : String) : String
     version = literal.downcase.lchop('v')
-    return "2.0.0-#{version}" if SHORTHAND.matches?(version)
+    return "2.0.0-#{version.sub(/[. ]?(\d+)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
 
     version.sub(PRERELEASE_SUFFIX) { |_, suffix_match| "-#{suffix_match[1]}.#{suffix_match[2]}" }
   end
@@ -452,6 +452,35 @@ module VersionReferenceAudit
       return false if after.alphanumeric? || after == '_' || after == '-'
     end
     true
+  end
+
+  # The project a literal belongs to. A tracked name before it decides. An
+  # untracked name (Crystal, Mica, SQLite) marks the literal as not ours only
+  # when the name sits right before it and the version has the 0.x.y shape
+  # that many projects share; a shape only one tracked project uses (a 2.0.0
+  # beta, a CLI 2.x.y, an incremental compiler, a Minecart date) is always
+  # checked, so "Mica 2.0.0-beta.19 is current" cannot slip through.
+  private def project_for_literal(text_before : String, canonical : String) : String?
+    named_project = project_named_before(text_before)
+    return named_project unless named_project == UNTRACKED_PROJECT
+    return UNTRACKED_PROJECT if ZERO_SHAPE.matches?(canonical) && untracked_name_right_before?(text_before)
+
+    project_by_shape(canonical)
+  end
+
+  private def untracked_name_right_before?(text_before : String) : Bool
+    trimmed_text = text_before.rstrip.rchop("v").rstrip
+    trimmed_text = trimmed_text.rchop("version").rstrip if trimmed_text.downcase.ends_with?("version")
+    last_name = nil
+    trimmed_text.scan(PROJECT_NAME) do |name_match|
+      next unless name_standalone?(trimmed_text, name_match.begin, name_match.end)
+
+      last_name = name_match if name_match.end == trimmed_text.size
+    end
+    named_match = last_name
+    return false unless named_match
+
+    project_for_name(named_match[0]) == UNTRACKED_PROJECT
   end
 
   # The tracked project named last in the text, UNTRACKED_PROJECT for a

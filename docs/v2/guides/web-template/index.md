@@ -203,7 +203,7 @@ Amber CLI `2.0.6` generated an HTML schema that declared
 request-local typed values through `validated_as(PetSchema)`. Invalid input is
 stopped before the action and re-renders the ECR form with field errors. The
 controller does not manually construct and validate a second schema object.
-This is the released CLI `2.0.10` and framework `2.0.0-beta.10` path.
+This was the released CLI `2.0.10` and framework `2.0.0-beta.10` path when it was verified.
 
 **Run from: the application root — useful database maintenance commands.**
 

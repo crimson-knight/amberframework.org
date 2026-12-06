@@ -93,6 +93,30 @@ describe VersionReferenceAudit do
     ])
   end
 
+  it "checks a tracked version shape even when an untracked name stands before it" do
+    body = "Amber with SQLite 2.0.0-beta.19 is the latest.
+" \
+           "Amber on Mica 2.0.0-beta.19 is current.
+" \
+           "See Crystal 1.22.4-incremental-10, the latest compiler.
+" \
+           "Install the Amber CLI for Crystal 2.0.22.
+" \
+           "Amber beta 19 is out.
+" \
+           "As checked then, crystal-pg 0.26.0 and Mica 0.2.0 were used.
+"
+    list_of_subjects = audit_site({"docs/v2/example.md" => DOCS_PAGE_HEADER + body}).map(&.subject)
+
+    list_of_subjects.should eq([
+      %(version literal "2.0.0-beta.19"),
+      %(version literal "2.0.0-beta.19"),
+      %(version literal "1.22.4-incremental-10"),
+      %(version literal "2.0.22"),
+      %(version literal "beta 19"),
+    ])
+  end
+
   it "does not let a version declared for one project cover another project's name" do
     body = "As of then, Amber CLI 2.0.10 was used. Grant 2.0.10 was used too.\n"
     list_of_findings = audit_site({"docs/v2/example.md" => DOCS_PAGE_HEADER + body})
