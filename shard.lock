@@ -11,7 +11,7 @@ shards:
     checksum: git-tree:47c884c51cc63e62d04056bc160ab6c329e1946c
 
   markd:
-    git: https://github.com/icyleaf/markd.git
-    version: 0.6.0+git.commit.9db69c0aba807d6186903a0b5fcadc1450bc2be4
-    checksum: git-tree:826f602c7e861887313da11fedd03ffe62a9eaeb
+    git: https://github.com/crimson-knight/markd.git
+    version: 0.6.0+git.commit.575ab9f106b93c40f8c93f2e8aae1f0d017c267d
+    checksum: git-tree:374fee3b93bd2448d5eac3adf1bb9dc42c57159c
 

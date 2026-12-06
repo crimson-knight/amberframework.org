@@ -7,6 +7,10 @@ require "./release_tokens"
 module MarkdownPreprocessor
   extend self
 
+  # A rendered heading and its inner HTML, one alternative (and capture group)
+  # per level.
+  HEADING_PATTERN = /<h1>(.*?)<\/h1>|<h2>(.*?)<\/h2>|<h3>(.*?)<\/h3>|<h4>(.*?)<\/h4>|<h5>(.*?)<\/h5>|<h6>(.*?)<\/h6>/m
+
   # Process markdown content, converting GitBook syntax to HTML
   def process(content : String, *, version_id : String? = nil, page_path : String? = nil) : String
     # `{{release:KEY}}` tokens become the current release (see ReleaseTokens).
@@ -61,9 +65,17 @@ module MarkdownPreprocessor
     list_of_taken_ids = Set(String).new
     html.scan(/\sid="([^"]*)"/) { |id_match| list_of_taken_ids << id_match[1] }
 
-    html.gsub(/<h([1-6])>(.*?)<\/h\1>/m) do
-      level = $1
-      inner_html = $2
+    # One alternative per level stands in for the backreference `<\/h\1>`,
+    # which the Mica regex engine does not support; it matches exactly what
+    # the backreference pattern matched. The group that took part names the
+    # level.
+    html.gsub(HEADING_PATTERN) do
+      heading_match = $~
+      # Exactly one alternative, and so one group, takes part in every match.
+      group_index = (1..6).find { |index| heading_match[index]? } ||
+                    raise ArgumentError.new("heading match has no level group: #{heading_match[0]}")
+      level = group_index.to_s
+      inner_html = heading_match[group_index]
       heading_text = HTML.unescape(inner_html.gsub(/<[^>]*>/, "")).strip
       heading_id = unique_heading_id(heading_slug(heading_text), list_of_taken_ids)
 
