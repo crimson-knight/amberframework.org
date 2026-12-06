@@ -24,8 +24,30 @@ describe DocsController do
     it "describes an inherited page that has no front-matter description" do
       html = rendered_docs_page("/docs/v1.5/guides/controllers")
 
-      html.should contain(%(<meta name="description" content="Controllers in the Amber Framework 1.5 Stable documentation.">))
-      html.should contain(%("description":"Controllers in the Amber Framework 1.5 Stable documentation."))
+      html.should contain(%(<meta name="description" content="Controllers in the Amber Framework 1.5 Final 1.x (deprecated) documentation.">))
+      html.should contain(%("description":"Controllers in the Amber Framework 1.5 Final 1.x (deprecated) documentation."))
+    end
+
+    it "opens every Amber 1.x page with the deprecation banner" do
+      ["/docs/v1.5", "/docs/v1.5/guides/installation", "/docs/v1.4.1", "/docs/v1.4.1/code-of-conduct"].each do |path|
+        html = rendered_docs_page(path)
+
+        html.should contain("data-legacy-docs-notice")
+        html.should contain("Amber 1.x is deprecated")
+        html.should contain(%(href="/docs/v2/getting-started/installation">Install Amber V2</a>))
+      end
+    end
+
+    it "links a 1.x page to the same topic in the V2 docs" do
+      html = rendered_docs_page("/docs/v1.5/guides/installation")
+
+      html.should contain(%(href="/docs/v2/getting-started/installation">Read this page in the V2 docs</a>))
+    end
+
+    it "leaves the banner off V2 pages, including pages V2 inherits from 1.4.1" do
+      ["/docs/v2", "/docs/v2/getting-started/installation", "/docs/v2/code-of-conduct"].each do |path|
+        rendered_docs_page(path).should_not contain("data-legacy-docs-notice")
+      end
     end
   end
 end
