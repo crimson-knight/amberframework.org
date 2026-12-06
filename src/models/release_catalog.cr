@@ -1,3 +1,5 @@
+require "json"
+
 class ReleaseRecord
   include JSON::Serializable
 

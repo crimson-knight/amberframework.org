@@ -1,18 +1,28 @@
+require "./version_declaration"
+require "../services/release_tokens"
+
 # Data structures for documentation pages
 
 class DocPage
   include YAML::Serializable
 
-  property title : String = "Untitled"
+  setter title : String = "Untitled"
   property section : String = ""
   property order : Int32 = 100
-  property description : String = ""
+  setter description : String = ""
   property is_section : Bool = false
 
   # Optional `last_updated: 2026-11-07` front matter. The deployment image
   # carries no git history, so this is the only trustworthy edit date a page
   # can offer; the sitemap leaves `lastmod` out when a page does not declare it.
   property last_updated : Time? = nil
+
+  # Optional version facts (see VersionDeclaration and CONTRIBUTING.md):
+  # `written_for: {amber: 2.0.0-beta.N}`, `written_on: 2026-11-07`, and
+  # `cites: [2.0.0-beta.N]` for other historical versions the text names.
+  property written_for : Hash(String, String) = {} of String => String
+  property written_on : Time? = nil
+  property cites : Array(String) = [] of String
 
   # Runtime properties (not from YAML)
   @[YAML::Field(ignore: true)]
@@ -22,7 +32,7 @@ class DocPage
   property url_path : String = ""
 
   @[YAML::Field(ignore: true)]
-  property content : String = ""
+  setter content : String = ""
 
   # Path relative to version folder (e.g., "guides/installation.md")
   # Used for inheritance checking between versions
@@ -30,6 +40,25 @@ class DocPage
   property relative_path : String = ""
 
   def initialize
+  end
+
+  # Title, description and body with every `{{release:KEY}}` token resolved
+  # against the release catalog at read time, so a synced catalog updates the
+  # page without a restart. The raw source stays in the file on disk.
+  def title : String
+    ReleaseTokens.resolve(@title)
+  end
+
+  def description : String
+    ReleaseTokens.resolve(@description)
+  end
+
+  def content : String
+    ReleaseTokens.resolve(@content)
+  end
+
+  def version_declaration : VersionDeclaration
+    VersionDeclaration.new(written_for: written_for, written_on: written_on, cites: cites)
   end
 
   # Load page from file with version context

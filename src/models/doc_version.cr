@@ -1,3 +1,5 @@
+require "../services/release_tokens"
+
 # Model representing a documentation version
 #
 # Versions form an inheritance chain - when a page doesn't exist in a version,
@@ -10,11 +12,17 @@ class DocVersion
   property id : String
   property name : String
   property label : String
-  property amber_versions : String = ""
+  setter amber_versions : String = ""
   property status : String = "stable"
   property inherits_from : String? = nil
   property release_date : String? = nil
   property description : String = ""
+
+  # The Amber release this docs version covers. `{{release:amber}}` in
+  # docs/versions.yml resolves to the current release from the catalog.
+  def amber_versions : String
+    ReleaseTokens.resolve(@amber_versions)
+  end
 
   def stable?
     status == "stable"
