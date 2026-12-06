@@ -23,5 +23,6 @@ dependencies:
     github: amberframework/asset_pipeline
     commit: 9f54be45515324d43f5ea02cdf745a7e2c344137
   markd:
-    github: icyleaf/markd
-    commit: 9db69c0aba807d6186903a0b5fcadc1450bc2be4
+    # Our fork of markd 0.6.0, rewritten to compile on the Mica regex engine.
+    github: crimson-knight/markd
+    commit: fad886ad209ef083f1901bd7efe74308f8f89354

@@ -61,8 +61,13 @@ module MarkdownPreprocessor
     list_of_taken_ids = Set(String).new
     html.scan(/\sid="([^"]*)"/) { |id_match| list_of_taken_ids << id_match[1] }
 
-    html.gsub(/<h([1-6])>(.*?)<\/h\1>/m) do
+    # Headings never nest, so the first closing heading tag after an opening
+    # one closes it. Comparing the two levels in code replaces the backreference
+    # `<\/h\1>`, which the Mica regex engine does not support.
+    html.gsub(/<h([1-6])>(.*?)<\/h([1-6])>/m) do |heading_html|
       level = $1
+      next heading_html unless $3 == level
+
       inner_html = $2
       heading_text = HTML.unescape(inner_html.gsub(/<[^>]*>/, "")).strip
       heading_id = unique_heading_id(heading_slug(heading_text), list_of_taken_ids)
