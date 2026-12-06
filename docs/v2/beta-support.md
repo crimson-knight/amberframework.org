@@ -2,20 +2,21 @@
 title: "Beta Support"
 section: ""
 order: 20
-description: "Supported platforms and feature boundaries for Amber {{release:amber}}"
+description: "Supported platforms and feature boundaries, as checked for Amber 2.0.0-beta.10 and Amber CLI 2.0.10 on November 7, 2026"
 written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
 written_on: 2026-11-07
-cites: [2.0.6]
+cites: [amber_cli:2.0.6, micrate:0.16.0-beta.1]
 ---
 
 # Amber V2 Beta Support
 
-**Status checked November 7, 2026.** Amber Framework
-[`{{release:amber}}`]({{release:amber.url}}) is the latest V2 framework release. Its
-request path uses no regex engine, so a JSON API built on it links no PCRE2. XML
-request bodies are opt-in through Mica. Amber CLI `2.0.10` generates applications
-pinned to `2.0.0-beta.10`. Amber `1.5.0`
-is the final 1.x release, and 1.x is hard deprecated.
+**Status checked November 7, 2026, for Amber 2.0.0-beta.10.** As checked then,
+the beta.10 request path used no regex engine, so a JSON API built on it linked
+no PCRE2, and XML request bodies were opt-in through Mica. As checked then, Amber
+CLI `2.0.10` generated applications pinned to `2.0.0-beta.10`. The newest
+framework release is [`{{release:amber}}`]({{release:amber.url}}); its release
+notes say what changed since. Amber `1.5.0` is the final 1.x release, and 1.x is
+hard deprecated.
 
 “Beta” describes the V2 framework release, not an expectation that ordinary
 web applications will be repeatedly rewritten. The supported path includes
@@ -50,7 +51,7 @@ One signal does not silently imply the others.
 | Intel macOS | Not currently verified | None | No |
 
 The [Amber CLI 2.0.6 pull request](https://github.com/amberframework/amber_cli/pull/38)
-is the current platform evidence stream. Windows installs the SQLite native library,
+was the platform evidence stream when this page was checked. Windows installs the SQLite native library,
 builds the CLI, generates the same Grant application, applies the test
 migration, runs its specs, and compiles the executable. It remains outside the
 release gate only because CLI `2.0.6` does not publish a Windows archive.
@@ -96,14 +97,19 @@ must test against the server versions they deploy.
 
 ## Versions
 
+The newest release of each project, from the release catalog:
+
 - Amber V2 framework beta: [`{{release:amber}}`]({{release:amber.url}}) — published {{release:amber.date}}
 - Amber CLI: [`{{release:amber_cli}}`]({{release:amber_cli.url}}) — published {{release:amber_cli.date}}
 - Minecart: [`{{release:minecart}}`]({{release:minecart.url}}) — published {{release:minecart.date}}
 - Asset Pipeline: [`{{release:asset_pipeline}}`]({{release:asset_pipeline.url}}) — published {{release:asset_pipeline.date}}
 - Grant: [`{{release:grant}}`]({{release:grant.url}}) — published {{release:grant.date}}
-- Micrate: `0.16.0-beta.1`, embedded and pinned by Amber CLI `2.0.10`
 - Amber final 1.x release (deprecated): `1.5.0` — published August 1, 2026
-- Crystal: `>= 1.20.0, < 2.0`
+
+As checked on November 7, 2026:
+
+- Micrate `0.16.0-beta.1` was embedded in, and pinned by, Amber CLI `2.0.10`.
+- Generated applications required Crystal `>= 1.20.0, < 2.0`.
 
 A `shard.lock` written on Windows records different checksums from one written
 on macOS or Linux, so a team on both needs a lock for each.

@@ -34,7 +34,14 @@ module CurrentReleases
       if cached_index && modification_time == @@cached_modification_time
         cached_index
       else
-        fresh_index = from_snapshot(ReleaseCatalog.load)
+        # A catalog that cannot be read keeps the last good index (the
+        # loader logs why); with none yet, the site has no current releases.
+        snapshot = ReleaseCatalog.load?(ReleaseCatalog::PATH)
+        fresh_index = if snapshot
+                        from_snapshot(snapshot)
+                      else
+                        cached_index || from_snapshot(ReleaseCatalog.empty_snapshot)
+                      end
         @@cached_index = fresh_index
         @@cached_modification_time = modification_time
         fresh_index

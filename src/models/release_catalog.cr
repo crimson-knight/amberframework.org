@@ -1,4 +1,5 @@
 require "json"
+require "log"
 
 class ReleaseRecord
   include JSON::Serializable
@@ -43,9 +44,21 @@ module ReleaseCatalog
 
   PATH = "config/github_releases.json"
 
+  Log = ::Log.for(self)
+
   def load : ReleaseSnapshot
-    ReleaseSnapshot.from_json(File.read(PATH))
-  rescue ex : File::NotFoundError | JSON::ParseException
+    load?(PATH) || empty_snapshot
+  end
+
+  # The catalog at `path`, or nil (logged) when it is missing or unreadable.
+  def load?(path : String) : ReleaseSnapshot?
+    ReleaseSnapshot.from_json(File.read(path))
+  rescue ex : File::NotFoundError | JSON::ParseException | JSON::SerializableError
+    Log.warn { "Release catalog #{path} could not be read: #{ex.message}" }
+    nil
+  end
+
+  def empty_snapshot : ReleaseSnapshot
     ReleaseSnapshot.new(1, "Unavailable", [] of ReleaseRecord)
   end
 

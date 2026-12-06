@@ -86,12 +86,12 @@ test -n "${amber_cli_version:-}" || fail "the release catalog has no current Amb
 grep -F 'amber new my_app' src/views/home/index.ecr >/dev/null
 grep -F 'web is the default' src/views/home/index.ecr >/dev/null
 grep -F 'amber new field_app --type native' src/views/home/index.ecr >/dev/null
-grep -F '<a href="<%= amber_release.url %>"><%= amber_release.version %></a>' src/views/home/index.ecr >/dev/null
-grep -F 'CLI <a href="<%= cli_release.url %>"><%= cli_release.version %></a>' src/views/home/index.ecr >/dev/null
+grep -F '<a href="<%= HTML.escape(amber_release.url) %>"><%= HTML.escape(amber_release.version) %></a>' src/views/home/index.ecr >/dev/null
+grep -F 'CLI <a href="<%= HTML.escape(cli_release.url) %>"><%= HTML.escape(cli_release.version) %></a>' src/views/home/index.ecr >/dev/null
 grep -F 'image_tag("brand/crys-mascot.svg"' src/views/home/index.ecr >/dev/null
 grep -F 'Crystal</strong> 1.20+ · latest stable recommended' src/views/home/index.ecr >/dev/null
-grep -F '<strong>amber_cli</strong> <%= cli_release.version %>' src/views/home/index.ecr >/dev/null
-grep -F '<strong>Amber</strong> <%= amber_release.version %>' src/views/home/index.ecr >/dev/null
+grep -F '<strong>amber_cli</strong> <%= HTML.escape(cli_release.version) %>' src/views/home/index.ecr >/dev/null
+grep -F '<strong>Amber</strong> <%= HTML.escape(amber_release.version) %>' src/views/home/index.ecr >/dev/null
 grep -F 'Linux native UI bindings remain frontier work' src/views/home/index.ecr >/dev/null
 grep -F 'image_tag("characters/amber-hero-desk-transparent-higgsfield.webp"' src/views/home/index.ecr >/dev/null
 grep -F 'asset_path("characters/amber-hero-desk-desktop-higgsfield.webp")' src/views/home/index.ecr >/dev/null
@@ -172,7 +172,7 @@ grep -F 'millions of lookups per second' docs/v2/guides/performance.md >/dev/nul
 grep -F '"median": 21795.0' public/benchmarks/amber-v2-round22-summary.json >/dev/null
 grep -F '5,906.72' src/views/home/performance.ecr >/dev/null
 grep -F 'Source data: website and WebSockets (JSON)' src/views/home/performance.ecr >/dev/null
-grep -F 'Supported web path' docs/v2/guides/assets/index.md >/dev/null
+grep -F 'those three were release-gated together' docs/v2/guides/assets/index.md >/dev/null
 grep -F 'Try the direct upgrade first' docs/v2/migration-guide/index.md >/dev/null
 grep -F 'get "/releases"' config/routes.cr >/dev/null
 grep -F 'amber-new-website-character-2026.webp' blog/posts.yml >/dev/null

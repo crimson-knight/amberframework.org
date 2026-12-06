@@ -82,7 +82,9 @@ class McpController < ApplicationController
       return rpc_result(id, tool_result("`path` must be a V2 documentation path.", true)) if path.empty?
       if page = find_doc(path)
         canonical = "https://amberframework.org/docs/#{page.url_path}"
-        rpc_result(id, tool_result("# #{page.title}\n\nCanonical page: #{canonical}\n\n#{page.content}"))
+        written_for = WrittenForStrip.new(page.version_declaration).plain_text
+        written_for_note = written_for ? "> #{written_for}\n\n" : ""
+        rpc_result(id, tool_result("# #{page.title}\n\nCanonical page: #{canonical}\n\n#{written_for_note}#{page.content}"))
       else
         rpc_result(id, tool_result("No Amber V2 documentation page matched `#{path}`.", true))
       end

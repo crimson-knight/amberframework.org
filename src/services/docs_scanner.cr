@@ -138,6 +138,9 @@ module DocsScanner
         bundle << "\n\n---\n\n"
         bundle << "## #{page.title}\n\n"
         bundle << "Canonical page: #{canonical_origin}/docs/#{page.url_path}\n\n"
+        if written_for = WrittenForStrip.new(page.version_declaration).plain_text
+          bundle << "> " << written_for << "\n\n"
+        end
         bundle << page.content
         bundle << '\n'
       end

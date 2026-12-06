@@ -10,8 +10,8 @@ written_on: 2026-08-13
 
 # Models in Amber V2
 
-Amber CLI `2.0.6` installs Grant and the selected database driver in the
-supported web template. SQLite is the zero-setup default; PostgreSQL and MySQL
+As of Amber CLI `2.0.6`, the web template installed Grant and the selected
+database driver. SQLite is the zero-setup default; PostgreSQL and MySQL
 are selected with `amber new APP -d pg` or `-d mysql`.
 
 [Grant](grant/) is the supported V2 model layer. The generated `shard.yml` pins

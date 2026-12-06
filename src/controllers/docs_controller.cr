@@ -176,7 +176,8 @@ class DocsController < ApplicationController
     response.content_type = "text/markdown; charset=utf-8"
     response.headers["Content-Disposition"] = "inline"
     response.headers["Vary"] = "Accept"
-    page.content
+    written_for = WrittenForStrip.new(page.version_declaration).plain_text
+    written_for ? "> #{written_for}\n\n#{page.content}" : page.content
   end
 
   private def documentation_json : String
@@ -193,6 +194,9 @@ class DocsController < ApplicationController
       canonical_url:    "https://amberframework.org#{canonical_path}",
       markdown_url:     "https://amberframework.org#{canonical_path}.md",
       inherited:        @is_inherited,
+      written_for:      page.written_for,
+      written_on:       page.written_on.try(&.to_s("%F")),
+      written_for_text: WrittenForStrip.new(page.version_declaration).plain_text,
       content_markdown: page.content,
     }.to_json
   end

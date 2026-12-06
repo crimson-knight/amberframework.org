@@ -11,8 +11,8 @@ cites: [0.6.5]
 
 # File Uploads with Gemma
 
-> **Preview ecosystem guide:** Gemma is not part of the Amber 2.0.0-beta.10
-> core web-app release gate. Its package version, API, and platform support may
+> **Preview ecosystem guide:** Gemma was not part of the Amber 2.0.0-beta.10
+> core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
 

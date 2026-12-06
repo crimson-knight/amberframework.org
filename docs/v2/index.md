@@ -3,7 +3,9 @@ title: "Amber 2.0 Beta"
 section: ""
 order: 10
 is_section: true
-description: "Install, verify, and evaluate Amber {{release:amber}}"
+description: "Install, verify, and evaluate Amber V2; the newest release is {{release:amber}}"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}
+written_on: 2026-11-07
 ---
 
 # Amber 2.0 Beta

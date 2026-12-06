@@ -44,7 +44,8 @@ is the recommended first run; the explicit form is useful in automation.
 
 The generated web app contains:
 
-- `amberframework/amber` pinned to `2.0.0-beta.10`
+- `amberframework/amber`, pinned to the framework release the CLI was built
+  for (`2.0.0-beta.10` when this page was written)
 - Grant pinned to the reviewed V2 commit
 - SQLite by default, or the selected PostgreSQL/MySQL driver
 - `config/database.cr` and typed per-environment database URLs

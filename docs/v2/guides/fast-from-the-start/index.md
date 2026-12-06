@@ -13,8 +13,8 @@ cites: [2.0.0-beta.11, 2.0.0-beta.10, 2.0.0-beta.7, 2.0.11, 1.21.0-incremental-6
 
 This page lists what to do on day one so an Amber V2 app is fast and small
 from its first deploy. Every recommendation comes with the measurement behind
-it. Most of them are already the default in an app from Amber CLI 2.0.12; the
-page says what each default does, so you keep it when you change things.
+it. Most of them were already the default in an app from Amber CLI 2.0.12 when
+this page was checked; the page says what each default does, so you keep it when you change things.
 
 Amber keeps its own [performance guide](https://github.com/amberframework/amber/blob/v2-dev/docs/guides/performance.md)
 beside the framework source. It covers the steps this page does not: the

@@ -23,9 +23,11 @@ module ReleaseTokens
 
   LIST_OF_FIELDS = {"version", "tag", "url", "date", "stable"}
 
-  def resolve(text : String, index : ReleaseIndex = CurrentReleases.current) : String
+  # The catalog is consulted only when the text holds a token.
+  def resolve(text : String, index : ReleaseIndex? = nil) : String
     return text unless text.includes?("{{release:")
 
+    index ||= CurrentReleases.current
     text.gsub(PATTERN) do |token, token_match|
       value_for(index, token_match[1], token_match[2]?) || token
     end

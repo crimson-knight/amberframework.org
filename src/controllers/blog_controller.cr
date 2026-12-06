@@ -68,7 +68,13 @@ class BlogController < ApplicationController
     return not_found unless post
 
     response.content_type = "application/json; charset=utf-8"
-    public_post(post).merge({content_markdown: ReleaseTokens.resolve(File.read(requested_filepath))}).to_json
+    declaration = post_version_declaration(post)
+    public_post(post).merge({
+      written_for:      declaration.written_for,
+      written_on:       declaration.written_on.try(&.to_s("%F")),
+      written_for_text: WrittenForStrip.new(declaration).plain_text,
+      content_markdown: ReleaseTokens.resolve(File.read(requested_filepath)),
+    }).to_json
   end
 
   def show_markdown
@@ -77,7 +83,9 @@ class BlogController < ApplicationController
 
     response.content_type = "text/markdown; charset=utf-8"
     response.headers["Content-Disposition"] = "inline"
-    ReleaseTokens.resolve(File.read(requested_filepath))
+    content = ReleaseTokens.resolve(File.read(requested_filepath))
+    written_for = WrittenForStrip.new(post_version_declaration(post)).plain_text
+    written_for ? "> #{written_for}\n\n#{content}" : content
   end
 
   def feed

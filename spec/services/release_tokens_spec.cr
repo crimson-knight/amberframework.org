@@ -12,10 +12,10 @@ describe ReleaseTokens do
 
   it "leaves an unknown key or field as written and reports it" do
     index = spec_release_index
-    text = "{{release:ambr}} {{release:amber.colour}} {{release:grant}}"
+    text = "{{release:ambr}} {{release:amber.color}} {{release:grant}}"
 
     ReleaseTokens.resolve(text, index).should eq(text)
-    ReleaseTokens.list_of_unresolved_tokens(text, index).should eq(["{{release:ambr}}", "{{release:amber.colour}}", "{{release:grant}}"])
+    ReleaseTokens.list_of_unresolved_tokens(text, index).should eq(["{{release:ambr}}", "{{release:amber.color}}", "{{release:grant}}"])
   end
 
   it "resolves tokens in rendered Markdown, including code samples" do

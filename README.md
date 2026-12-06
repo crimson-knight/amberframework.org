@@ -1,11 +1,13 @@
 # Amber Framework Website
 
-The Amber Framework website, running on Amber `2.0.0-beta.6` and ECR. The V2
+The Amber Framework website, running on Amber V2 (the exact pin is in
+`shard.yml`) and ECR. The V2
 public-beta experience includes versioned documentation, the project blog, and
 the Amber brand system without a Node or Webpack runtime.
 
-Amber CLI `2.0.6` is the minimum version for the database-backed web starter demonstrated on
-the homepage and in the V2 guides.
+When this README was written, Amber CLI `2.0.6` was the minimum version for the
+database-backed web starter demonstrated on the homepage and in the V2 guides.
+The newest release is listed on the site's [releases page](https://amberframework.org/releases).
 
 ## Local development
 

@@ -48,4 +48,18 @@ describe WrittenForStrip do
     declaration.written_on.should eq(Time.utc(2026, 11, 7))
     declaration.list_of_declared_versions.should eq(Set{"2.0.0-beta.10", "2.0.10", "2.0.0-beta.6"})
   end
+  it "writes the strip as one line for the text copies of a page" do
+    declaration = VersionDeclaration.new(written_for: {"amber" => "2.0.0-beta.10", "amber_cli" => "2.0.21"}, written_on: Time.utc(2026, 11, 7))
+    WrittenForStrip.new(declaration, spec_release_index).plain_text.should eq(
+      "Written for Amber 2.0.0-beta.10 (current release 2.0.0-beta.18), Amber CLI 2.0.21 (current) on November 7, 2026.")
+    WrittenForStrip.new(VersionDeclaration.new, spec_release_index).plain_text.should be_nil
+  end
+
+  it "reads project-keyed cites" do
+    declaration = VersionDeclaration.new(written_for: {"amber" => "2.0.0-beta.10"}, cites: ["micrate:0.16.0-beta.1", "v2.0.6"])
+    declaration.list_of_cited_versions.should eq([
+      VersionDeclaration::CitedVersion.new("micrate", "0.16.0-beta.1"),
+      VersionDeclaration::CitedVersion.new(nil, "2.0.6"),
+    ])
+  end
 end

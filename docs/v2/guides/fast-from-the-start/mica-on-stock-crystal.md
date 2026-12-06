@@ -12,8 +12,8 @@ cites: [1.21.0-incremental-6, 2.0.0, 0.2.0]
 
 Mica is Amber's pure-Crystal regex engine. You can use it with the stock
 Crystal compiler through the `mica` shard's own API. Running the standard
-library's `Regex` and `YAML` on Mica needs crystal-alpha 1.21.0-incremental-6
-or later, where Mica is the default engine for both.
+library's `Regex` and `YAML` on Mica needs crystal-alpha: Mica has been the
+default engine for both since crystal-alpha 1.21.0-incremental-6.
 
 ## Where the examples go
 

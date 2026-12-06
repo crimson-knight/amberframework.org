@@ -9,7 +9,7 @@ written_on: 2026-10-12
 
 # One app, several organizations
 
-An Amber user asked for multi-tenancy similar to Apartment in Rails. Their real need was a client portal where each organization owns its records. That led to Grant's row and PostgreSQL schema tenancy work, now merged into source. CLI 2.0.7 includes the updated Grant source pin. The complete runnable migration tutorial and measured portal profile are still being prepared.
+An Amber user asked for multi-tenancy similar to Apartment in Rails. Their real need was a client portal where each organization owns its records. That led to Grant's row and PostgreSQL schema tenancy work, now merged into source. As of this page, CLI 2.0.7 included the updated Grant source pin. The complete runnable migration tutorial and measured portal profile are still being prepared.
 
 For a new shared-table app, records carry a tenant column. Grant's model declaration is `multitenant :tenant_id`, with context established by `Grant::Tenant.with(id)`. The documented scope checks reject missing tenant context and mismatched writes. App authorization still determines which organization the person can access.
 

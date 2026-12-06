@@ -29,7 +29,7 @@ rg -F 'not release-gated with the V2 web beta' docs/v2/guides/native-preview/ind
 eval "$(crystal-alpha run scripts/version_references/print_current_releases.cr)"
 test -n "${amber_version:-}" && test -n "${amber_cli_version:-}"
 rg '^written_for: \{amber: 2\.0\.0-' docs/v2/cli/new.md
-rg -F 'pinned to `' docs/v2/cli/new.md
+rg -F 'pinned to the framework release the CLI was built' docs/v2/cli/new.md
 rg -F 'Amber CLI' docs/v2/cli/index.md
 rg -F '{{release:amber_cli}}' docs/v2/getting-started/installation.md
 rg -F '{{release:amber}}' docs/v2/getting-started/installation.md

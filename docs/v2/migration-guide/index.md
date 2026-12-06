@@ -133,8 +133,8 @@ multi-process delivery before switching production traffic.
 
 ## 4. Keep an existing persistence migration separate
 
-Amber CLI `2.0.6` installs Grant and SQLite in a newly generated web
-application. That default does not require an existing Granite or Jennifer
+As of Amber CLI `2.0.6`, a newly generated web application included Grant and
+SQLite. That default does not require an existing Granite or Jennifer
 application to change ORM during the framework upgrade. Keep its current
 persistence layer for the first pass, then verify compatibility against the
 application's Crystal version, shard versions, and real queries.
