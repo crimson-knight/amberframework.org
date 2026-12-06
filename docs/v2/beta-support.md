@@ -11,7 +11,8 @@ description: "Supported platforms and feature boundaries for Amber 2.0.0-beta.10
 [`2.0.0-beta.10`](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.10) is the latest V2 framework release. Its
 request path uses no regex engine, so a JSON API built on it links no PCRE2. XML
 request bodies are opt-in through Mica. Amber CLI `2.0.10` generates applications
-pinned to `2.0.0-beta.10`. Amber `1.5.0` remains the stable framework line.
+pinned to `2.0.0-beta.10`. Amber `1.5.0`
+is the final 1.x release, and 1.x is hard deprecated.
 
 “Beta” describes the V2 framework release, not an expectation that ordinary
 web applications will be repeatedly rewritten. The supported path includes
@@ -98,7 +99,7 @@ must test against the server versions they deploy.
 - Asset Pipeline: `0.37.1` — published November 6, 2026
 - Grant: `0.23.4`, pinned by commit by Amber CLI `2.0.10`
 - Micrate: `0.16.0-beta.1`, embedded and pinned by Amber CLI `2.0.10`
-- Amber stable framework: `1.5.0` — published August 1, 2026
+- Amber final 1.x release (deprecated): `1.5.0` — published August 1, 2026
 - Crystal: `>= 1.20.0, < 2.0`
 
 A `shard.lock` written on Windows records different checksums from one written
