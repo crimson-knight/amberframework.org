@@ -12,6 +12,6 @@ shards:
 
   markd:
     git: https://github.com/crimson-knight/markd.git
-    version: 0.6.0+git.commit.ebead3930f2f900e828d37e775e9b4ba1a2c02f3
-    checksum: git-tree:6bc46837f0828183e406544b1629ba97120337d7
+    version: 0.6.0+git.commit.575ab9f106b93c40f8c93f2e8aae1f0d017c267d
+    checksum: git-tree:374fee3b93bd2448d5eac3adf1bb9dc42c57159c
 

@@ -71,7 +71,9 @@ module MarkdownPreprocessor
     # level.
     html.gsub(HEADING_PATTERN) do
       heading_match = $~
-      group_index = (1..6).find { |index| heading_match[index]? } || 1
+      # Exactly one alternative, and so one group, takes part in every match.
+      group_index = (1..6).find { |index| heading_match[index]? } ||
+                    raise ArgumentError.new("heading match has no level group: #{heading_match[0]}")
       level = group_index.to_s
       inner_html = heading_match[group_index]
       heading_text = HTML.unescape(inner_html.gsub(/<[^>]*>/, "")).strip

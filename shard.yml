@@ -25,4 +25,4 @@ dependencies:
   markd:
     # Our fork of markd 0.6.0, rewritten to compile on the Mica regex engine.
     github: crimson-knight/markd
-    commit: ebead3930f2f900e828d37e775e9b4ba1a2c02f3 # v0.6.0-mica.1
+    commit: 575ab9f106b93c40f8c93f2e8aae1f0d017c267d # v0.6.0-mica.2
