@@ -3,6 +3,8 @@ title: "amber generate"
 section: "cli"
 order: 20
 description: "Supported and preview generators in the Amber V2 beta"
+written_for: {amber_cli: 2.0.6, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # `amber generate`

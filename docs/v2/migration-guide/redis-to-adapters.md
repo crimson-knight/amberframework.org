@@ -3,6 +3,8 @@ title: "Redis to Adapters Migration"
 section: "migration-guide"
 order: 30
 description: "Move Amber 1.x session and pub/sub behavior behind Amber V2 adapter interfaces"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # Migrating from Redis to Adapters

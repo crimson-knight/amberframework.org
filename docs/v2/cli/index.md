@@ -4,11 +4,13 @@ section: ""
 order: 30
 is_section: true
 description: "Standalone Amber V2 CLI installation and command reference"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Amber CLI
 
-Amber CLI `2.0.6` is the standalone project generator, development watcher,
+Amber CLI `{{release:amber_cli}}` is the standalone project generator, development watcher,
 generator suite, database tool, and diagnostics LSP for Amber V2.
 
 ```bash

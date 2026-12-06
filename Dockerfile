@@ -25,6 +25,9 @@ RUN mkdir -p bin && crystal-alpha build src/amberframework.cr --release --no-deb
 COPY . .
 RUN crystal-alpha run scripts/build_assets.cr
 RUN crystal-alpha run scripts/build_assets.cr -- --check
+# Every published version is a release-catalog token or a declared written_for
+# / cites version (CONTRIBUTING.md, "Version references").
+RUN crystal-alpha run scripts/check_version_references.cr
 RUN python3 scripts/build_publication_pages.py
 
 FROM crystallang/crystal:1.21.0@sha256:32b7b908a8c3625ebd629053daf48b6f469deaf74aeb71ad101895096b1665fa AS production

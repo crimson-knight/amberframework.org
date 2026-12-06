@@ -1,5 +1,6 @@
 require "html"
 require "markd"
+require "./release_tokens"
 
 # Service to preprocess markdown content, converting GitBook-specific syntax to HTML
 
@@ -8,7 +9,8 @@ module MarkdownPreprocessor
 
   # Process markdown content, converting GitBook syntax to HTML
   def process(content : String, *, version_id : String? = nil, page_path : String? = nil) : String
-    result = content
+    # `{{release:KEY}}` tokens become the current release (see ReleaseTokens).
+    result = ReleaseTokens.resolve(content)
     # Rewrite links before rendering GitBook hint or tab bodies to HTML. Once a
     # body is HTML, a Markdown-only rewrite can no longer see its links.
     result = fix_internal_links(result, version_id, page_path)
@@ -25,7 +27,7 @@ module MarkdownPreprocessor
   # Pass `add_heading_anchors: false` when several renders share one page
   # (the release notes list), because heading ids are unique per render only.
   def render(content : String, *, preprocess : Bool = true, safe : Bool = false, version_id : String? = nil, page_path : String? = nil, add_heading_anchors : Bool = true) : String
-    source = preprocess ? process(content, version_id: version_id, page_path: page_path) : content
+    source = preprocess ? process(content, version_id: version_id, page_path: page_path) : ReleaseTokens.resolve(content)
     options = Markd::Options.new(gfm: true, safe: safe)
     enhance_html(Markd.to_html(source, options), add_heading_anchors: add_heading_anchors)
   end

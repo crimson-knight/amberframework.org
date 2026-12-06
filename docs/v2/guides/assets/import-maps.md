@@ -3,6 +3,8 @@ title: "Import Maps"
 section: "guides/assets"
 order: 10
 description: "Map browser-native JavaScript modules through Amber's fingerprinted asset manifest"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Import Maps
@@ -12,8 +14,8 @@ JavaScript module. They do not require Node.js, npm, or a bundler. Asset
 Pipeline adds a production cache boundary by mapping logical source names to
 content-fingerprinted public URLs.
 
-> **Supported web path:** Amber CLI `2.0.6` generates one manifest-aware import
-> map for browser-ready local modules. External modules remain an application
+> **Written against Amber CLI `2.0.6`:** that release generated one
+> manifest-aware import map for browser-ready local modules. External modules remain an application
 > choice with their own availability, privacy, and review boundary.
 
 ## Where the examples go

@@ -1,0 +1,39 @@
+# Version strings the version-reference check
+# (scripts/check_version_references.cr) accepts at one exact place: `file` is
+# the file, and `phrase` is text that must appear on the same line and contains
+# the version. Keep this list short: docs pages and blog posts declare
+# historical versions in written_for / cites, pages without front matter
+# declare them in scripts/version_declarations.yml, and "the current release"
+# is always a {{release:KEY}} token or current_release("KEY"). An entry here is
+# for a fixed historical fact in a view or app code, or for a string that is
+# not a tracked project's version at all. Every entry states why. See
+# CONTRIBUTING.md ("Version references").
+- file: src/views/home/amber_way.ecr
+  phrase: Since beta.3, request-aware work stealing
+  reason: Historical fact - request-aware work stealing arrived in Amber 2.0.0-beta.3.
+- file: src/controllers/home_controller.cr
+  phrase: available since beta.3
+  reason: Historical fact - request-aware work stealing arrived in Amber 2.0.0-beta.3.
+- file: src/views/home/index.ecr
+  phrase: Amber beta.5 schema contract · Aug 13, 2026
+  reason: Historical benchmark label - the schema-contract run measured Amber 2.0.0-beta.5.
+- file: src/views/home/performance.ecr
+  phrase: <span class="release-status">Amber 2.0.0-beta.5</span>
+  reason: Historical benchmark label - the schema-contract run measured Amber 2.0.0-beta.5.
+# The homepage terminal replays one recorded first run. Its versions are a
+# pair checked together on December 6, 2026: amber_cli v2.0.21's app template
+# (src/amber_cli/templates/app/shard.yml.ecr at that tag) pins Amber
+# v2.0.0-beta.17 and Grant v0.30.0. The paragraph above the terminal says so.
+# Update all four entries together, after checking the new CLI's template.
+- file: src/views/home/index.ecr
+  phrase: data-terminal-text="Installing amber_cli 2.0.21"
+  reason: Recorded first run, checked December 6, 2026 (see the note above).
+- file: src/views/home/index.ecr
+  phrase: data-terminal-text="Amber CLI v2.0.21"
+  reason: Recorded first run, checked December 6, 2026 (see the note above).
+- file: src/views/home/index.ecr
+  phrase: data-terminal-text="Created my_app · Amber 2.0.0-beta.17 · Grant 0.30.0
+  reason: amber_cli v2.0.21's app template pins Amber v2.0.0-beta.17 and Grant v0.30.0 (checked December 6, 2026).
+- file: src/views/home/index.ecr
+  phrase: The session was recorded with Amber CLI 2.0.21; its app template pinned Amber 2.0.0-beta.17 and Grant 0.30.0 when we checked it on December 6, 2026.
+  reason: The dated caption that declares the terminal's recorded pair.

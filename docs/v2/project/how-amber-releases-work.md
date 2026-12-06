@@ -3,6 +3,8 @@ title: "How Amber releases work"
 section: "project"
 order: 35
 description: "Where work lands, how a release is chosen and tagged, and how a release is rolled back"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-11-01
 ---
 
 # How Amber releases work

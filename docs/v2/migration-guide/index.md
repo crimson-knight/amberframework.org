@@ -4,6 +4,9 @@ section: ""
 order: 80
 is_section: true
 description: "Upgrade an Amber 1.x application to the Amber 2.0 web-framework core"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.6}
+written_on: 2026-11-07
+cites: [2.0.0-beta.5]
 ---
 
 # Migration Guide: Amber 1.x to 2.0
@@ -18,7 +21,7 @@ The standalone Amber CLI is independent from this runtime upgrade. Install or
 update it when you want V2 generators; an existing application can change its
 framework shard without being regenerated.
 
-> Amber [`2.0.0-beta.10`](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.10) is the latest framework release. Since
+> Amber [`{{release:amber}}`]({{release:amber.url}}) is the latest framework release. Since
 > `2.0.0-beta.5` the framework core and the new ECR web template are
 > release-gated with Grant, Micrate, and SQLite. Existing applications do not have
 > to replace a working ORM to adopt the framework beta. Gemma, Asset Pipeline,
@@ -130,8 +133,8 @@ multi-process delivery before switching production traffic.
 
 ## 4. Keep an existing persistence migration separate
 
-Amber CLI `2.0.6` installs Grant and SQLite in a newly generated web
-application. That default does not require an existing Granite or Jennifer
+As of Amber CLI `2.0.6`, a newly generated web application included Grant and
+SQLite. That default does not require an existing Granite or Jennifer
 application to change ORM during the framework upgrade. Keep its current
 persistence layer for the first pass, then verify compatibility against the
 application's Crystal version, shard versions, and real queries.

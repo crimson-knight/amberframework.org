@@ -22,8 +22,15 @@ test -s public/benchmarks/amber-v2-schema-contract-round27-summary.json
 test -s src/views/home/showcase.ecr
 test -s src/views/home/sponsors.ecr
 
+# The site's own framework dependency is a commit pin in shard.yml, upgraded on
+# purpose; it is not a version the site publishes, so it stays literal here.
 grep -F 'commit: d291e0930dd22b14a2d10f75a9de063abb0e64e4 # v2.0.0-beta.10' shard.yml
-grep -F '2.0.0-beta.10' docs/v2/getting-started/installation.md
+# The install guide names the current framework release from the catalog and
+# declares the release it was written for.
+eval "$(crystal-alpha run scripts/version_references/print_current_releases.cr)"
+test -n "${amber_version:-}"
+grep -F '{{release:amber}}' docs/v2/getting-started/installation.md
+grep -E '^written_for: \{.*amber: 2\.0\.0-' docs/v2/getting-started/installation.md
 grep -F 'brew install amberframework/amber_cli/amber_cli' src/views/home/index.ecr
 grep -F 'Installed amber and amber-lsp' src/views/home/index.ecr
 grep -F 'amber new my_app' src/views/home/index.ecr

@@ -2,15 +2,21 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI 2.0.10, Minecart and the rules for Amber 2.0.0-beta.10 on Apple Silicon macOS and Linux"
+description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps verified with Amber CLI 2.0.10 and Amber 2.0.0-beta.10"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10, minecart: 2025.11.25.9}
+written_on: 2026-11-07
+cites: [0.1.1]
 ---
 
 # Install Amber V2
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. It covers Amber CLI 2.0.10, Amber 2.0.0-beta.10 and Minecart
-2025.11.25.9 on Apple Silicon macOS and Linux.
+from the first edit. These steps were verified on November 7, 2026 with Amber CLI
+2.0.10, Amber 2.0.0-beta.10 and Minecart 2025.11.25.9 on Apple Silicon macOS
+and Linux, and the tap commit below installs exactly those versions. The newest
+releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
+{{release:minecart}}; the strip above links to what changed since.
 
 ## What you get
 
@@ -20,7 +26,7 @@ from the first edit. It covers Amber CLI 2.0.10, Amber 2.0.0-beta.10 and Minecar
 | `amber-lsp` | Language server, API lookup and rule checks | Same formula |
 | `minecart` | Installs dependencies and verifies their checksums | Dependency of the formula |
 | Crystal | Compiles the app | Dependency of the formula |
-| Amber 2.0.0-beta.10 | The framework, its rule pack and its guides | Pinned in each new app |
+| Amber V2 | The framework, its rule pack and its guides | Pinned in each new app |
 | Grant | The ORM and its tenancy rule pack | Pinned in each new app |
 | Asset Pipeline | CSS, JavaScript and image assets | Pinned in each new app |
 | micrate | Database migrations | Built into `amber database` |
@@ -46,7 +52,7 @@ Check the result:
 
 ```bash
 amber --version      # Amber CLI v2.0.10
-amber-lsp --version  # amber-lsp 1.0.0 (amber_cli 2.0.10, ...)
+amber-lsp --version  # amber-lsp 1.0.0 (amber_cli 2.0.10, commit 30f3b4024ce3)
 minecart --version   # Minecart 2025.11.25.9
 ```
 
@@ -100,8 +106,8 @@ Teammates who clone the app run one command to install exactly what the lock say
 minecart install --frozen
 ```
 
-Everyone on the team uses Minecart 2025.11.25.9 or newer, the version these steps
-install. An older Minecart reports a checksum mismatch on this `shard.lock`.
+Everyone on the team uses Minecart 2025.11.25.9 or newer; the tap commit above
+installs 2025.11.25.9. An older Minecart reports a checksum mismatch on this `shard.lock`.
 
 ## 4. See the rules work
 
@@ -194,7 +200,9 @@ end
 
 ## Upgrade an existing app
 
-Pin the release's commit and move the lock:
+Pin the release's commit and move the lock. The example pins beta.10, the
+release these steps were verified with; use the commit of the release you are
+moving to:
 
 ```yaml
 dependencies:

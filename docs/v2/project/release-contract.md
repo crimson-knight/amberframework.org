@@ -3,13 +3,15 @@ title: "One release, one shared journey"
 section: "project"
 order: 40
 description: "How beta app experiences test code, dependencies, guidance, updates and evidence together"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-10-12
 ---
 
 # One release, one shared journey
 
 Amber's beta actively tests its release contract with real web apps. Your framework, dependencies, installation, updates, technical docs, tutorials and agent guidance should describe the same supported experience.
 
-Beta.5 already has coordinated framework/CLI, package, fresh database-backed consumer, documentation and public-origin proof. The supported web foundation is stable and release-gated. Individual library/tool releases move at their own pace; the [tracker](https://amberframework.org/release-tracker/) records their publication and exact source independently. Native apps and named previews follow their separate support gates.
+By beta.5, the release already had coordinated framework/CLI, package, fresh database-backed consumer, documentation and public-origin proof. The supported web foundation is stable and release-gated. Individual library/tool releases move at their own pace; the [tracker](https://amberframework.org/release-tracker/) records their publication and exact source independently. Native apps and named previews follow their separate support gates.
 
 ## Take an app through the loop
 

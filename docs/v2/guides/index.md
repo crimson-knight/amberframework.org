@@ -4,6 +4,8 @@ section: ""
 order: 40
 is_section: true
 description: "Amber V2 guides, reviewed replacements, and stable framework references"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-11-22
 ---
 
 # Guides

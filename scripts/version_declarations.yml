@@ -1,0 +1,38 @@
+# Version declarations for published pages that have no front matter:
+# site_content/ (built into /roadmap, /pioneers, /research and
+# /pioneers/release-contract by scripts/build_publication_pages.py),
+# README.md, public/llms.txt, and the publication build script's own text
+# replacements. Same format as a docs page's front matter (see
+# CONTRIBUTING.md, "Version references"): `written_for` is the release the
+# text was written against, `written_on` the date, and `cites` every other
+# version the text names, as `project:version` or a bare version.
+# scripts/check_version_references.cr checks each file against its entry.
+site_content/roadmap.md:
+  written_for: {amber: 2.0.0-beta.6}
+  written_on: 2026-11-01
+  cites: [amber:2.0.0-beta.5]
+site_content/roadmap.fragment.html:
+  written_for: {amber: 2.0.0-beta.5, amber_cli: 2.0.7, minecart: 2025.11.25.8, asset_pipeline: 0.37.0}
+  written_on: 2026-10-12
+  cites: [2.0.0-beta.1, 2.0.0-beta.2, 2.0.0-beta.3, 2.0.0-beta.4, amber_cli:2.0.4, amber_cli:2.0.5, amber_cli:2.0.6]
+site_content/beta-guide.html:
+  written_for: {amber: 2.0.0-beta.5, amber_cli: 2.0.6}
+  written_on: 2026-10-12
+site_content/pioneers.fragment.html:
+  written_for: {amber: 2.0.0-beta.5, minecart: 2025.11.25.6}
+  written_on: 2026-10-12
+site_content/research.html:
+  written_for: {amber: 2.0.0-beta.5, asset_pipeline: 0.37.0}
+  written_on: 2026-10-12
+site_content/research/RESEARCH_OVERVIEW.md:
+  written_for: {amber: 2.0.0-beta.5, asset_pipeline: 0.37.0}
+  written_on: 2026-10-12
+README.md:
+  written_for: {amber_cli: 2.0.6}
+  written_on: 2026-08-11
+# The Pioneers page replacements: Minecart 2025.11.25.8 and CLI 2.0.7 were
+# the published releases on October 12, 2026.
+scripts/build_publication_pages.py:
+  written_for: {minecart: 2025.11.25.8, amber_cli: 2.0.7}
+  written_on: 2026-10-12
+  cites: [minecart:2025.11.25.6]

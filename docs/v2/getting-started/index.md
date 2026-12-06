@@ -4,6 +4,8 @@ section: ""
 order: 20
 is_section: true
 description: "Create, test, build, and run the supported Amber V2 beta web app"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.6}
+written_on: 2026-11-07
 ---
 
 # Build Your First Amber V2 Web App
@@ -29,8 +31,9 @@ Dependencies install automatically. If you used `--no-deps`, run `minecart
 install` now.
 
 The generated project uses ECR, typed environment YAML, Grant, SQLite, and
-static routes. Its `shard.yml` pins Amber `2.0.0-beta.10` from
-`amberframework/amber` and the reviewed Grant V2 commit.
+static routes. Its `shard.yml` pins Amber from `amberframework/amber` and the
+reviewed Grant V2 commit; when this guide was written, the Amber pin was
+`2.0.0-beta.10`.
 
 ## Prove the clean scaffold works
 
@@ -89,7 +92,7 @@ AMBER_SERVER_PORT=8080 amber watch
 
 ## Understand the asset boundary
 
-CLI `2.0.6` keeps authored browser files here:
+When this guide was written, CLI `2.0.6` kept authored browser files here:
 
 ```text
 app/assets/

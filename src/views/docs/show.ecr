@@ -70,6 +70,8 @@
 
     <%= render(partial: "docs/_version_timeline.ecr") %>
 
+    <%= WrittenForStrip.new(page.version_declaration) %>
+
     <article class="docs-content">
       <%= render_markdown(page.content) %>
     </article>

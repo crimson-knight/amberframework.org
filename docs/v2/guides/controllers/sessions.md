@@ -3,6 +3,8 @@ title: "Sessions"
 section: "guides/controllers"
 order: 10
 description: "Use Amber V2 sessions and flash messages safely"
+written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # Sessions

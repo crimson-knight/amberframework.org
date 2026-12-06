@@ -2,15 +2,20 @@
 title: "Granite to Grant Migration"
 section: "migration-guide"
 order: 20
-description: "Move an existing Granite model layer to the Grant version pinned by Amber CLI 2.0.6"
+description: "Move an existing Granite model layer to Grant, written against the Grant pin of Amber CLI 2.0.6"
+written_for: {amber_cli: 2.0.6, amber: 2.0.0-beta.10}
+written_on: 2026-11-07
+cites: [0.30.0]
 ---
 
 # Migrating from Granite to Grant
 
-Grant is the default model layer in new Amber CLI `2.0.6` web applications.
+Grant was the default model layer in new Amber CLI `2.0.6` web applications,
+the release this guide was written against.
 That does not make an ORM replacement part of the Amber 1-to-2 framework
-upgrade. First prove that the existing application can run on Amber
-`2.0.0-beta.10` with its current persistence stack. Start this guide only when
+upgrade. First prove that the existing application can run on Amber V2
+with its existing persistence stack; this guide was verified with Amber
+`2.0.0-beta.10`. Start this guide only when
 moving to Grant is an explicit second decision.
 
 ## Establish the safety boundary

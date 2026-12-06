@@ -3,13 +3,15 @@ title: "Models and Columns"
 section: "guides/models/grant"
 order: 10
 description: "Defining models, columns, and data types in Grant ORM"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Models and Columns
 
-> **Supported web path:** Amber CLI `2.0.6` includes Grant in every generated
-> web application and pins the reviewed V2 commit. Preserve that pin while
-> following this beta.
+> **Written against Amber CLI `2.0.6`:** as of that release, every generated
+> web application included Grant, pinned to a reviewed V2 commit. Keep the
+> Grant pin your app's `shard.yml` already has while following this guide.
 
 ## Where the examples go
 

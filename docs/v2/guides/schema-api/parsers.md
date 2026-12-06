@@ -3,6 +3,8 @@ title: "Request Formats"
 section: "guides/schema-api"
 order: 30
 description: "JSON, forms, XML, deterministic CBOR, and encrypted COSE requests"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
 ---
 
 # Request formats
