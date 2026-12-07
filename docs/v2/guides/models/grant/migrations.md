@@ -3,12 +3,15 @@ title: "Migrations"
 section: "guides/models/grant"
 order: 15
 description: "Create, apply, inspect, roll back, and ship Micrate SQL migrations with Amber V2"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Database Migrations
 
-Amber CLI `2.0.6` ships Micrate inside the `amber` executable. A generated web
-application does not need a second migration binary or a Micrate shard entry.
+As of Amber CLI `2.0.6`, Micrate shipped inside the `amber` executable, so a
+generated web application needed no second migration binary or Micrate shard
+entry.
 Migration files belong under `db/migrations/` and database commands run from
 the application root.
 

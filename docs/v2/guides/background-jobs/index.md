@@ -3,6 +3,8 @@ title: "Background jobs"
 section: "guides"
 order: 83
 description: "Define, prioritize, retry, schedule, and safely capacity-plan Amber V2 background jobs"
+written_for: {amber: 2.0.0-beta.3}
+written_on: 2026-08-11
 ---
 
 # Background jobs

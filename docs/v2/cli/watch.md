@@ -3,6 +3,8 @@ title: "amber watch"
 section: "cli"
 order: 30
 description: "Rebuild and restart an Amber V2 application during development"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # `amber watch`

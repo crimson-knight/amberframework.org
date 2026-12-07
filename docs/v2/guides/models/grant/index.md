@@ -4,13 +4,16 @@ section: "guides/models"
 order: 10
 is_section: true
 description: "The ActiveRecord-style ORM included in Amber V2 web applications"
+written_for: {amber_cli: 2.0.6}
+written_on: 2026-08-13
 ---
 
 # Grant ORM
 
-> **Supported web path:** Amber CLI `2.0.6` includes Grant in every generated
-> web application and pins the reviewed V2 commit. The Grant project keeps its
-> own release lifecycle, so preserve the generated pin when following this beta.
+> **Written against Amber CLI `2.0.6`:** as of that release, every generated
+> web application included Grant, pinned to a reviewed V2 commit. The Grant
+> project keeps its own release lifecycle, so keep the generated pin when
+> following this guide.
 
 Grant is an ActiveRecord-style ORM for Crystal that provides a familiar
 interface for database operations. It is the default model layer for the Amber

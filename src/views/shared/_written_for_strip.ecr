@@ -1,0 +1,21 @@
+<% unless declaration.empty? %>
+<aside class="written-for" aria-label="Release this page was written for">
+  <ul class="written-for-list">
+<% list_of_entries.each do |entry| %>
+<% current_release = entry.current_release %>
+    <li class="written-for-entry<%= entry.current? ? " is-current" : "" %>">
+      <span>Written for <strong><%= HTML.escape(entry.label) %> <%= HTML.escape(entry.written_version) %></strong><% if entry.current? %> (current)<% end %></span>
+<% if current_release && !entry.current? %>
+      <span aria-hidden="true">·</span>
+      <span>Current release <a href="<%= HTML.escape(current_release.url) %>"><%= HTML.escape(current_release.version) %></a></span>
+      <span aria-hidden="true">·</span>
+      <a href="<%= HTML.escape(current_release.compare_url(entry.written_version)) %>">What changed</a>
+<% end %>
+    </li>
+<% end %>
+  </ul>
+<% if written_on = written_on_text %>
+  <p class="written-for-date">Written <time datetime="<%= declaration.written_on.try(&.to_s("%F")) %>"><%= written_on %></time></p>
+<% end %>
+</aside>
+<% end %>

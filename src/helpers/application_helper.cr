@@ -3,8 +3,20 @@ module ApplicationHelper
   @title = "Amber Framework — Web development, crystal clear"
   @meta = "Build fast, typed web applications with Amber 2 and the Crystal language."
   @image = "characters/amber-hero-original-studio.webp"
+  # Open Graph type; a blog post sets "article" and its ISO publication date.
+  @og_type = "website"
+  @published_on : String? = nil
   @development : Bool? = Amber.env.development?
 
-  @latest_amber_version = "2.0.0-beta.6"
-  @latest_amber_release_date = "November 1, 2026"
+  # The current release of a tracked project (a `CurrentReleases::TRACKED_PROJECTS`
+  # key), read from the release catalog. Views use this instead of writing a
+  # version; see CONTRIBUTING.md ("Version references").
+  def current_release(key : String) : CurrentRelease
+    CurrentReleases.current[key]
+  end
+
+  # Text with every `{{release:KEY}}` token resolved.
+  def release_text(text : String) : String
+    ReleaseTokens.resolve(text)
+  end
 end

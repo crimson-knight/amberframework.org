@@ -1,5 +1,7 @@
 <% @title = "#{post["title"]} — Amber Framework" %>
 <% @meta = (post["summary"]? || "An Amber Framework release and community update.").to_s %>
+<% @og_type = "article" %>
+<% @published_on = post_iso_date(post) %>
 <script type="application/ld+json"><%= structured_data %></script>
 
 <header class="page-hero post-page-hero">
@@ -25,6 +27,7 @@
     <figure class="post-cover">
       <img src="<%= asset_path(post["image"].to_s) %>" alt="Illustration for <%= post["title"] %>">
     </figure>
+    <%= WrittenForStrip.new(post_version_declaration(post)) %>
     <%= MarkdownPreprocessor.render(File.read(filepath).sub(/\A# [^\n]+\n+/, ""), preprocess: false) %>
   </article>
 </main>

@@ -3,12 +3,14 @@ title: "File Attachments"
 section: "guides/uploads"
 order: 10
 description: "Attaching single and multiple files to Grant models"
+written_for: {amber: 2.0.0-beta.10}
+written_on: 2026-11-07
 ---
 
 # File Attachments
 
-> **Preview ecosystem guide:** Gemma is not part of the Amber 2.0.0-beta.10
-> core web-app release gate. Its package version, API, and platform support may
+> **Preview ecosystem guide:** Gemma was not part of the Amber 2.0.0-beta.10
+> core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
 

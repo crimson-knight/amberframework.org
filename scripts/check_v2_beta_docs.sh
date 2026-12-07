@@ -23,10 +23,18 @@ fi
 rg -F 'brew install amberframework/amber_cli/amber_cli' docs/v2/getting-started/installation.md
 rg -F 'amber new my_app' docs/v2/index.md
 rg -F 'not release-gated with the V2 web beta' docs/v2/guides/native-preview/index.md
-rg -F '2.0.0-beta.10' docs/v2/cli/new.md
+# Versions: "the current release" is a catalog token; a version a page was
+# written for is declared in its front matter (CONTRIBUTING.md, "Version
+# references"). The catalog must resolve both tokens the install guide uses.
+eval "$(crystal-alpha run scripts/version_references/print_current_releases.cr)"
+test -n "${amber_version:-}" && test -n "${amber_cli_version:-}"
+rg '^written_for: \{amber: 2\.0\.0-' docs/v2/cli/new.md
+rg -F 'pinned to the framework release the CLI was built' docs/v2/cli/new.md
 rg -F 'Amber CLI' docs/v2/cli/index.md
-rg -F '2.0.10' docs/v2/getting-started/installation.md
-rg -F 'asset_pipeline `0.37.1`' docs/v2/guides/assets/index.md
+rg -F '{{release:amber_cli}}' docs/v2/getting-started/installation.md
+rg -F '{{release:amber}}' docs/v2/getting-started/installation.md
+rg '^written_for: \{.*asset_pipeline: 0\.' docs/v2/guides/assets/index.md
+rg -F 'asset_pipeline `' docs/v2/guides/assets/index.md
 rg -F 'amber assets check' docs/v2/getting-started/index.md
 rg -F 'brew trust --tap amberframework/amber_cli' docs/v2/getting-started/installation.md
 rg -F '| ARM64 Linux | Verified on GitHub-hosted ARM64 Linux | `linux-arm64` archive | Yes |' docs/v2/beta-support.md

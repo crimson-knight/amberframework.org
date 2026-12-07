@@ -3,6 +3,9 @@ title: "Webpack to ESM Migration"
 section: "migration-guide"
 order: 10
 description: "Move a working Webpack application to browser ESM and Amber's build-time asset manifest"
+written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10, asset_pipeline: 0.37.1}
+written_on: 2026-11-07
+cites: [0.37.0, 2.0.6]
 ---
 
 # Migrating from Webpack to ESM

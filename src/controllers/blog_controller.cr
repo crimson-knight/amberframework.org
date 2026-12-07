@@ -2,7 +2,9 @@ require "html"
 
 class BlogController < ApplicationController
   SITE_URL = "https://amberframework.org"
-  @posts = YAML.parse_all File.read("blog/posts.yml")
+  # Titles and summaries may hold `{{release:KEY}}` tokens; they are resolved
+  # against the release catalog before the metadata is parsed.
+  @posts = YAML.parse_all ReleaseTokens.resolve(File.read("blog/posts.yml"))
 
   def index
     return index_json if request.path.ends_with?(".json")
@@ -28,7 +30,9 @@ class BlogController < ApplicationController
     post = find_post(filepath)
     if post
       @image = post["image"].to_s
-      structured_data = blog_post_schema(post).to_json
+      # A standalone JSON-LD document needs its own @context; the index nests
+      # the same post objects inside a Blog that already carries one.
+      structured_data = blog_post_schema(post).merge({"@context" => "https://schema.org"}).to_json
       render("show.ecr")
     else
       raise Amber::Exceptions::RouteNotFound.new(request)
@@ -64,7 +68,13 @@ class BlogController < ApplicationController
     return not_found unless post
 
     response.content_type = "application/json; charset=utf-8"
-    public_post(post).merge({content_markdown: File.read(requested_filepath)}).to_json
+    declaration = post_version_declaration(post)
+    public_post(post).merge({
+      written_for:      declaration.written_for,
+      written_on:       declaration.written_on.try(&.to_s("%F")),
+      written_for_text: WrittenForStrip.new(declaration).plain_text,
+      content_markdown: ReleaseTokens.resolve(File.read(requested_filepath)),
+    }).to_json
   end
 
   def show_markdown
@@ -73,7 +83,9 @@ class BlogController < ApplicationController
 
     response.content_type = "text/markdown; charset=utf-8"
     response.headers["Content-Disposition"] = "inline"
-    File.read(requested_filepath)
+    content = ReleaseTokens.resolve(File.read(requested_filepath))
+    written_for = WrittenForStrip.new(post_version_declaration(post)).plain_text
+    written_for ? "> #{written_for}\n\n#{content}" : content
   end
 
   def feed
@@ -104,6 +116,11 @@ class BlogController < ApplicationController
 
   def post_path(post) : String
     "/#{post["file"].to_s.sub(/\.md$/, "")}"
+  end
+
+  # The post's `written_for`, `written_on` and `cites` entries in posts.yml.
+  def post_version_declaration(post) : VersionDeclaration
+    VersionDeclaration.from_yaml(post.to_yaml)
   end
 
   def post_iso_date(post) : String

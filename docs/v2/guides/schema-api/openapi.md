@@ -3,6 +3,9 @@ title: "OpenAPI 3.1"
 section: "guides/schema-api"
 order: 40
 description: "Generate OpenAPI 3.1 from Amber's enforced controller contracts"
+written_for: {amber: 2.0.0-beta.5}
+written_on: 2026-08-13
+cites: [2.0.0]
 ---
 
 # OpenAPI 3.1

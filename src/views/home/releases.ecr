@@ -4,8 +4,8 @@
 <% framework_releases = ReleaseCatalog.for_project(snapshot, "Amber Framework") %>
 <% cli_releases = ReleaseCatalog.for_project(snapshot, "Amber CLI") %>
 <% stable_release = ReleaseCatalog.find(snapshot, "amberframework/amber", "v1.5.0") %>
-<% beta_release = ReleaseCatalog.find(snapshot, "amberframework/amber", "v2.0.0-beta.6") %>
-<% cli_release = cli_releases.first? %>
+<% beta_release = CurrentReleases.current["amber"]?.try(&.newest) %>
+<% cli_release = CurrentReleases.current["amber_cli"]?.try(&.newest) %>
 
 <header class="page-hero release-page-hero">
   <div class="site-container page-hero-grid">
@@ -94,7 +94,7 @@
                   <time datetime="<%= historical_release.published_at %>"><%= historical_release.published_on %></time>
                 </summary>
                 <div class="release-note-body">
-                  <% unless historical_release.body.empty? %><%= MarkdownPreprocessor.render(historical_release.body, preprocess: false, safe: true) %><% end %>
+                  <% unless historical_release.body.empty? %><%= MarkdownPreprocessor.render(historical_release.body, preprocess: false, safe: true, add_heading_anchors: false) %><% end %>
                   <a href="<%= historical_release.url %>" target="_blank" rel="noopener">Open the source release on GitHub →</a>
                 </div>
               </details>

@@ -2855,6 +2855,23 @@ pre {
 .docs-content h1 { display: none; }
 .docs-content h2 { margin: 2.6em 0 0.8em; padding-bottom: 0.32em; border-bottom: 1px solid var(--line); font-size: 2rem; }
 .docs-content h3 { margin: 2em 0 0.65em; font-size: 1.45rem; }
+
+/* Section self-links: the target heading clears the sticky site nav, and the
+   link shows on hover or keyboard focus (always, faintly, on touch screens). */
+:is(.docs-content, .post-article) :is(h2, h3, h4, h5, h6)[id] { scroll-margin-top: 96px; }
+.heading-anchor {
+  margin-left: 0.35em;
+  color: var(--amber-700);
+  font-family: var(--mono);
+  font-size: 0.7em;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+:is(h1, h2, h3, h4, h5, h6):hover > .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+@media (hover: none) { .heading-anchor { opacity: 0.55; } }
 .docs-content p, .docs-content ul, .docs-content ol { margin-block: 1em; }
 .docs-content li + li { margin-top: 0.32em; }
 
@@ -3686,3 +3703,13 @@ pre {
   .motion-ready .reveal { opacity: 1; transform: none; }
   [data-tilt] { transform: none !important; }
 }
+
+/* Written-for strip: the release a docs page or post was written for, next to
+   the current release from the catalog (WrittenForStrip). */
+.written-for { margin: 0 0 28px; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: var(--radius-sm); background: var(--teal-soft); color: var(--ink-soft); font-size: .82rem; line-height: 1.5; }
+.written-for-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.written-for-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.written-for-entry strong { color: var(--ink); }
+.written-for-entry a { color: var(--teal-dark); font-weight: 800; }
+.written-for-entry.is-current { color: var(--teal-dark); }
+.written-for-date { margin: 4px 0 0; color: var(--muted); font-size: .74rem; }
