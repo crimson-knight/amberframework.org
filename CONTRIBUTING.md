@@ -182,6 +182,34 @@ string that only looks like a tracked version. Pages use `written_for` and
 `scripts/check_v2_*.sh` read the current versions from the same resolver
 through `scripts/version_references/print_current_releases.cr`.
 
+### Pinned Homebrew tap commits
+
+The install page pins Homebrew taps by commit, and a commit hash does not show
+its version. The rule: **pin the newest commit of `amberframework/homebrew-amber_cli`
+whose formulas have bottles, and the compiler commit it names**
+(`COMPILER_TAP_COMMIT` in its `.github/workflows/verify-bottles.yml`).
+
+```sh
+crystal-alpha run scripts/check_homebrew_tap_pins.cr
+```
+
+The check resolves each pinned commit on a living page to the versions its
+formulas install. A pin is stale when those differ from the versions at the
+commits the rule names. Formula revisions are not compared. It also fails when a
+page never names a version its pin installs, or when a pinned commit has no
+bottles or is outside the tap's default branch. Dated posts and the 1.x docs are
+not checked.
+
+`.github/workflows/install-page.yml` runs it. A stale pin fails the runs on
+`master`, the daily run, manual runs, and pull requests that change a page that
+pins a tap, add a pin to one, or change the check. Other pull requests report it
+and pass.
+
+To fix a stale pin, move both pins by the rule, then update the page's versions,
+the generated app's pins and `written_on`. The pull request runs the page's own
+commands (steps 1 to 4) on clean macOS and Linux machines, through a new app that
+answers one request. The page says "verified" only for what that run passed.
+
 ### Reviewer checklist for every pull request that touches content
 
 Apply this to every change under `docs/v2/`, `blog/`, `site_content/`,

@@ -14,7 +14,7 @@ for file in "${files[@]}"; do
   test -s "$file"
 done
 
-forbidden='crimson-knight/(amber|gemma)|amberframework/amber-cli|brew tap crimson-knight/amber|brew install (amber-v2|amber-cli)|template: slang|branch: (master|v2-dev)|version: ~> 2\.0\.0|Crystal 1\.10'
+forbidden='crimson-knight/amber|amberframework/gemma|amberframework/amber-cli|brew tap crimson-knight/amber|brew install (amber-v2|amber-cli)|template: slang|branch: (master|v2-dev)|version: ~> 2\.0\.0|Crystal 1\.10'
 if rg -n -i -e "$forbidden" "${files[@]}"; then
   echo "V2 beta onboarding docs contain a stale install, dependency, or template instruction" >&2
   exit 1

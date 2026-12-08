@@ -178,7 +178,7 @@ URL empty so deployment must provide `DATABASE_URL`.
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
 AMBER_ENV=test amber database migrate
-crystal spec
+crystal-alpha spec
 ```
 
 The scaffold command writes:
@@ -322,10 +322,10 @@ because its controller and views implement the complete resource contract.
 **Run from: the generated application root.**
 
 ```bash
-shards install
+minecart install
 amber assets check
-crystal spec
-crystal build src/my_app.cr -o bin/my_app
+crystal-alpha spec
+crystal-alpha build src/my_app.cr -o bin/my_app
 amber watch
 ```
 

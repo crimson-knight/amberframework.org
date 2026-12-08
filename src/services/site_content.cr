@@ -11,7 +11,7 @@ module SiteContent
       title:       "Amber Framework",
       description: "A productive, type-safe web framework for Crystal with server-rendered ECR, local browser assets, WebSockets, jobs, and an explicit application structure.",
       sections:    [
-        "## Start with the supported web path\nInstall Amber CLI from its Homebrew tap, run `amber new my_app`, generate a Pet scaffold, apply its migration, run `crystal spec`, and start `amber watch`.",
+        "## Start with the supported web path\nInstall Amber CLI from its Homebrew tap, run `amber new my_app`, generate a Pet scaffold, apply its migration, run `crystal-alpha spec`, and start `amber watch`.",
         "## A complete first-party baseline\nRoutes, controllers, ECR views, typed configuration, schemas, Grant models, Micrate migrations, SQLite, local CSS, browser-native ES modules, WebSockets, and background jobs fit one inspectable application shape.",
         "## Measured performance\nOn July 17, 2026, the current JSON path sustained a 21,795 req/s hosted median on a DigitalOcean Basic one-vCPU, 512 MB-class target across a mixed 1,000-route workload.",
         "## The website under load\nOn August 11, 2026, this release candidate's complete homepage sustained a 5,907 req/s median on the smallest target. It held 1,000 joined WebSocket clients with zero connection errors while the rendered JSON path sustained an 8,058 req/s median in that stage. The published evidence records the noisy sequential-stage boundary.",

@@ -1,0 +1,89 @@
+# Keeps the install page's pinned Homebrew commits current and its steps true.
+#
+#   - pins: resolves each tap commit the site pins to the versions its
+#     formulas install, and compares them with what Homebrew delivers. A
+#     stale pin fails the runs on master, the daily run, manual runs, and
+#     pull requests that change a page that pins a tap, add a pin to one, or
+#     change this check. Other pull requests report it and pass.
+#   - steps: when the page or this check changes, runs the page's own commands
+#     on clean machines, through a new app that answers one request.
+#
+# How to fix a failure: CONTRIBUTING.md ("Pinned Homebrew tap commits").
+name: Install page
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    name: Pinned taps install the newest versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+      # The Dockerfile's digest-pinned bootstrap image. Its stock `crystal` runs
+      # this script because crystal-alpha has no prebuilt image here and takes
+      # minutes to compile; the CI job compiles the same code with crystal-alpha.
+      - name: Compare each pinned tap commit with what Homebrew delivers
+        run: |
+          set -eu
+          crystal_image=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' Dockerfile)
+          test -n "$crystal_image"
+          set --
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # HEAD is the merge commit, so HEAD^1 is the pull request's base.
+            git diff --name-only HEAD^1 HEAD > changed_files.txt
+            set -- --changed-files changed_files.txt
+          fi
+          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr -- "$@"
+
+  changes:
+    name: Did the install page change
+    runs-on: ubuntu-latest
+    outputs:
+      steps: ${{ steps.compare.outputs.steps }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+      # A pull request is checked out as its merge commit, so HEAD^1 is its
+      # base branch: master or release/next.
+      - id: compare
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "steps=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
+              docs/v2/getting-started/installation.md scripts/check_homebrew_tap_pins.cr \
+              scripts/homebrew_tap_pins .github/workflows/install-page.yml; then
+            echo "steps=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  steps:
+    name: Run the page's steps (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.steps == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Run the install page's commands
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          scripts/homebrew_tap_pins/run_install_page_steps.sh docs/v2/getting-started/installation.md

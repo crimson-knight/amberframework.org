@@ -29,11 +29,11 @@ The fully qualified command follows Homebrew's tap-trust model. The formula is
 ```bash
 amber new my_app --type web
 cd my_app
-shards install
+minecart install
 amber assets check
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

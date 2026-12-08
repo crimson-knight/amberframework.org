@@ -85,7 +85,7 @@ Grant::Encryption.configure do |config|
 end
 
 # Generate keys
-# crystal eval 'require "random"; puts Random::Secure.hex(32)'
+# crystal-alpha eval 'require "random"; puts Random::Secure.hex(32)'
 ```
 
 ## Secure Tokens
