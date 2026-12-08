@@ -187,6 +187,10 @@ crystal-alpha spec
 minecart build my_app --release
 ```
 
+Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
+your app's lock, run `minecart lock --rekey` once in development. It keeps the
+locked versions and records their checksums. Review `shard.lock` and commit it.
+
 For an older app that uses `scripts/build_assets.cr`, run that file instead of
 `amber assets build`, then run `scripts/verify_assets.cr`. Both paths invoke the
 same asset_pipeline `0.37.0` manifest contract.

@@ -32,8 +32,12 @@ crystal-alpha spec
 minecart build my_app --release
 ```
 
+Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
+your app's lock, run `minecart lock --rekey` once in development. It keeps the
+locked versions and records their checksums. Review `shard.lock` and commit it.
+
 An existing application without a compatible standalone CLI can run
-`crystal run scripts/build_assets.cr` and its verification wrapper as documented
+`crystal-alpha run scripts/build_assets.cr` and its verification wrapper as documented
 in [Asset Pipeline](../guides/assets/). Never start the web process to generate
 assets and never rely on a first request to populate `public/`.
 

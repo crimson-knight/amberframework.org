@@ -28,6 +28,9 @@ module HomebrewTapPinAudit
     "README.md", "public/llms.txt", "docs/v2/**/*.md", "site_content/**/*.{md,html}", "src/**/*.{cr,ecr}",
   ]
 
+  # The files that make up this check.
+  LIST_OF_CHECK_PATHS = ["scripts/check_homebrew_tap_pins.cr", "scripts/homebrew_tap_pins/", ".github/workflows/install-page.yml"]
+
   # `brew --repo OWNER/NAME` names the tap the next checkout moves.
   TAP_REPOSITORY = /brew --repo(?:sitory)? "?([A-Za-z0-9_-]+\/[A-Za-z0-9_-]+)/
   TAP_CHECKOUT   = /git -C .*checkout .*?([0-9a-f]{40})/
@@ -57,7 +60,15 @@ module HomebrewTapPinAudit
 
   # `list_of_problems` are mistakes in the pages. `list_of_stale_pins` appear
   # when a tap moves, with no change to the site.
-  record Report, list_of_comparisons : Array(Comparison), list_of_problems : Array(String), list_of_stale_pins : Array(String)
+  record Report, list_of_pins : Array(Pin), list_of_comparisons : Array(Comparison), list_of_problems : Array(String), list_of_stale_pins : Array(String) do
+    # Whether a change to these files answers for stale pins: it touches a
+    # page that pins a tap, or this check.
+    def stale_pins_fail_a_change_to?(list_of_changed_paths : Array(String)) : Bool
+      list_of_changed_paths.any? do |path|
+        list_of_pins.any? { |pin| pin.path == path } || LIST_OF_CHECK_PATHS.any? { |check_path| path.starts_with?(check_path) }
+      end
+    end
+  end
 
   # `remote_base` is where taps are cloned from; specs pass a local folder.
   def audit(root : String = ".", remote_base : String = "https://github.com") : Report
@@ -93,7 +104,7 @@ module HomebrewTapPinAudit
     end
 
     list_of_stale_pins.concat(list_of_comparisons.select(&.stale?).map(&.to_s))
-    Report.new(list_of_comparisons, list_of_problems, list_of_stale_pins)
+    Report.new(list_of_pins, list_of_comparisons, list_of_problems, list_of_stale_pins)
   end
 
   # The version a formula installs: its `version` line, or else the version at

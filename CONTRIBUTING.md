@@ -201,8 +201,9 @@ bottles or is outside the tap's default branch. Dated posts and the 1.x docs are
 not checked.
 
 `.github/workflows/install-page.yml` runs it. A stale pin fails the runs on
-`master`, the daily run, manual runs, and pull requests that change the install
-page or the check. Other pull requests report it and pass.
+`master`, the daily run, manual runs, and pull requests that change a page that
+pins a tap, add a pin to one, or change the check. Other pull requests report it
+and pass.
 
 To fix a stale pin, move both pins by the rule, then update the page's versions,
 the generated app's pins and `written_on`. The pull request runs the page's own

@@ -85,8 +85,11 @@ dependencies:
 **Run from: the application root.**
 
 ```bash
-minecart install
+minecart update asset_pipeline
 ```
+
+This keeps your other shards at their locked versions and records a checksum for
+each one. Review `shard.lock` and commit it.
 
 ## 2. Configure the resolver and optional build wrapper
 

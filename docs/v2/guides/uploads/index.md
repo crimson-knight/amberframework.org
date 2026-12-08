@@ -6,7 +6,7 @@ is_section: true
 description: "File attachment toolkit for Crystal applications"
 written_for: {amber: 2.0.0-beta.10}
 written_on: 2026-11-07
-cites: [0.6.5]
+cites: [gemma:0.6.5, gemma:0.7.0, amber:2.0.0-beta.17]
 ---
 
 # File Uploads with Gemma
@@ -60,11 +60,22 @@ otherwise.
 ```yaml
 dependencies:
   gemma:
-    github: amberframework/gemma
-    version: ~> 0.6.5
+    github: crimson-knight/gemma
+    commit: fc63bfa2528f16176c9af01a566121771595f7f2 # 0.7.0
 ```
 
-Run `minecart install` from the application root.
+**Run from: the application root.**
+
+```bash
+minecart update gemma
+grep -A3 '^  gemma:' shard.lock   # checksum: sha256-v2:a6db586db5944cb22a22ee4a283017f89aa92844ae31c426d9516d99409333a3
+```
+
+This step and Quick Start steps 1 and 2 were verified on December 8, 2026 with Gemma
+0.7.0 in a generated Amber 2.0.0-beta.17 app, which saved a file and read it back.
+The other examples in these upload guides were written for Gemma 0.6.5 and have not
+been run on 0.7.0. Where they differ, follow
+[Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 ## Quick Start
 
@@ -113,11 +124,13 @@ class User < Grant::Base
 
   column id : Int64, primary: true
   column name : String
-  column avatar_data : JSON::Any?
 
   has_one_attached :avatar
 end
 ```
+
+`has_one_attached :avatar` declares the `avatar_data` column itself, so the model does
+not. The table needs it as a nullable `TEXT` column.
 
 ### 3. Use in Controller
 
@@ -236,7 +249,6 @@ attacher.url        # File URL
 class User < Grant::Base
   include Gemma::Grant::Attachable
 
-  column avatar_data : JSON::Any?
   has_one_attached :avatar
 end
 
@@ -252,7 +264,6 @@ user.avatar_url  # => "/uploads/abc123.jpg"
 class Post < Grant::Base
   include Gemma::Grant::Attachable
 
-  column images_data : JSON::Any?
   has_many_attached :images
 end
 

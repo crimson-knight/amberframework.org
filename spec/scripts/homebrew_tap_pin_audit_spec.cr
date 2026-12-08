@@ -177,6 +177,22 @@ describe HomebrewTapPinAudit do
     end
   end
 
+  it "holds a change to stale pins when it touches any page that pins a tap, or the check" do
+    TapFixture.open do |fixture|
+      fixture.write_page("Amber CLI 2.0.9.", fixture.commit_cli("2.0.9"))
+      other_page_path = File.join(fixture.site_path, "docs/v2/cli/index.md")
+      Dir.mkdir_p(File.dirname(other_page_path))
+      File.write(other_page_path, File.read(fixture.page_path))
+      File.write(File.join(fixture.site_path, "docs/v2/index.md"), "No pin here.\n")
+      report = fixture.audit
+
+      report.stale_pins_fail_a_change_to?([HomebrewTapPinAudit::INSTALL_PAGE_PATH]).should be_true
+      report.stale_pins_fail_a_change_to?(["docs/v2/index.md", "docs/v2/cli/index.md"]).should be_true
+      report.stale_pins_fail_a_change_to?(["scripts/homebrew_tap_pins/homebrew_tap_pin_audit.cr"]).should be_true
+      report.stale_pins_fail_a_change_to?(["docs/v2/index.md", "blog/2026/11/07/post.md"]).should be_false
+    end
+  end
+
   it "reads a formula's own version line, not its resources'" do
     formula = %(  url "https://example.com/v1.22.3-incremental-10.tar.gz"\n  version "1.22.3-incremental-10"\n  resource "boot" do\n    version "1.20.0"\n)
     HomebrewTapPinAudit.formula_version(formula).should eq("1.22.3-incremental-10")

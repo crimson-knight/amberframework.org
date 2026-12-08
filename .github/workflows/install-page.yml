@@ -3,8 +3,8 @@
 #   - pins: resolves each tap commit the site pins to the versions its
 #     formulas install, and compares them with what Homebrew delivers. A
 #     stale pin fails the runs on master, the daily run, manual runs, and
-#     pull requests that change the install page or this check. Other pull
-#     requests report it and pass.
+#     pull requests that change a page that pins a tap, add a pin to one, or
+#     change this check. Other pull requests report it and pass.
 #   - steps: when the page or this check changes, runs the page's own commands
 #     on clean machines, through a new app that answers one request.
 #
@@ -25,22 +25,27 @@ permissions:
 jobs:
   pins:
     name: Pinned taps install the newest versions
-    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
       # The Dockerfile's digest-pinned bootstrap image. Its stock `crystal` runs
       # this script because crystal-alpha has no prebuilt image here and takes
       # minutes to compile; the CI job compiles the same code with crystal-alpha.
       - name: Compare each pinned tap commit with what Homebrew delivers
-        env:
-          ALLOW_STALE: ${{ github.event_name == 'pull_request' && needs.changes.outputs.steps != 'true' && '--allow-stale' || '' }}
         run: |
           set -eu
           crystal_image=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' Dockerfile)
           test -n "$crystal_image"
-          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr -- $ALLOW_STALE
+          set --
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # HEAD is the merge commit, so HEAD^1 is the pull request's base.
+            git diff --name-only HEAD^1 HEAD > changed_files.txt
+            set -- --changed-files changed_files.txt
+          fi
+          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr -- "$@"
 
   changes:
     name: Did the install page change
@@ -51,7 +56,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 2
-      # A pull request is checked out as its merge commit, so HEAD^1 is master.
+      # A pull request is checked out as its merge commit, so HEAD^1 is its
+      # base branch: master or release/next.
       - id: compare
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then

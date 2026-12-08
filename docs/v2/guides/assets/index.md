@@ -79,11 +79,15 @@ dependencies:
 Keep the Amber, Grant, database-driver, and other existing entries. Do not add a
 second top-level `dependencies:` key.
 
-**Run from: the application root.**
+**Run from: an older app's root, after adding the entry. A generated app needs no
+command here.**
 
 ```bash
-minecart install
+minecart update asset_pipeline
 ```
+
+This keeps your other shards at their locked versions and records a checksum for
+each one. Review `shard.lock` and commit it.
 
 ## 2. Configure the runtime resolver
 

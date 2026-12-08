@@ -5,6 +5,7 @@ order: 30
 description: "Validating file uploads for size, type, and dimensions"
 written_for: {amber: 2.0.0-beta.10}
 written_on: 2026-11-07
+cites: [gemma:0.6.5, gemma:0.7.0]
 ---
 
 # File Validation
@@ -13,6 +14,10 @@ written_on: 2026-11-07
 > core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
+>
+> These examples were written for Gemma 0.6.5. Since Gemma 0.7.0, the attachment
+> macros declare the `_data` columns themselves, so leave those `column` lines out
+> when you use the commit that [File Uploads](../) pins.
 
 ## Where the examples go
 
