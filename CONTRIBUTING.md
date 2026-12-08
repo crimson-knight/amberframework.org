@@ -182,6 +182,29 @@ string that only looks like a tracked version. Pages use `written_for` and
 `scripts/check_v2_*.sh` read the current versions from the same resolver
 through `scripts/version_references/print_current_releases.cr`.
 
+### Pinned Homebrew tap commits
+
+The install page pins Homebrew taps by commit, and a commit hash does not show
+its version. This check resolves each pinned commit on the site to the versions
+its formulas install:
+
+```sh
+crystal-alpha run scripts/check_homebrew_tap_pins.cr
+```
+
+It fails when the tap's head delivers a newer version, when the page never names
+the version its pin installs, and when the commit is outside the tap's default
+branch. It compares versions, not formula revisions. `.github/workflows/install-page.yml`
+runs it on every pull request, on every push to `master` and every day, so a new
+release in a tap turns the daily run red with no change to the site.
+
+To fix it, move the pins in `docs/v2/getting-started/installation.md` to each
+tap's head, and update the versions, the generated app's pins and `written_on`.
+The compiler's pin is the commit the CLI tap builds with (`COMPILER_TAP_COMMIT`
+in its `verify-bottles.yml`). The pull request then runs the page's own commands
+on clean macOS and Linux machines, through a new app that answers one request.
+A page says "verified" only for versions that run passed on.
+
 ### Reviewer checklist for every pull request that touches content
 
 Apply this to every change under `docs/v2/`, `blog/`, `site_content/`,

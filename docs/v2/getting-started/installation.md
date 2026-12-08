@@ -2,19 +2,20 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps verified with Amber CLI 2.0.10 and Amber 2.0.0-beta.10"
-written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10, minecart: 2025.11.25.9}
-written_on: 2026-11-07
-cites: [0.1.1]
+description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps verified with Amber CLI 2.0.21 and Amber 2.0.0-beta.17"
+written_for: {amber: 2.0.0-beta.17, amber_cli: 2.0.21, minecart: 2025.11.25.10, grant: 0.30.0, asset_pipeline: 0.41.0, crystal_alpha: 1.22.3-incremental-10}
+written_on: 2026-12-08
+cites: [0.1.1, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 ---
 
 # Install Amber V2
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. These steps were verified on November 7, 2026 with Amber CLI
-2.0.10, Amber 2.0.0-beta.10 and Minecart 2025.11.25.9 on Apple Silicon macOS
-and Linux, and the tap commit below installs exactly those versions. The newest
+from the first edit. These steps were verified on December 8, 2026 with Amber CLI
+2.0.21, Amber 2.0.0-beta.17, Minecart 2025.11.25.10 and Crystal Alpha
+1.22.3-incremental-10 on Apple Silicon macOS and x86-64 Linux, and the tap commits
+below install exactly those versions. The newest
 releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
 {{release:minecart}}; the strip above links to what changed since.
 
@@ -25,7 +26,7 @@ releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Mineca
 | `amber` | Generates, runs and migrates apps | Homebrew formula |
 | `amber-lsp` | Language server, API lookup and rule checks | Same formula |
 | `minecart` | Installs dependencies and verifies their checksums | Dependency of the formula |
-| Crystal | Compiles the app | Dependency of the formula |
+| Crystal Alpha (`crystal-alpha`) | Compiles the app, with incremental builds | Dependency of the formula |
 | Amber V2 | The framework, its rule pack and its guides | Pinned in each new app |
 | Grant | The ORM and its tenancy rule pack | Pinned in each new app |
 | Asset Pipeline | CSS, JavaScript and image assets | Pinned in each new app |
@@ -36,36 +37,32 @@ releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Mineca
 
 **Run from: any folder for the install steps, then your new app's folder from step 3 on.**
 
-You need [Homebrew](https://brew.sh) 7 or newer and Git. This pins the tap to the
-reviewed formula commit, so everyone on the team builds the same versions:
+You need [Homebrew](https://brew.sh) 7 or newer and Git. This pins both taps, the
+compiler's and the CLI's, to reviewed formula commits, so everyone on the team gets
+the same versions. Homebrew checks each download against the SHA-256 in its formula:
 
 ```bash
+brew tap crimson-knight/agent-crystal
+brew trust --tap crimson-knight/agent-crystal
+compiler_tap_path="$(brew --repo crimson-knight/agent-crystal)"
+git -C "$compiler_tap_path" fetch origin
+git -C "$compiler_tap_path" checkout --detach 0f9253ae5b38c046ae06eebb09461812cb59d69a
+
 brew tap amberframework/amber_cli
 brew trust --tap amberframework/amber_cli
 tap_path="$(brew --repo amberframework/amber_cli)"
 git -C "$tap_path" fetch origin
-git -C "$tap_path" checkout --detach 8493998f2c5524fdfa72246ed0ce08a3883d6c90
+git -C "$tap_path" checkout --detach b22623baa231397d2ed00594ccb393c7485a1b8c
 HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
 ```
 
 Check the result:
 
 ```bash
-amber --version      # Amber CLI v2.0.10
-amber-lsp --version  # amber-lsp 1.0.0 (amber_cli 2.0.10, commit 30f3b4024ce3)
-minecart --version   # Minecart 2025.11.25.9
-```
-
-### Optional: the Crystal Alpha compiler
-
-Crystal Alpha adds incremental compilation and `crystal-alpha watch`. `amber-lsp`
-and the assistant hooks use it when it is installed.
-
-```bash
-brew tap crimson-knight/agent-crystal
-brew trust --tap crimson-knight/agent-crystal
-HOMEBREW_NO_AUTO_UPDATE=1 brew install crimson-knight/agent-crystal/agent-crystal
-crystal-alpha --version
+amber --version          # Amber CLI v2.0.21
+amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.21, commit b70496c5e0e2)
+minecart --version       # Minecart 2025.11.25.10
+brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-10
 ```
 
 ## 2. Create an app
@@ -94,7 +91,7 @@ and accept the trust prompt. For Codex, trust `.codex/hooks.json`.
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
 AMBER_ENV=test amber database migrate
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 
@@ -107,7 +104,7 @@ minecart install --frozen
 ```
 
 Everyone on the team uses Minecart 2025.11.25.9 or newer; the tap commit above
-installs 2025.11.25.9. An older Minecart reports a checksum mismatch on this `shard.lock`.
+installs 2025.11.25.10. An older Minecart reports a checksum mismatch on this `shard.lock`.
 
 ## 4. See the rules work
 
@@ -189,7 +186,7 @@ end
 
 ## 6. Before production
 
-- Build with `crystal build src/my_app.cr --release -o bin/my_app`.
+- Build with `crystal-alpha build src/my_app.cr --release -o bin/my_app`.
 - Behind a load balancer or reverse proxy, list it in `server.trusted_proxies`.
   Amber reads the client address and scheme only from listed proxies.
 - New apps plug `Amber::Pipe::SecurityHeaders` into the web, static and API
@@ -200,26 +197,36 @@ end
 
 ## Upgrade an existing app
 
-Pin the release's commit and move the lock. The example pins beta.10, the
-release these steps were verified with; use the commit of the release you are
-moving to:
+Pin the release commits and move the lock. The example holds the pins that Amber
+CLI 2.0.21 wrote into new apps when these steps were verified; use the commits of
+the releases you are moving to:
 
 ```yaml
 dependencies:
   amber:
     github: amberframework/amber
-    commit: d291e0930dd22b14a2d10f75a9de063abb0e64e4 # v2.0.0-beta.10
+    commit: 500af63dc8b3b30d796b8564653b04b6181be813 # v2.0.0-beta.17
+  grant:
+    github: crimson-knight/grant
+    commit: 90b542bc7e20828834ec945941b560a676e5d3ba # v0.30.0
+  asset_pipeline:
+    github: amberframework/asset_pipeline
+    commit: 29afae38c14f82c61084dbf88cd0f2b8db169afd # v0.41.0
 ```
 
 ```bash
-minecart update amber
-grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:8d354db3b41625db0362162a34836fe10a8b11a378f3837d34cc6bbcece1cb94
+minecart update amber grant asset_pipeline
+grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:dad3f9d866f61dce2730da48897fcd16589edf30bf7c70e1810b57db9fa60e3a
 amber setup:agent
 ```
 
+An app that serves HTTPS itself (`server.ssl`) or sends mail with mailer `use_tls`
+adds `require "amber/tls"` right after `require "amber"` in `config/application.cr`.
+TLS has been opt-in since Amber 2.0.0-beta.15.
+
 `git-tree:` entries already in your lock keep verifying, and Minecart prints a
-notice about them. Minecart 2025.11.25.9 stops on a folder in `lib/` that
+notice about them. Since 2025.11.25.9, Minecart stops on a folder in `lib/` that
 `shard.lock` does not pin, and names it. Remove that folder and install again.
 
-Then read the
-[beta.10 release notes](https://github.com/amberframework/amber/blob/v2.0.0-beta.10/RELEASE_NOTES_V2_BETA10.md).
+Then read the release notes of each release you pass, such as
+[beta.17](https://github.com/amberframework/amber/blob/v2.0.0-beta.17/RELEASE_NOTES_V2_BETA17.md).
