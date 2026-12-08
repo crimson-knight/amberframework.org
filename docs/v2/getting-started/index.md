@@ -39,8 +39,8 @@ reviewed Grant V2 commit; when this guide was written, the Amber pin was
 
 ```bash
 amber assets check
-crystal spec
-crystal build src/my_app.cr -o bin/my_app
+crystal-alpha spec
+crystal-alpha build src/my_app.cr -o bin/my_app
 amber watch
 ```
 
@@ -141,8 +141,8 @@ get "/posts/:id", PostsController, :show
 Then enable the matching request specs and run:
 
 ```bash
-crystal tool format
-crystal spec
+crystal-alpha tool format
+crystal-alpha spec
 ```
 
 ## Add a typed request schema
@@ -163,7 +163,7 @@ model specs, Micrate migration, and resource route together:
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
 AMBER_ENV=test amber database migrate
-crystal spec
+crystal-alpha spec
 ```
 
 Open <http://127.0.0.1:3000/pets/new>. The complete file map and create/update

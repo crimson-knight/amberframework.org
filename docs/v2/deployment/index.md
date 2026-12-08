@@ -25,11 +25,11 @@ The portable deployment contract is:
 7. run the binary behind a TLS-terminating reverse proxy or managed ingress.
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 ```
 
 An existing application without a compatible standalone CLI can run

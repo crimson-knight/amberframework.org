@@ -121,7 +121,7 @@ lookups; a miss stops release verification.
 **Run from: the application root, after building assets.**
 
 ```bash
-crystal run scripts/verify_assets.cr
+crystal-alpha run scripts/verify_assets.cr
 ```
 
 ## CSS references
@@ -180,11 +180,11 @@ is never a first-request hook.
 application.**
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 ```
 
 For an older app that uses `scripts/build_assets.cr`, run that file instead of

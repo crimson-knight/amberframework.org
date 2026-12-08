@@ -19,16 +19,16 @@ and before compiling the binary. These are build-time commands; the running web
 process only reads the finished manifest and files.
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 file bin/my_app
 ```
 
 For an existing app using the explicit migration wrapper, replace the two
-`amber assets` lines with `crystal run scripts/build_assets.cr` and its manifest
+`amber assets` lines with `crystal-alpha run scripts/build_assets.cr` and its manifest
 verification. Neither path may start the HTTP process or make a warm-up request
 to create release files.
 

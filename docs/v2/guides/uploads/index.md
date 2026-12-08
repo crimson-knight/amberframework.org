@@ -64,7 +64,7 @@ dependencies:
     version: ~> 0.6.5
 ```
 
-Run `shards install` from the application root.
+Run `minecart install` from the application root.
 
 ## Quick Start
 

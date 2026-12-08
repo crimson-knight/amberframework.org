@@ -52,7 +52,7 @@ For the V2 beta installation and onboarding path, create the default web app:
 ```bash
 amber new my_app
 cd my_app
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

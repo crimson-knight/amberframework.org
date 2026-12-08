@@ -1,9 +1,10 @@
 # Keeps the install page's pinned Homebrew commits current and its steps true.
 #
-#   - pins: every pull request, every push to master and every day, resolves
-#     each tap commit the site pins to the version its formula installs, and
-#     fails when the tap's head delivers a newer one. The daily run reports a
-#     new CLI release without any change to the site.
+#   - pins: resolves each tap commit the site pins to the versions its
+#     formulas install, and compares them with what Homebrew delivers. A
+#     stale pin fails the runs on master, the daily run, manual runs, and
+#     pull requests that change the install page or this check. Other pull
+#     requests report it and pass.
 #   - steps: when the page or this check changes, runs the page's own commands
 #     on clean machines, through a new app that answers one request.
 #
@@ -24,17 +25,22 @@ permissions:
 jobs:
   pins:
     name: Pinned taps install the newest versions
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      # The same digest-pinned image as the Dockerfile's toolchain stage.
-      - name: Compare each pinned tap commit with its tap's head
+      # The Dockerfile's digest-pinned bootstrap image. Its stock `crystal` runs
+      # this script because crystal-alpha has no prebuilt image here and takes
+      # minutes to compile; the CI job compiles the same code with crystal-alpha.
+      - name: Compare each pinned tap commit with what Homebrew delivers
+        env:
+          ALLOW_STALE: ${{ github.event_name == 'pull_request' && needs.changes.outputs.steps != 'true' && '--allow-stale' || '' }}
         run: |
           set -eu
           crystal_image=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' Dockerfile)
           test -n "$crystal_image"
-          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr
+          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr -- $ALLOW_STALE
 
   changes:
     name: Did the install page change
@@ -51,7 +57,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             echo "steps=true" >> "$GITHUB_OUTPUT"
           elif [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
-              docs/v2/getting-started/installation.md scripts/homebrew_tap_pins .github/workflows/install-page.yml; then
+              docs/v2/getting-started/installation.md scripts/check_homebrew_tap_pins.cr \
+              scripts/homebrew_tap_pins .github/workflows/install-page.yml; then
             echo "steps=true" >> "$GITHUB_OUTPUT"
           fi
 

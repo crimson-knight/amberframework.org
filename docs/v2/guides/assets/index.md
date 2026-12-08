@@ -82,7 +82,7 @@ second top-level `dependencies:` key.
 **Run from: the application root.**
 
 ```bash
-shards install
+minecart install
 ```
 
 ## 2. Configure the runtime resolver
@@ -112,7 +112,7 @@ puts "Built #{manifest.assets.size} assets"
 **Run from: the application root, before compiling or packaging the app.**
 
 ```bash
-crystal run scripts/build_assets.cr
+crystal-alpha run scripts/build_assets.cr
 ```
 
 This command is the build boundary. Run it in development after authored assets
@@ -238,13 +238,13 @@ the manifest changes when bytes change.
 ```bash
 amber assets build
 amber assets check
-crystal spec
-crystal build src/my_app.cr -o bin/my_app
+crystal-alpha spec
+crystal-alpha build src/my_app.cr -o bin/my_app
 amber watch
 ```
 
 For an upgraded older app using the wrapper, replace the first two lines with
-`crystal run scripts/build_assets.cr` and a verification program as shown in
+`crystal-alpha run scripts/build_assets.cr` and a verification program as shown in
 [Configuration](configuration/).
 
 Open a rendered page and verify all of these signals:

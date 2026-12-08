@@ -192,7 +192,7 @@ controller owns reusable behavior.
 ```bash
 amber assets build
 amber assets check
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

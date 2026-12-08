@@ -185,25 +185,29 @@ through `scripts/version_references/print_current_releases.cr`.
 ### Pinned Homebrew tap commits
 
 The install page pins Homebrew taps by commit, and a commit hash does not show
-its version. This check resolves each pinned commit on the site to the versions
-its formulas install:
+its version. The rule: **pin the newest commit of `amberframework/homebrew-amber_cli`
+whose formulas have bottles, and the compiler commit it names**
+(`COMPILER_TAP_COMMIT` in its `.github/workflows/verify-bottles.yml`).
 
 ```sh
 crystal-alpha run scripts/check_homebrew_tap_pins.cr
 ```
 
-It fails when the tap's head delivers a newer version, when the page never names
-the version its pin installs, and when the commit is outside the tap's default
-branch. It compares versions, not formula revisions. `.github/workflows/install-page.yml`
-runs it on every pull request, on every push to `master` and every day, so a new
-release in a tap turns the daily run red with no change to the site.
+The check resolves each pinned commit on a living page to the versions its
+formulas install. A pin is stale when those differ from the versions at the
+commits the rule names. Formula revisions are not compared. It also fails when a
+page never names a version its pin installs, or when a pinned commit has no
+bottles or is outside the tap's default branch. Dated posts and the 1.x docs are
+not checked.
 
-To fix it, move the pins in `docs/v2/getting-started/installation.md` to each
-tap's head, and update the versions, the generated app's pins and `written_on`.
-The compiler's pin is the commit the CLI tap builds with (`COMPILER_TAP_COMMIT`
-in its `verify-bottles.yml`). The pull request then runs the page's own commands
-on clean macOS and Linux machines, through a new app that answers one request.
-A page says "verified" only for versions that run passed on.
+`.github/workflows/install-page.yml` runs it. A stale pin fails the runs on
+`master`, the daily run, manual runs, and pull requests that change the install
+page or the check. Other pull requests report it and pass.
+
+To fix a stale pin, move both pins by the rule, then update the page's versions,
+the generated app's pins and `written_on`. The pull request runs the page's own
+commands (steps 1 to 4) on clean macOS and Linux machines, through a new app that
+answers one request. The page says "verified" only for what that run passed.
 
 ### Reviewer checklist for every pull request that touches content
 

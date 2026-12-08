@@ -2,7 +2,7 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps verified with Amber CLI 2.0.21 and Amber 2.0.0-beta.17"
+description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.21 and Amber 2.0.0-beta.17"
 written_for: {amber: 2.0.0-beta.17, amber_cli: 2.0.21, minecart: 2025.11.25.10, grant: 0.30.0, asset_pipeline: 0.41.0, crystal_alpha: 1.22.3-incremental-10}
 written_on: 2026-12-08
 cites: [0.1.1, minecart:2025.11.25.9, amber:2.0.0-beta.15]
@@ -12,10 +12,11 @@ cites: [0.1.1, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. These steps were verified on December 8, 2026 with Amber CLI
+from the first edit. Steps 1 to 4 were verified on December 8, 2026 with Amber CLI
 2.0.21, Amber 2.0.0-beta.17, Minecart 2025.11.25.10 and Crystal Alpha
-1.22.3-incremental-10 on Apple Silicon macOS and x86-64 Linux, and the tap commits
-below install exactly those versions. The newest
+1.22.3-incremental-10 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
+commits below install exactly those versions. Older macOS versions build the
+tools from source, which takes longer and was not part of that check. The newest
 releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
 {{release:minecart}}; the strip above links to what changed since.
 
@@ -198,8 +199,8 @@ end
 ## Upgrade an existing app
 
 Pin the release commits and move the lock. The example holds the pins that Amber
-CLI 2.0.21 wrote into new apps when these steps were verified; use the commits of
-the releases you are moving to:
+CLI 2.0.21 wrote into new apps when steps 1 to 4 were verified; use the commits
+of the releases you are moving to:
 
 ```yaml
 dependencies:
