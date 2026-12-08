@@ -6,7 +6,7 @@ is_section: true
 description: "File attachment toolkit for Crystal applications"
 written_for: {amber: 2.0.0-beta.10}
 written_on: 2026-12-08
-cites: [gemma:0.6.5, gemma:0.7.0, amber:2.0.0-beta.17]
+cites: [gemma:0.7.0, amber:2.0.0-beta.17]
 ---
 
 # File Uploads with Gemma
@@ -73,9 +73,9 @@ grep -A3 '^  gemma:' shard.lock   # checksum: sha256-v2:a6db586db5944cb22a22ee4a
 
 This step and the Quick Start were verified on December 8, 2026 with Gemma 0.7.0 in a
 generated Amber 2.0.0-beta.17 app: the form saved a PNG, the user page showed it, and
-its URL returned the same bytes. The examples after the Quick Start were written for
-Gemma 0.6.5 and have not all been run on 0.7.0. Custom uploaders in particular changed:
-they inherit from `Gemma::Uploader`. Where a page differs, follow
+its URL returned the same bytes. The model and controller examples on the upload pages
+were compiled in the same app. The S3 examples were compiled but not run against a
+service. For more, see
 [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 ## Quick Start
@@ -255,6 +255,9 @@ end
 Run `amber watch`, open <http://127.0.0.1:3000/users/new> and save a user with a PNG or
 JPEG. The page shows the image, and its address starts with `/uploads/`.
 
+This app's store is now public. Before you attach anything private, follow
+[Switch to the private store](attachments/#switch-to-the-private-store).
+
 ## How It Works
 
 Gemma uses a two-stage upload process:
@@ -293,7 +296,7 @@ user.save                     # Promoted to store
 Represents an uploaded file with metadata:
 
 ```crystal
-uploaded_file = user.avatar
+uploaded_file = user.avatar.not_nil!  # nil when nothing is attached
 
 uploaded_file.id              # => "abc123.jpg"
 uploaded_file.url             # => "/uploads/abc123.jpg" (the public store above)
@@ -326,16 +329,18 @@ Gemma supports multiple storage backends:
 
 ### Attacher
 
-The internal mechanism that manages file attachment lifecycle:
+The internal mechanism that manages a file's lifecycle. Grant models use it for you; use
+it yourself to attach files without a model:
 
 ```crystal
-attacher = user._avatar_attacher
+attacher = Gemma::Attacher.new
 
-attacher.file       # Current file
-attacher.cached?    # File in temporary storage?
-attacher.stored?    # File in permanent storage?
-attacher.changed?   # File was modified?
-attacher.url        # File URL
+attacher.assign(File.open("photo.jpg"))  # Uploaded to cache
+attacher.cached?                         # => true
+attacher.promote_and_cleanup             # Promoted to store
+attacher.stored?                         # => true
+attacher.file                            # The UploadedFile
+attacher.column_data                     # JSON to keep in a text column
 ```
 
 ## Features
@@ -396,20 +401,14 @@ post.clear_images
 Create custom uploaders for specialized handling:
 
 ```crystal
-class ImageUploader < Gemma
-  def generate_location(io, metadata, context, **options)
-    name = super(io, metadata, **options)
-
-    # Organize by model and ID
-    File.join(
-      context[:model].class.name.underscore,
-      context[:model].id.to_s,
-      name
-    )
+class ImageUploader < Gemma::Uploader
+  # Keep the random name, inside an images/ folder
+  def generate_location(metadata : Gemma::Metadata) : String
+    File.join("images", super)
   end
 end
 
-# Use custom uploader
+# Use custom uploader, in the model
 has_one_attached :avatar, uploader: ImageUploader
 ```
 
