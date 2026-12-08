@@ -4,7 +4,7 @@ section: "guides/uploads"
 order: 30
 description: "Validating file uploads for size, type, and dimensions"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_on: 2026-12-08
 cites: [gemma:0.6.5, gemma:0.7.0]
 ---
 
@@ -15,9 +15,13 @@ cites: [gemma:0.6.5, gemma:0.7.0]
 > change independently. Confirm a compatible official release before adding it
 > to an application.
 >
-> These examples were written for Gemma 0.6.5. Since Gemma 0.7.0, the attachment
-> macros declare the `_data` columns themselves, so leave those `column` lines out
-> when you use the commit that [File Uploads](../) pins.
+> These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
+> version [File Uploads](../) pins. Since 0.7.0, custom uploaders inherit from
+> `Gemma::Uploader`, and plugins are modules you include; `load_plugin` is gone.
+> The validators are now named `validates_attachment_size_of`, `_type_of`,
+> `_presence_of`, `_dimensions_of` and `_count_of`.
+> Where they differ, follow
+> [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 ## Where the examples go
 
@@ -42,7 +46,6 @@ class User < Grant::Base
   include Gemma::Grant::AttachmentValidators
 
   column id : Int64, primary: true
-  column avatar_data : JSON::Any?
 
   has_one_attached :avatar
 
@@ -139,7 +142,6 @@ class Profile < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column photo_data : JSON::Any?
   has_one_attached :photo
 
   # Photo is required
@@ -170,7 +172,6 @@ class Photo < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column image_data : JSON::Any?
   has_one_attached :image, uploader: ImageUploader
 
   # Exact dimensions
@@ -198,7 +199,6 @@ class Post < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column images_data : JSON::Any?
   has_many_attached :images
 
   # Require at least one image
@@ -226,7 +226,6 @@ class Document < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column file_data : JSON::Any?
   has_one_attached :file
 
   # Must be present
@@ -256,7 +255,6 @@ class User < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column avatar_data : JSON::Any?
   column is_premium : Bool = false
 
   has_one_attached :avatar
@@ -284,7 +282,6 @@ Create custom validation logic:
 class Photo < Grant::Base
   include Gemma::Grant::Attachable
 
-  column image_data : JSON::Any?
   has_one_attached :image
 
   validate :image_aspect_ratio
@@ -313,7 +310,6 @@ end
 class Upload < Grant::Base
   include Gemma::Grant::Attachable
 
-  column file_data : JSON::Any?
   has_one_attached :file
 
   validate :scan_for_viruses
@@ -379,7 +375,6 @@ class Document < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column file_data : JSON::Any?
   has_one_attached :file, uploader: SecureUploader
 
   # Now validates against actual file content, not just extension

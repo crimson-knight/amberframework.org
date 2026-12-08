@@ -189,7 +189,9 @@ minecart build my_app --release
 
 Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
 your app's lock, run `minecart lock --rekey` once in development. It keeps the
-locked versions and records their checksums. Review `shard.lock` and commit it.
+locked versions and records their checksums. It trusts the code each source serves
+today for those versions, so review that code before you commit `shard.lock`. Never
+use it to clear a checksum mismatch.
 
 For an older app that uses `scripts/build_assets.cr`, run that file instead of
 `amber assets build`, then run `scripts/verify_assets.cr`. Both paths invoke the

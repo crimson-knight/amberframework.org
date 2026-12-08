@@ -4,7 +4,8 @@ section: "guides/uploads"
 order: 20
 description: "Configure FileSystem, S3, and Memory storage for file uploads"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_on: 2026-12-08
+cites: [gemma:0.6.5, gemma:0.7.0]
 ---
 
 # Storage Backends
@@ -13,6 +14,12 @@ written_on: 2026-11-07
 > core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
+>
+> These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
+> version [File Uploads](../) pins. Since 0.7.0, Gemma has its own S3 client,
+> `Gemma::Storage::S3::Client`, in place of the `Awscr::S3::Client` shown here.
+> Where they differ, follow
+> [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 Gemma supports multiple storage backends for flexibility across different environments. All storages implement the same interface, allowing you to switch backends without changing application code.
 
@@ -39,14 +46,11 @@ block and extend it as storage needs grow.**
 require "gemma"
 
 Gemma.configure do |config|
-  # Temporary storage (for uploads in progress)
-  config.storages["cache"] = Gemma::Storage::FileSystem.new(
-    "uploads",
-    prefix: "cache"
-  )
+  # Temporary files stay private, outside public/.
+  config.storages["cache"] = Gemma::Storage::FileSystem.new("uploads", prefix: "cache")
 
-  # Permanent storage
-  config.storages["store"] = Gemma::Storage::FileSystem.new("uploads")
+  # Saved files are public: public/uploads/abc123.png is served at /uploads/abc123.png.
+  config.storages["store"] = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
 end
 ```
 
@@ -69,6 +73,9 @@ Gemma::Storage::FileSystem.new(
 )
 ```
 
+This storage has no prefix, so `url` returns the file's full path on the server's
+disk. Read such files in your code, and never put that URL in a page.
+
 ### Full Configuration
 
 ```crystal
@@ -86,7 +93,7 @@ Gemma::Storage::FileSystem.new(
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `directory` | String | Required | Base directory for file storage |
-| `prefix` | String? | `nil` | Subdirectory within base directory |
+| `prefix` | String? | `nil` | Subdirectory within base directory, and the start of the path `url` returns |
 | `permissions` | Int | `0o644` | UNIX permissions for files |
 | `directory_permissions` | Int | `0o755` | UNIX permissions for directories |
 | `clean` | Bool | `true` | Remove empty parent directories on delete |
@@ -94,15 +101,16 @@ Gemma::Storage::FileSystem.new(
 ### URL Generation
 
 The filesystem directory and the browser URL are separate configuration
-decisions. Project-root `uploads/` is private by default because Amber's
-generated static route serves only `public/`. The following public-directory
+decisions. `url` starts at the prefix and leaves the directory out, so a directory of
+`public` gives a URL that Amber's static route serves. Project-root
+`uploads/` is private by default because Amber's generated static route serves only `public/`. The following public-directory
 example is appropriate only for uploads that are intentionally public and have
 already passed validation:
 
 ```crystal
-storage = Gemma::Storage::FileSystem.new("public/uploads", prefix: "files")
+storage = Gemma::Storage::FileSystem.new("public", prefix: "files")
 
-# URLs are relative paths
+# The file is public/files/abc123.jpg
 storage.url("abc123.jpg")
 # => "/files/abc123.jpg"
 
@@ -119,10 +127,11 @@ storage backend's own URL instead of guessing a prefix.
 
 ```
 uploads/                  # private, persistent runtime storage
-├── cache/                # temporary files (prefix: "cache")
-│   └── abc123.jpg
-└── store/                # permanent files (prefix: "store")
-    └── def456.pdf
+└── cache/                # temporary files (prefix: "cache")
+    └── abc123.jpg
+public/
+└── uploads/              # public, persistent saved files (prefix: "uploads")
+    └── def456.jpg
 ```
 
 Do not place the temporary cache under `public/`. If permanent uploads are
@@ -298,8 +307,8 @@ Gemma.configure do |config|
 
   else # development
     config.storages["store"] = Gemma::Storage::FileSystem.new(
-      "uploads",
-      prefix: "store"
+      "public",
+      prefix: "uploads"
     )
   end
 end
@@ -325,8 +334,8 @@ storage.open("path/to/file.jpg")  # => IO
 # Delete file
 storage.delete("path/to/file.jpg")
 
-# Get full path/key
-storage.path("path/to/file.jpg")  # => "uploads/path/to/file.jpg"
+# Get the full path on disk (FileSystem only)
+storage.path("path/to/file.jpg")
 ```
 
 ## Direct Usage

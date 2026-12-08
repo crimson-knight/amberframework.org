@@ -4,7 +4,7 @@ section: "guides/uploads"
 order: 10
 description: "Attaching single and multiple files to Grant models"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_on: 2026-12-08
 cites: [gemma:0.6.5, gemma:0.7.0]
 ---
 
@@ -15,9 +15,11 @@ cites: [gemma:0.6.5, gemma:0.7.0]
 > change independently. Confirm a compatible official release before adding it
 > to an application.
 >
-> These examples were written for Gemma 0.6.5. Since Gemma 0.7.0, the attachment
-> macros declare the `_data` columns themselves, so leave those `column` lines out
-> when you use the commit that [File Uploads](../) pins.
+> These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
+> version [File Uploads](../) pins. Since 0.7.0, custom uploaders inherit from
+> `Gemma::Uploader`, and plugins are modules you include; `load_plugin` is gone.
+> Where they differ, follow
+> [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 ## Where the examples go
 
@@ -44,10 +46,7 @@ class User < Grant::Base
   column id : Int64, primary: true
   column name : String
 
-  # Column to store attachment metadata (JSON)
-  column avatar_data : JSON::Any?
-
-  # Declare the attachment
+  # Declare the attachment; this also declares its avatar_data column
   has_one_attached :avatar
 end
 ```
@@ -63,15 +62,14 @@ class User < Grant::Base
   include Gemma::Grant::Attachable
 
   column id : Int64, primary: true
-  column profile_picture_data : JSON::Any?
-  column resume_data : JSON::Any?
 
   has_one_attached :profile_picture
   has_one_attached :resume
 end
 ```
 
-The column name must be `{attachment_name}_data` with type `JSON::Any?`.
+Each attachment declares its own `{attachment_name}_data` column, so the model does
+not. The table needs it as a nullable `TEXT` column.
 
 ### Attaching Files
 
@@ -151,8 +149,6 @@ class Post < Grant::Base
 
   column id : Int64, primary: true
   column title : String
-  column images_data : JSON::Any?
-  column attachments_data : JSON::Any?
 
   has_many_attached :images
   has_many_attached :attachments
@@ -208,7 +204,6 @@ Gemma automatically hooks into Grant's lifecycle:
 class Document < Grant::Base
   include Gemma::Grant::Attachable
 
-  column file_data : JSON::Any?
   has_one_attached :file
 
   # Gemma registers these automatically:
@@ -226,8 +221,6 @@ Add your own callbacks for additional processing:
 class Photo < Grant::Base
   include Gemma::Grant::Attachable
 
-  column image_data : JSON::Any?
-  column thumbnail_data : JSON::Any?
 
   has_one_attached :image
   has_one_attached :thumbnail
@@ -270,7 +263,6 @@ end
 class User < Grant::Base
   include Gemma::Grant::Attachable
 
-  column avatar_data : JSON::Any?
 
   # Use custom uploader
   has_one_attached :avatar, uploader: AvatarUploader
@@ -385,15 +377,15 @@ end
 
 ## Best Practices
 
-### 1. Always Use `JSON::Any?` Column Type
+### 1. Let the Attachment Declare Its Column
 
-```crystal
-# Correct
-column avatar_data : JSON::Any?
+Add the column in a migration, and leave it out of the model:
 
-# Wrong - will fail
-column avatar_data : String?
+```sql
+ALTER TABLE users ADD COLUMN avatar_data TEXT;
 ```
+
+A `column avatar_data` line in the model stops the build.
 
 ### 2. Check for Attachment Before Accessing URL
 
@@ -411,10 +403,12 @@ url = user.avatar_url  # => nil if no attachment
 # Files are automatically deleted on destroy
 user.destroy  # Avatar file is deleted
 
-# For manual cleanup
-user.avatar.try(&.delete)
-user.update!(avatar_data: nil)
+# To remove only the file, assign nil and save
+user.avatar = nil
+user.save  # The file is deleted after the save commits
 ```
+
+Setting `avatar_data` directly is refused at save.
 
 ### 4. Use Appropriate Storage per Environment
 
@@ -423,7 +417,7 @@ Gemma.configure do |config|
   if ENV["AMBER_ENV"] == "production"
     config.storages["store"] = Gemma::Storage::S3.new(...)
   else
-    config.storages["store"] = Gemma::Storage::FileSystem.new("uploads")
+    config.storages["store"] = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
   end
 end
 ```
