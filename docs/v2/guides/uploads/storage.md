@@ -4,7 +4,8 @@ section: "guides/uploads"
 order: 20
 description: "Configure FileSystem, S3, and Memory storage for file uploads"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_on: 2026-12-08
+cites: [gemma:0.7.0]
 ---
 
 # Storage Backends
@@ -13,6 +14,9 @@ written_on: 2026-11-07
 > core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
+>
+> These examples were compiled on December 8, 2026 with Gemma 0.7.0, the version
+> [File Uploads](./) pins. The S3 examples were not run against a service.
 
 Gemma supports multiple storage backends for flexibility across different environments. All storages implement the same interface, allowing you to switch backends without changing application code.
 
@@ -32,23 +36,27 @@ trees on this page describe runtime output, not source files to create by hand.
 
 ## Configuration
 
-**File: `config/uploads.cr` — create this setup. Keep one `Gemma.configure`
-block and extend it as storage needs grow.**
+**File: `config/uploads.cr` — the complete private setup. Keep one `Gemma.configure`
+block and extend it as storage needs grow.** An app that still has the Quick Start's
+public store changes over with
+[Switch to the private store](attachments/#switch-to-the-private-store), which also moves
+its saved files.
 
 ```crystal
 require "gemma"
 
 Gemma.configure do |config|
-  # Temporary storage (for uploads in progress)
-  config.storages["cache"] = Gemma::Storage::FileSystem.new(
-    "uploads",
-    prefix: "cache"
-  )
+  # Temporary files
+  config.storages["cache"] = Gemma::Storage::FileSystem.new("uploads", prefix: "cache")
 
-  # Permanent storage
-  config.storages["store"] = Gemma::Storage::FileSystem.new("uploads")
+  # Saved files
+  config.storages["store"] = Gemma::Storage::FileSystem.new("uploads", prefix: "store")
 end
 ```
+
+With this setup both folders are private: Amber's generated static route serves only
+`public/`. Send a saved file from an action that checks access first. To publish images, see
+[Public images](#public-images).
 
 **File: the application entry point, for example `src/my_app.cr` — retain
 `require "../config/*"` before controllers and models.** If a migrated app does
@@ -69,6 +77,9 @@ Gemma::Storage::FileSystem.new(
 )
 ```
 
+This storage has no prefix, so `url` returns the file's full path on the server's
+disk. Read such files in your code, and never put that URL in a page.
+
 ### Full Configuration
 
 ```crystal
@@ -86,29 +97,42 @@ Gemma::Storage::FileSystem.new(
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `directory` | String | Required | Base directory for file storage |
-| `prefix` | String? | `nil` | Subdirectory within base directory |
+| `prefix` | String? | `nil` | Subdirectory within base directory, and the start of the path `url` returns |
 | `permissions` | Int | `0o644` | UNIX permissions for files |
 | `directory_permissions` | Int | `0o755` | UNIX permissions for directories |
 | `clean` | Bool | `true` | Remove empty parent directories on delete |
 
 ### URL Generation
 
-The filesystem directory and the browser URL are separate configuration
-decisions. Project-root `uploads/` is private by default because Amber's
-generated static route serves only `public/`. The following public-directory
-example is appropriate only for uploads that are intentionally public and have
-already passed validation:
+`url` starts at the prefix and leaves the directory out. For the private store above it
+returns `/store/abc123.jpg`, which Amber answers with 404.
+
+### Public images
+
+This is the Quick Start's public store. Use it only when every attachment in the app is an
+image you mean to publish: anyone with the address can open the files, including any you
+move here from `uploads/store/`.
 
 ```crystal
-storage = Gemma::Storage::FileSystem.new("public/uploads", prefix: "files")
+storage = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
 
-# URLs are relative paths
+# The file is public/uploads/abc123.jpg
 storage.url("abc123.jpg")
-# => "/files/abc123.jpg"
+# => "/uploads/abc123.jpg"
 
 # With host
 storage.url("abc123.jpg", host: "https://cdn.example.com")
-# => "https://cdn.example.com/files/abc123.jpg"
+# => "https://cdn.example.com/uploads/abc123.jpg"
+```
+
+Give every attachment a size and a type validation. Without the type validation a
+visitor can upload an SVG or HTML file that runs scripts on your site:
+
+```crystal
+include Gemma::Grant::AttachmentValidators
+
+validates_attachment_size_of :avatar, maximum: 5_000_000
+validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 ```
 
 Request the returned URL in a deployment smoke test. If it does not correspond
@@ -118,10 +142,10 @@ storage backend's own URL instead of guessing a prefix.
 ### Directory Structure
 
 ```
-uploads/                  # private, persistent runtime storage
+uploads/                  # the private setup above, on persistent storage
 ├── cache/                # temporary files (prefix: "cache")
 │   └── abc123.jpg
-└── store/                # permanent files (prefix: "store")
+└── store/                # saved files (prefix: "store")
     └── def456.pdf
 ```
 
@@ -138,7 +162,7 @@ Store files in Amazon S3 or S3-compatible services (DigitalOcean Spaces, MinIO, 
 ```crystal
 require "gemma"
 
-client = Awscr::S3::Client.new(
+client = Gemma::Storage::S3::Client.new(
   region: "us-east-1",
   aws_access_key: ENV["AWS_ACCESS_KEY_ID"],
   aws_secret_key: ENV["AWS_SECRET_ACCESS_KEY"]
@@ -176,7 +200,7 @@ policy blindly.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `bucket` | String | Required | S3 bucket name |
-| `client` | Awscr::S3::Client | Required | S3 client instance |
+| `client` | Gemma::Storage::S3::Client | Required | S3 client instance |
 | `prefix` | String? | `nil` | Key prefix for all objects |
 | `public` | Bool | `false` | Make uploads publicly readable |
 | `upload_options` | Hash | `{}` | Default headers for uploads |
@@ -186,7 +210,7 @@ policy blindly.
 #### DigitalOcean Spaces
 
 ```crystal
-client = Awscr::S3::Client.new(
+client = Gemma::Storage::S3::Client.new(
   region: "nyc3",
   aws_access_key: ENV["SPACES_ACCESS_KEY"],
   aws_secret_key: ENV["SPACES_SECRET_KEY"],
@@ -203,7 +227,7 @@ storage = Gemma::Storage::S3.new(
 #### MinIO
 
 ```crystal
-client = Awscr::S3::Client.new(
+client = Gemma::Storage::S3::Client.new(
   region: "us-east-1",
   aws_access_key: ENV["MINIO_ACCESS_KEY"],
   aws_secret_key: ENV["MINIO_SECRET_KEY"],
@@ -221,26 +245,23 @@ storage = Gemma::Storage::S3.new(
 S3 storage generates presigned URLs:
 
 ```crystal
-# Presigned URL (default, time-limited)
+# Presigned URL: anyone who has it can open the file for one day
 storage.url("abc123.jpg")
 # => "https://bucket.s3.amazonaws.com/abc123.jpg?X-Amz-..."
 
-# For public buckets, you may want direct URLs
-# Configure your application to generate these
+# Shorter
+storage.url("abc123.jpg", expires_in: 15.minutes)
 ```
 
 ### Public Access
 
 ```crystal
-# Make all uploads public
+# Let anyone open every upload
 storage = Gemma::Storage::S3.new(
   bucket: "public-assets",
   client: client,
   public: true  # Sets x-amz-acl: public-read
 )
-
-# Or per-upload via upload_options
-storage.upload(file, "key", upload_options: {"x-amz-acl" => "public-read"})
 ```
 
 ## Memory Storage
@@ -266,7 +287,9 @@ end
 Configure different storages per environment:
 
 **File: `config/uploads.cr` — replace the earlier `Gemma.configure` block
-with this environment-aware version; do not define both.**
+with this environment-aware version; do not define both.** Development keeps the private
+store. Before production changes to S3, copy its files from `uploads/store/` to `uploads/`
+in the bucket.
 
 ```crystal
 require "gemma"
@@ -281,7 +304,7 @@ Gemma.configure do |config|
   # Store storage (varies by environment)
   case ENV["AMBER_ENV"]?
   when "production"
-    client = Awscr::S3::Client.new(
+    client = Gemma::Storage::S3::Client.new(
       region: ENV["AWS_REGION"],
       aws_access_key: ENV["AWS_ACCESS_KEY_ID"],
       aws_secret_key: ENV["AWS_SECRET_ACCESS_KEY"]
@@ -316,8 +339,8 @@ storage.upload(io, "path/to/file.jpg")
 # Check if file exists
 storage.exists?("path/to/file.jpg")  # => true/false
 
-# Get file URL
-storage.url("path/to/file.jpg")  # => "https://..."
+# Get file URL: presigned with S3; see URL Generation for FileSystem
+storage.url("path/to/file.jpg")
 
 # Open file for reading
 storage.open("path/to/file.jpg")  # => IO
@@ -325,8 +348,8 @@ storage.open("path/to/file.jpg")  # => IO
 # Delete file
 storage.delete("path/to/file.jpg")
 
-# Get full path/key
-storage.path("path/to/file.jpg")  # => "uploads/path/to/file.jpg"
+# Get the full path on disk (FileSystem only)
+storage.as(Gemma::Storage::FileSystem).path("path/to/file.jpg")
 ```
 
 ## Direct Usage
@@ -342,37 +365,29 @@ storage.upload(File.open("document.pdf"), "documents/report.pdf")
 uploaded_file = Gemma.upload(File.open("photo.jpg"), "store")
 
 # Access the file
-uploaded_file.url       # URL to file
+uploaded_file.url       # URL to file, with S3 or the public store
 uploaded_file.exists?   # Check existence
 uploaded_file.delete    # Remove file
 ```
 
 ## Custom Metadata
 
-Pass metadata during upload:
+Pass a file name and your own fields during upload. Gemma reads the size and type from
+the file itself:
 
 ```crystal
-Gemma.upload(
+uploaded_file = Gemma.upload(
   file,
   "store",
-  metadata: {
-    "filename" => "report.pdf",
-    "mime_type" => "application/pdf",
-    "size" => file.size.to_s
-  }
+  filename: "report.pdf",
+  metadata: {"department" => "sales"}
 )
+
+uploaded_file.metadata.extra["department"] # => "sales"
 ```
 
-For S3, metadata is used for Content-Disposition:
-
-```crystal
-# Sets Content-Disposition: inline; filename="report.pdf"
-storage.upload(
-  file,
-  "key",
-  metadata: {"filename" => "report.pdf"}
-)
-```
+S3 sends the file name back in Content-Disposition, as `inline; filename="report.pdf"`.
+It sends SVG and other files that can run scripts as downloads.
 
 ## Best Practices
 
@@ -390,7 +405,7 @@ config.storages["store"] = ...  # Permanent storage
 Never hardcode credentials:
 
 ```crystal
-client = Awscr::S3::Client.new(
+client = Gemma::Storage::S3::Client.new(
   region: ENV["AWS_REGION"],
   aws_access_key: ENV["AWS_ACCESS_KEY_ID"],
   aws_secret_key: ENV["AWS_SECRET_ACCESS_KEY"]
@@ -399,11 +414,12 @@ client = Awscr::S3::Client.new(
 
 ### 3. Set Appropriate Permissions
 
-For FileSystem, restrict access:
+For the private store, let only the app's own system user read the files:
 
 ```crystal
-Gemma::Storage::FileSystem.new(
+config.storages["store"] = Gemma::Storage::FileSystem.new(
   "uploads",
+  prefix: "store",
   permissions: 0o600,           # Owner read/write only
   directory_permissions: 0o700  # Owner full access only
 )
@@ -416,7 +432,7 @@ signatures, expiry, host, and key encoding. Do not form a CDN URL by concatenati
 an arbitrary hostname with a path returned for a different origin.
 
 ```crystal
-# The configured backend owns URL generation.
+# With S3 or the public store, the backend owns URL generation.
 avatar_url = user.avatar.try(&.url)
 ```
 
@@ -427,13 +443,11 @@ presigned URLs.
 
 ### 5. Clean Up Cache Periodically
 
-Cached files should be temporary. Clean them periodically:
+Rejected uploads and unsaved forms leave their files in the cache. Delete files older
+than a day on a schedule, for example from a daily cron job.
 
-```crystal
-# Cron job or scheduled task
-Dir.glob("uploads/cache/**/*").each do |path|
-  if File.file?(path) && File.info(path).modification_time < 1.day.ago
-    File.delete(path)
-  end
-end
+**Run from: the application root.**
+
+```bash
+find uploads/cache -type f -mmin +1440 -delete
 ```

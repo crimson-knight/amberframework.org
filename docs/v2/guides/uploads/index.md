@@ -5,8 +5,8 @@ order: 50
 is_section: true
 description: "File attachment toolkit for Crystal applications"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
-cites: [gemma:0.6.5, gemma:0.7.0, amber:2.0.0-beta.17]
+written_on: 2026-12-08
+cites: [gemma:0.7.0, amber:2.0.0-beta.17]
 ---
 
 # File Uploads with Gemma
@@ -71,32 +71,31 @@ minecart update gemma
 grep -A3 '^  gemma:' shard.lock   # checksum: sha256-v2:a6db586db5944cb22a22ee4a283017f89aa92844ae31c426d9516d99409333a3
 ```
 
-This step and Quick Start steps 1 and 2 were verified on December 8, 2026 with Gemma
-0.7.0 in a generated Amber 2.0.0-beta.17 app, which saved a file and read it back.
-The other examples in these upload guides were written for Gemma 0.6.5 and have not
-been run on 0.7.0. Where they differ, follow
+This step and the Quick Start were verified on December 8, 2026 with Gemma 0.7.0 in a
+generated Amber 2.0.0-beta.17 app: the form saved a PNG, the user page showed it, and
+its URL returned the same bytes. The model and controller examples on the upload pages
+were compiled in the same app. The S3 examples were compiled but not run against a
+service. For more, see
 [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
 
 ## Quick Start
 
+These steps build a small sign-up form with a public avatar. Use a new resource for
+them, or fit the same lines into an existing one.
+
 ### 1. Configure Storage
 
-**File: `config/uploads.cr` — create this complete storage configuration. Do not
-put it in the generated empty `config/initializers/` directory unless you also
-add and verify an explicit require.**
+**File: `config/uploads.cr` — create this complete storage configuration.**
 
 ```crystal
 require "gemma"
 
 Gemma.configure do |config|
-  # Temporary storage for uploads in progress
-  config.storages["cache"] = Gemma::Storage::FileSystem.new(
-    "uploads",
-    prefix: "cache"
-  )
+  # Temporary files stay private, outside public/.
+  config.storages["cache"] = Gemma::Storage::FileSystem.new("uploads", prefix: "cache")
 
-  # Permanent storage for completed uploads
-  config.storages["store"] = Gemma::Storage::FileSystem.new("uploads")
+  # Saved files are public: public/uploads/abc123.png is served at /uploads/abc123.png.
+  config.storages["store"] = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
 end
 ```
 
@@ -105,70 +104,159 @@ end
 narrower require list must explicitly require `../config/uploads`; creating the
 file alone does not load it.
 
-This example stores files under project-root `uploads/`. Amber's generated
-static route serves `public/`; it does **not** make project-root `uploads/`
-public. Keep private uploads there and deliver them through an authorized
-application endpoint or object storage. If the product deliberately uses public
-local uploads, configure a dedicated persistent directory and route, and test
-the returned Gemma URL before rendering it in a view.
+`avatar_url` is built from the storage's `prefix`. With the directory `public` and the
+prefix `uploads`, it returns `/uploads/abc123.png`, which Amber's static route serves.
+**Give every filesystem storage whose URL you render a prefix.** Without one, Gemma
+returns the file's full path on the server's disk, and the view would publish it.
 
-### 2. Add Attachment to Model
+Anyone with the URL can open a file in `public/uploads/`, and every attachment in the
+app uses this store. Choose it only when all of them are images you mean to publish,
+each with the validations in step 2. Otherwise use
+`Gemma::Storage::FileSystem.new("uploads", prefix: "store")`, which Amber does not
+serve. Send those files from an action that checks access first, and leave
+`avatar_url` out of the view.
 
-**File: `src/models/user.cr` — keep the attachment declaration inside `User`.**
+**File: `.gitignore` — add both upload folders.**
+
+```text
+/uploads/
+/public/uploads/
+```
+
+Keep both folders on persistent storage when you deploy; see
+[Deployment](../../deployment/).
+
+### 2. Add the Attachment to a Model
+
+**File: `db/migrations/20261208000000000_create_users.sql` — create the table. For an
+existing table, add only a nullable `avatar_data TEXT` column.**
+
+```sql
+-- +micrate Up
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name VARCHAR(255) NOT NULL,
+  avatar_data TEXT
+);
+
+-- +micrate Down
+DROP TABLE users;
+```
+
+**File: `src/models/user.cr` — create this model.**
 
 ```crystal
 require "gemma/grant"
 
 class User < Grant::Base
   include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
+
+  connection primary
+  table users
 
   column id : Int64, primary: true
   column name : String
 
   has_one_attached :avatar
+
+  validates_presence_of :name
+  validates_attachment_size_of :avatar, maximum: 5_000_000
+  validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 end
 ```
 
 `has_one_attached :avatar` declares the `avatar_data` column itself, so the model does
-not. The table needs it as a nullable `TEXT` column.
+not. The attachment validations read the file's size and type from its bytes. Keep them for public
+uploads: they refuse SVG and HTML, which can run scripts in a visitor's browser.
 
-### 3. Use in Controller
+**Run from: the application root.**
 
-**File: `src/controllers/users_controller.cr` — add this behavior inside the
-action that receives the upload.**
+```bash
+amber database migrate
+```
+
+### 3. Receive the Upload
+
+**File: `config/routes.cr` — add this line inside the existing `routes :web` block.
+Keep `:new` before `:show`, so `/users/new` reaches the form.**
 
 ```crystal
-class UsersController < ApplicationController
-  def create
-    user = User.new(user_params)
+resources "/users", UserController, only: [:new, :create, :show]
+```
 
-    # Assign uploaded file
-    if file = params.files["avatar"]?
-      user.avatar = file.file
+**File: `src/controllers/user_controller.cr` — create this controller.**
+
+```crystal
+class UserController < ApplicationController
+  @user = User.new
+
+  def show
+    if user = User.find(params[:id])
+      @user = user
+      render("show.ecr")
+    else
+      redirect_to "/users/new"
     end
+  end
+
+  def new
+    render("new.ecr")
+  end
+
+  def create
+    user = User.new
+    user.name = params[:name]?.to_s
+
+    # A form sent without a file still carries an empty part.
+    upload = params.files["avatar"]?
+    user.avatar = upload if upload && upload.size != 0
 
     if user.save
       redirect_to "/users/#{user.id}"
     else
-      render "users/new.ecr"
+      @user = user
+      response.status_code = 422
+      render("new.ecr")
     end
   end
 end
 ```
 
-### 4. Display in View
-
-**File: `src/views/users/show.ecr` — render the attachment inside the user page.**
+**File: `src/views/user/new.ecr` — create the form.**
 
 ```ecr
-<% if user.avatar %>
-  <img src="<%= user.avatar_url %>" alt="Avatar">
+<h1>New user</h1>
+
+<% @user.errors.full_messages.each do |message| %>
+  <p role="alert"><%= HTML.escape(message) %></p>
+<% end %>
+
+<form action="/users" method="POST" enctype="multipart/form-data">
+  <%= csrf_tag %>
+  <label>Name <input name="name" required></label>
+  <label>Avatar <input type="file" name="avatar" accept="image/jpeg,image/png"></label>
+  <button type="submit">Save</button>
+</form>
+```
+
+### 4. Display It
+
+**File: `src/views/user/show.ecr` — create the user page.**
+
+```ecr
+<h1><%= HTML.escape(@user.name) %></h1>
+
+<% if avatar_url = @user.avatar_url %>
+  <img src="<%= avatar_url %>" alt="Avatar of <%= HTML.escape(@user.name) %>">
 <% end %>
 ```
 
-This view assumes `avatar_url` resolves through the delivery path selected
-above. Request that URL directly during verification; a URL-shaped value alone
-does not prove that Amber can serve the stored file.
+Run `amber watch`, open <http://127.0.0.1:3000/users/new> and save a user with a PNG or
+JPEG. The page shows the image, and its address starts with `/uploads/`.
+
+This app's store is now public. Before you attach anything private, follow
+[Switch to the private store](attachments/#switch-to-the-private-store).
 
 ## How It Works
 
@@ -179,9 +267,21 @@ Gemma uses a two-stage upload process:
 
 This approach provides several benefits:
 
-- Failed validations don't leave orphaned files
+- A file that fails validation never reaches the permanent store
 - Users can preview uploads before final submission
 - Background processing can happen between stages
+
+A rejected file stays in `uploads/cache/`, and so does one whose form is never saved.
+Delete files older than a day on a schedule, for example from a daily cron job.
+
+**Run from: the application root.**
+
+```bash
+find uploads/cache -type f -mmin +1440 -delete
+```
+
+Also limit the request size at your proxy: Gemma checks a file's size after the app has
+received it.
 
 ```crystal
 # Behind the scenes
@@ -196,10 +296,10 @@ user.save                     # Promoted to store
 Represents an uploaded file with metadata:
 
 ```crystal
-uploaded_file = user.avatar
+uploaded_file = user.avatar.not_nil!  # nil when nothing is attached
 
 uploaded_file.id              # => "abc123.jpg"
-uploaded_file.url             # => "/uploads/abc123.jpg"
+uploaded_file.url             # => "/uploads/abc123.jpg" (the public store above)
 uploaded_file.size            # => 12345
 uploaded_file.mime_type       # => "image/jpeg"
 uploaded_file.original_filename # => "photo.jpg"
@@ -229,27 +329,35 @@ Gemma supports multiple storage backends:
 
 ### Attacher
 
-The internal mechanism that manages file attachment lifecycle:
+The internal mechanism that manages a file's lifecycle. Grant models use it for you; use
+it yourself to attach files without a model:
 
 ```crystal
-attacher = user._avatar_attacher
+attacher = Gemma::Attacher.new
 
-attacher.file       # Current file
-attacher.cached?    # File in temporary storage?
-attacher.stored?    # File in permanent storage?
-attacher.changed?   # File was modified?
-attacher.url        # File URL
+attacher.assign(File.open("photo.jpg"))  # Uploaded to cache
+attacher.cached?                         # => true
+attacher.promote_and_cleanup             # Promoted to store
+attacher.stored?                         # => true
+attacher.file                            # The UploadedFile
+attacher.column_data                     # JSON to keep in a text column
 ```
 
 ## Features
+
+These two examples use the public store above, so each attachment has its validations.
 
 ### Single File Attachments
 
 ```crystal
 class User < Grant::Base
   include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
 
   has_one_attached :avatar
+
+  validates_attachment_size_of :avatar, maximum: 5_000_000
+  validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 end
 
 user.avatar = File.open("photo.jpg")
@@ -263,8 +371,12 @@ user.avatar_url  # => "/uploads/abc123.jpg"
 ```crystal
 class Post < Grant::Base
   include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
 
   has_many_attached :images
+
+  validates_attachment_size_of :images, maximum: 5_000_000
+  validates_attachment_type_of :images, accept: ["image/jpeg", "image/png"]
 end
 
 post.images = [File.open("img1.jpg"), File.open("img2.jpg")]
@@ -289,20 +401,14 @@ post.clear_images
 Create custom uploaders for specialized handling:
 
 ```crystal
-class ImageUploader < Gemma
-  def generate_location(io, metadata, context, **options)
-    name = super(io, metadata, **options)
-
-    # Organize by model and ID
-    File.join(
-      context[:model].class.name.underscore,
-      context[:model].id.to_s,
-      name
-    )
+class ImageUploader < Gemma::Uploader
+  # Keep the random name, inside an images/ folder
+  def generate_location(metadata : Gemma::Metadata) : String
+    File.join("images", super)
   end
 end
 
-# Use custom uploader
+# Use custom uploader, in the model
 has_one_attached :avatar, uploader: ImageUploader
 ```
 

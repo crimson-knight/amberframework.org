@@ -127,7 +127,7 @@ render it from `src/views/layouts/application.ecr`.**
 
 ```ecr
 <% flash.each do |name, message| %>
-  <div class="flash flash-<%= name %>"><%= message %></div>
+  <div class="flash flash-<%= name %>"><%= HTML.escape(message) %></div>
 <% end %>
 ```
 

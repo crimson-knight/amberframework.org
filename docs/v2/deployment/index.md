@@ -34,7 +34,9 @@ minecart build my_app --release
 
 Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
 your app's lock, run `minecart lock --rekey` once in development. It keeps the
-locked versions and records their checksums. Review `shard.lock` and commit it.
+locked versions and records their checksums. It trusts the code each source serves
+today for those versions, so review that code before you commit `shard.lock`. Never
+use it to clear a checksum mismatch.
 
 An existing application without a compatible standalone CLI can run
 `crystal-alpha run scripts/build_assets.cr` and its verification wrapper as documented
