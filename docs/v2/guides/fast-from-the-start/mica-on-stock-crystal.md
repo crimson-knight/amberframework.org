@@ -118,7 +118,7 @@ On the same 479-case benchmark, the runtime engine against PCRE2 with JIT:
 | Compile plus first search in a fresh process | 134.19 µs | 305.24 µs | 2.3× as fast |
 
 Those are geometric means. Mica was slower than PCRE2 on 73 of the 479
-runtime cases; [Fast from the start](../) lists the pattern shapes behind
+runtime cases; [Fast from the start](./) lists the pattern shapes behind
 those losses.
 
 ## What needs crystal-alpha
@@ -136,7 +136,7 @@ those losses.
 
 In a production Amber app, running `Regex` on Mica left speed and memory
 where they were and made the release binary 1.21× as large (5,018,672 bytes
-against 4,163,632); the measurements are in [Fast from the start](../).
+against 4,163,632); the measurements are in [Fast from the start](./).
 Amber's [performance guide](https://github.com/amberframework/amber/blob/v2-dev/docs/guides/performance.md)
 covers the rest of the Mica setup, including the `regex-on-mica` CI check.
 

@@ -13,7 +13,7 @@ cites: [2.0.10, 0.37.0]
 > **Verified with Amber CLI `2.0.10`:** this is the asset contract that CLI
 > generated for Amber `2.0.0-beta.10` and asset_pipeline `0.37.1`.
 
-Complete [Asset Pipeline](../) first. Every filesystem path below is resolved
+Complete [Asset Pipeline](./) first. Every filesystem path below is resolved
 from the application root, beside `shard.yml`.
 
 ## Keep build-time and runtime responsibilities separate

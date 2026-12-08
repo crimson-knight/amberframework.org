@@ -256,7 +256,7 @@ Run `amber watch`, open <http://127.0.0.1:3000/users/new> and save a user with a
 JPEG. The page shows the image, and its address starts with `/uploads/`.
 
 This app's store is now public. Before you attach anything private, follow
-[Switch to the private store](attachments/#switch-to-the-private-store).
+[Switch to the private store](attachments.md#switch-to-the-private-store).
 
 ## How It Works
 
