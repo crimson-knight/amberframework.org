@@ -430,8 +430,8 @@ the controller above, which checks each file before it is stored.
 
 ### 1. Let the Attachment Declare Its Column
 
-Add the column in a migration, as for `resume_data` above, and leave it out of the model.
-A `column resume_data` line in the model stops the build.
+Add the column in a migration, as for `resume_data` above. Leave it out of the model:
+`has_one_attached` already declares it, and a second declaration below it stops the build.
 
 ### 2. Check for Attachment Before Accessing URL
 
@@ -458,5 +458,5 @@ Setting `avatar_data` directly is refused at save.
 
 ### 4. Use Appropriate Storage per Environment
 
-See [Environment-Based Configuration](storage/#environment-based-configuration), which
+See [Environment-Based Configuration](storage.md#environment-based-configuration), which
 uses S3 in production and the private store in development.

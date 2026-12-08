@@ -1,4 +1,5 @@
 require "../spec_helper"
+require "../support_documentation_links"
 
 describe MarkdownPreprocessor do
   describe ".enhance_html" do
@@ -127,25 +128,28 @@ describe MarkdownPreprocessor do
   end
 
   describe "V2 authored links" do
-    it "resolves every versioned Markdown page target" do
-      Dir.glob("docs/v2/**/*.md").each do |source_path|
-        source_page_path = source_path
-          .sub(/^docs\/v2\//, "")
-          .sub(/\.md$/, "")
-
-        html = MarkdownPreprocessor.render(
-          File.read(source_path),
-          version_id: "v2",
-          page_path: source_page_path
-        )
-
-        html.scan(/href="\/docs\/v2\/([^"#?]+)/).each do |match|
-          target = match[1].strip("/")
-          next if target == "knowledge.md"
-          DocsScanner.find_page("v2", target).should_not be_nil,
-            "#{source_path} links to missing V2 page #{target}"
-        end
+    it "lead to pages that exist and sections those pages have" do
+      problems = Dir.glob("docs/v2/**/*.md").sort!.flat_map do |source_path|
+        DocumentationLinks.problems(File.read(source_path), source_path.lchop("docs/v2/").rchop(".md"))
       end
+
+      problems.should be_empty, "Broken V2 links:\n#{problems.join('\n')}"
+    end
+
+    it "reports a missing page, a missing section and a link the site leaves relative" do
+      {
+        "[gone](no-such-page.md)"                              => "leads to a missing page",
+        "[gone](no-such-folder/)"                              => "leads to a missing page",
+        "[section](storage.md#no-such-section)"                => "names a section the page lacks",
+        "[own section](#no-such-section)"                      => "names a section the page lacks",
+        "[relative](storage/#environment-based-configuration)" => "is not rewritten by the site; write it as page.md#section",
+      }.each do |markdown, reason|
+        problems = DocumentationLinks.problems(markdown, "guides/uploads/index")
+        problems.size.should eq(1), markdown
+        problems.first.should end_with(reason)
+      end
+
+      DocumentationLinks.problems("## Here\n\n[ok](#here) [ok](storage.md#environment-based-configuration) [ok](./)", "guides/uploads/index").should be_empty
     end
 
     it "does not render third-party documentation images" do

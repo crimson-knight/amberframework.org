@@ -39,7 +39,7 @@ trees on this page describe runtime output, not source files to create by hand.
 **File: `config/uploads.cr` — the complete private setup. Keep one `Gemma.configure`
 block and extend it as storage needs grow.** An app that still has the Quick Start's
 public store changes over with
-[Switch to the private store](attachments/#switch-to-the-private-store), which also moves
+[Switch to the private store](attachments.md#switch-to-the-private-store), which also moves
 its saved files.
 
 ```crystal
