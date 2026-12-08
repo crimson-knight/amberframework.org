@@ -1,0 +1,76 @@
+# Keeps the install page's pinned Homebrew commits current and its steps true.
+#
+#   - pins: every pull request, every push to master and every day, resolves
+#     each tap commit the site pins to the version its formula installs, and
+#     fails when the tap's head delivers a newer one. The daily run reports a
+#     new CLI release without any change to the site.
+#   - steps: when the page or this check changes, runs the page's own commands
+#     on clean machines, through a new app that answers one request.
+#
+# How to fix a failure: CONTRIBUTING.md ("Pinned Homebrew tap commits").
+name: Install page
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    name: Pinned taps install the newest versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      # The same digest-pinned image as the Dockerfile's toolchain stage.
+      - name: Compare each pinned tap commit with its tap's head
+        run: |
+          set -eu
+          crystal_image=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' Dockerfile)
+          test -n "$crystal_image"
+          docker run --rm -v "$PWD:/app" -w /app "$crystal_image" crystal run scripts/check_homebrew_tap_pins.cr
+
+  changes:
+    name: Did the install page change
+    runs-on: ubuntu-latest
+    outputs:
+      steps: ${{ steps.compare.outputs.steps }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+      # A pull request is checked out as its merge commit, so HEAD^1 is master.
+      - id: compare
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "steps=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
+              docs/v2/getting-started/installation.md scripts/homebrew_tap_pins .github/workflows/install-page.yml; then
+            echo "steps=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  steps:
+    name: Run the page's steps (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.steps == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Run the install page's commands
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          scripts/homebrew_tap_pins/run_install_page_steps.sh docs/v2/getting-started/installation.md
