@@ -350,7 +350,7 @@ end
 <% if @user.errors[:avatar].any? %>
   <div class="alert alert-danger">
     <% @user.errors[:avatar].each do |error| %>
-      <p>Avatar <%= error %></p>
+      <p>Avatar <%= HTML.escape(error) %></p>
     <% end %>
   </div>
 <% end %>

@@ -46,13 +46,17 @@ block and extend it as storage needs grow.**
 require "gemma"
 
 Gemma.configure do |config|
-  # Temporary files stay private, outside public/.
+  # Temporary files
   config.storages["cache"] = Gemma::Storage::FileSystem.new("uploads", prefix: "cache")
 
-  # Saved files are public: public/uploads/abc123.png is served at /uploads/abc123.png.
-  config.storages["store"] = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
+  # Saved files
+  config.storages["store"] = Gemma::Storage::FileSystem.new("uploads", prefix: "store")
 end
 ```
+
+Both folders are private: Amber's generated static route serves only `public/`. Send a
+saved file from an action that checks access first. To publish images, see
+[Public images](#public-images).
 
 **File: the application entry point, for example `src/my_app.cr` — retain
 `require "../config/*"` before controllers and models.** If a migrated app does
@@ -100,23 +104,34 @@ Gemma::Storage::FileSystem.new(
 
 ### URL Generation
 
-The filesystem directory and the browser URL are separate configuration
-decisions. `url` starts at the prefix and leaves the directory out, so a directory of
-`public` gives a URL that Amber's static route serves. Project-root
-`uploads/` is private by default because Amber's generated static route serves only `public/`. The following public-directory
-example is appropriate only for uploads that are intentionally public and have
-already passed validation:
+`url` starts at the prefix and leaves the directory out. For the private store above it
+returns `/store/abc123.jpg`, which Amber answers with 404.
+
+### Public images
+
+Use this store only when every attachment in the app is an image you mean to publish.
+Anyone with the address can open the files.
 
 ```crystal
-storage = Gemma::Storage::FileSystem.new("public", prefix: "files")
+storage = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
 
-# The file is public/files/abc123.jpg
+# The file is public/uploads/abc123.jpg
 storage.url("abc123.jpg")
-# => "/files/abc123.jpg"
+# => "/uploads/abc123.jpg"
 
 # With host
 storage.url("abc123.jpg", host: "https://cdn.example.com")
-# => "https://cdn.example.com/files/abc123.jpg"
+# => "https://cdn.example.com/uploads/abc123.jpg"
+```
+
+Give every attachment a size and a type validation. Without the type validation a
+visitor can upload an SVG or HTML file that runs scripts on your site:
+
+```crystal
+include Gemma::Grant::AttachmentValidators
+
+validates_attachment_size_of :avatar, maximum: 5_000_000
+validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 ```
 
 Request the returned URL in a deployment smoke test. If it does not correspond
@@ -127,11 +142,10 @@ storage backend's own URL instead of guessing a prefix.
 
 ```
 uploads/                  # private, persistent runtime storage
-└── cache/                # temporary files (prefix: "cache")
-    └── abc123.jpg
-public/
-└── uploads/              # public, persistent saved files (prefix: "uploads")
-    └── def456.jpg
+├── cache/                # temporary files (prefix: "cache")
+│   └── abc123.jpg
+└── store/                # saved files (prefix: "store")
+    └── def456.pdf
 ```
 
 Do not place the temporary cache under `public/`. If permanent uploads are
@@ -307,8 +321,8 @@ Gemma.configure do |config|
 
   else # development
     config.storages["store"] = Gemma::Storage::FileSystem.new(
-      "public",
-      prefix: "uploads"
+      "uploads",
+      prefix: "store"
     )
   end
 end
@@ -325,8 +339,8 @@ storage.upload(io, "path/to/file.jpg")
 # Check if file exists
 storage.exists?("path/to/file.jpg")  # => true/false
 
-# Get file URL
-storage.url("path/to/file.jpg")  # => "https://..."
+# Get file URL: presigned with S3; see URL Generation for FileSystem
+storage.url("path/to/file.jpg")
 
 # Open file for reading
 storage.open("path/to/file.jpg")  # => IO
@@ -351,7 +365,7 @@ storage.upload(File.open("document.pdf"), "documents/report.pdf")
 uploaded_file = Gemma.upload(File.open("photo.jpg"), "store")
 
 # Access the file
-uploaded_file.url       # URL to file
+uploaded_file.url       # URL to file, with S3 or the public store
 uploaded_file.exists?   # Check existence
 uploaded_file.delete    # Remove file
 ```
@@ -425,7 +439,7 @@ signatures, expiry, host, and key encoding. Do not form a CDN URL by concatenati
 an arbitrary hostname with a path returned for a different origin.
 
 ```crystal
-# The configured backend owns URL generation.
+# With S3 or the public store, the backend owns URL generation.
 avatar_url = user.avatar.try(&.url)
 ```
 
@@ -436,13 +450,11 @@ presigned URLs.
 
 ### 5. Clean Up Cache Periodically
 
-Cached files should be temporary. Clean them periodically:
+Rejected uploads and unsaved forms leave their files in the cache. Delete files older
+than a day on a schedule, for example from a daily cron job.
 
-```crystal
-# Cron job or scheduled task
-Dir.glob("uploads/cache/**/*").each do |path|
-  if File.file?(path) && File.info(path).modification_time < 1.day.ago
-    File.delete(path)
-  end
-end
+**Run from: the application root.**
+
+```bash
+find uploads/cache -type f -mmin +1440 -delete
 ```

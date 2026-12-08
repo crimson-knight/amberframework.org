@@ -109,10 +109,12 @@ prefix `uploads`, it returns `/uploads/abc123.png`, which Amber's static route s
 **Give every filesystem storage whose URL you render a prefix.** Without one, Gemma
 returns the file's full path on the server's disk, and the view would publish it.
 
-Anyone with the URL can open a file in `public/uploads/`. For private files, use
+Anyone with the URL can open a file in `public/uploads/`, and every attachment in the
+app uses this store. Choose it only when all of them are images you mean to publish,
+each with the validations in step 2. Otherwise use
 `Gemma::Storage::FileSystem.new("uploads", prefix: "store")`, which Amber does not
-serve. Send them from an action that checks access first, and leave `avatar_url` out
-of the view.
+serve. Send those files from an action that checks access first, and leave
+`avatar_url` out of the view.
 
 **File: `.gitignore` — add both upload folders.**
 
@@ -158,13 +160,14 @@ class User < Grant::Base
 
   has_one_attached :avatar
 
+  validates_presence_of :name
   validates_attachment_size_of :avatar, maximum: 5_000_000
   validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 end
 ```
 
 `has_one_attached :avatar` declares the `avatar_data` column itself, so the model does
-not. The validations read the file's size and type from its bytes. Keep them for public
+not. The attachment validations read the file's size and type from its bytes. Keep them for public
 uploads: they refuse SVG and HTML, which can run scripts in a visitor's browser.
 
 **Run from: the application root.**
@@ -203,7 +206,7 @@ class UserController < ApplicationController
 
   def create
     user = User.new
-    user.name = params[:name]
+    user.name = params[:name]?.to_s
 
     # A form sent without a file still carries an empty part.
     upload = params.files["avatar"]?
@@ -226,7 +229,7 @@ end
 <h1>New user</h1>
 
 <% @user.errors.full_messages.each do |message| %>
-  <p role="alert"><%= message %></p>
+  <p role="alert"><%= HTML.escape(message) %></p>
 <% end %>
 
 <form action="/users" method="POST" enctype="multipart/form-data">
@@ -261,9 +264,21 @@ Gemma uses a two-stage upload process:
 
 This approach provides several benefits:
 
-- Failed validations don't leave orphaned files
+- A file that fails validation never reaches the permanent store
 - Users can preview uploads before final submission
 - Background processing can happen between stages
+
+A rejected file stays in `uploads/cache/`, and so does one whose form is never saved.
+Delete files older than a day on a schedule, for example from a daily cron job.
+
+**Run from: the application root.**
+
+```bash
+find uploads/cache -type f -mmin +1440 -delete
+```
+
+Also limit the request size at your proxy: Gemma checks a file's size after the app has
+received it.
 
 ```crystal
 # Behind the scenes
@@ -281,7 +296,7 @@ Represents an uploaded file with metadata:
 uploaded_file = user.avatar
 
 uploaded_file.id              # => "abc123.jpg"
-uploaded_file.url             # => "/uploads/abc123.jpg"
+uploaded_file.url             # => "/uploads/abc123.jpg" (the public store above)
 uploaded_file.size            # => 12345
 uploaded_file.mime_type       # => "image/jpeg"
 uploaded_file.original_filename # => "photo.jpg"
@@ -325,13 +340,19 @@ attacher.url        # File URL
 
 ## Features
 
+These two examples use the public store above, so each attachment has its validations.
+
 ### Single File Attachments
 
 ```crystal
 class User < Grant::Base
   include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
 
   has_one_attached :avatar
+
+  validates_attachment_size_of :avatar, maximum: 5_000_000
+  validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 end
 
 user.avatar = File.open("photo.jpg")
@@ -345,8 +366,12 @@ user.avatar_url  # => "/uploads/abc123.jpg"
 ```crystal
 class Post < Grant::Base
   include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
 
   has_many_attached :images
+
+  validates_attachment_size_of :images, maximum: 5_000_000
+  validates_attachment_type_of :images, accept: ["image/jpeg", "image/png"]
 end
 
 post.images = [File.open("img1.jpg"), File.open("img2.jpg")]

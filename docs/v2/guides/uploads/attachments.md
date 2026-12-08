@@ -33,6 +33,10 @@ belongs in a job or service with focused specs.
 Gemma's `Attachable` module adds single- and multiple-file attachment declarations
 to Grant models.
 
+The examples keep saved files in the private store from
+[Storage Backends](../storage/), so no visitor can open them by address. To publish
+images, use the public store and the validations from [File Uploads](../).
+
 ## Setup
 
 Include the `Attachable` module in your Grant model:
@@ -95,10 +99,11 @@ if user.avatar
   puts "Avatar attached!"
 end
 
-# Get URL
+# Get a URL: with S3, or with the public store for validated images.
+# A file in the private store has no address a browser can open.
 url = user.avatar_url
 
-# With URL options
+# With a host, for public files behind a CDN
 url = user.avatar_url(host: "https://cdn.example.com")
 
 # Check if changed (before save)
@@ -177,7 +182,7 @@ files = post.images
 
 # Iterate
 post.images.each do |image|
-  puts image.url
+  puts image.original_filename
 end
 
 # Count
@@ -221,7 +226,6 @@ Add your own callbacks for additional processing:
 class Photo < Grant::Base
   include Gemma::Grant::Attachable
 
-
   has_one_attached :image
   has_one_attached :thumbnail
 
@@ -263,7 +267,6 @@ end
 class User < Grant::Base
   include Gemma::Grant::Attachable
 
-
   # Use custom uploader
   has_one_attached :avatar, uploader: AvatarUploader
 end
@@ -297,23 +300,32 @@ image.metadata["mime_type"]  # => "image/jpeg"
 
 ## Form Integration
 
+This edit form names the current file and can replace or remove it. The file stays
+private.
+
+**File: `config/routes.cr` — add the two actions to the resource in `routes :web`.**
+
+```crystal
+resources "/users", UserController, only: [:new, :create, :edit, :update, :show]
+```
+
 ### ECR Template
 
-```erb
-<form action="/users" method="post" enctype="multipart/form-data">
-  <div class="form-group">
-    <label for="avatar">Avatar</label>
-    <input type="file" name="avatar" id="avatar" accept="image/*">
-  </div>
+**File: `src/views/user/edit.ecr`**
 
-  <% if @user.avatar %>
-    <div class="current-avatar">
-      <img src="<%= @user.avatar_url %>" alt="Current avatar">
-      <label>
-        <input type="checkbox" name="remove_avatar" value="1">
-        Remove avatar
-      </label>
-    </div>
+```ecr
+<% @user.errors.full_messages.each do |message| %>
+  <p role="alert"><%= HTML.escape(message) %></p>
+<% end %>
+
+<form action="/users/<%= @user.id %>" method="POST" enctype="multipart/form-data">
+  <%= csrf_tag %>
+  <%= hidden_field("_method", "PATCH") %>
+  <label>Avatar <input type="file" name="avatar" accept="image/jpeg,image/png"></label>
+
+  <% if avatar = @user.avatar %>
+    <p>Current file: <%= HTML.escape(avatar.original_filename || "avatar") %></p>
+    <label><input type="checkbox" name="remove_avatar" value="1"> Remove avatar</label>
   <% end %>
 
   <button type="submit">Save</button>
@@ -322,26 +334,32 @@ image.metadata["mime_type"]  # => "image/jpeg"
 
 ### Controller Handling
 
+**File: `src/controllers/user_controller.cr` — add these actions to the controller from
+[File Uploads](../). Check that the visitor may edit this user first.**
+
 ```crystal
-class UsersController < ApplicationController
-  def update
-    user = User.find!(params["id"])
+def edit
+  @user = User.find!(params[:id])
+  render("edit.ecr")
+end
 
-    # Handle file upload
-    if file = params.files["avatar"]?
-      user.avatar = file.file
-    end
+def update
+  user = User.find!(params[:id])
 
-    # Handle removal
-    if params["remove_avatar"]? == "1"
-      user.avatar = nil
-    end
+  # A form sent without a file still carries an empty part.
+  upload = params.files["avatar"]?
+  if upload && upload.size != 0
+    user.avatar = upload
+  elsif params[:remove_avatar]? == "1"
+    user.avatar = nil
+  end
 
-    if user.save
-      redirect_to "/users/#{user.id}"
-    else
-      render "users/edit.ecr"
-    end
+  if user.save
+    redirect_to "/users/#{user.id}/edit"
+  else
+    @user = user
+    response.status_code = 422
+    render("edit.ecr")
   end
 end
 ```
@@ -390,7 +408,7 @@ A `column avatar_data` line in the model stops the build.
 ### 2. Check for Attachment Before Accessing URL
 
 ```crystal
-# Safe
+# With S3 or the public store
 url = user.avatar_url if user.avatar
 
 # Or use the helper that returns nil
@@ -417,7 +435,8 @@ Gemma.configure do |config|
   if ENV["AMBER_ENV"] == "production"
     config.storages["store"] = Gemma::Storage::S3.new(...)
   else
-    config.storages["store"] = Gemma::Storage::FileSystem.new("public", prefix: "uploads")
+    # Private: Amber does not serve this folder
+    config.storages["store"] = Gemma::Storage::FileSystem.new("uploads", prefix: "store")
   end
 end
 ```
