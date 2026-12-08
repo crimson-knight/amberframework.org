@@ -5,9 +5,8 @@
 #
 #   scripts/homebrew_tap_pins/run_install_page_steps.sh docs/v2/getting-started/installation.md
 #
-# Two commands differ from what a reader types. `amber watch` runs in the
-# background until /pets/new answers 200. `amber doctor` exits 1 until a person
-# accepts the assistants' trust prompts, so its exit status is printed.
+# One command differs from what a reader types: `amber watch` runs in the
+# background until /pets/new answers 200.
 set -euo pipefail
 
 page_path="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -35,8 +34,7 @@ export -f answer_one_request
   awk '
     /^## /       { wanted = ($2 ~ /^[1-4]\.$/) }
     /^```/       { inside = (wanted && $0 == "```bash"); next }
-    inside && $0 == "amber watch"  { print "answer_one_request"; next }
-    inside && $0 == "amber doctor" { print "amber doctor || echo \"amber doctor exit $?\""; next }
+    inside && $0 == "amber watch" { print "answer_one_request"; next }
     inside       { print }
   ' "$page_path"
 } >"$work_folder/steps.sh"
