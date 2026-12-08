@@ -16,7 +16,7 @@ cites: [gemma:0.6.5, gemma:0.7.0]
 > to an application.
 >
 > These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
-> version [File Uploads](../) pins. Since 0.7.0, Gemma has its own S3 client,
+> version [File Uploads](./) pins. Since 0.7.0, Gemma has its own S3 client,
 > `Gemma::Storage::S3::Client`, in place of the `Awscr::S3::Client` shown here.
 > Where they differ, follow
 > [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).

@@ -16,7 +16,7 @@ cites: [gemma:0.6.5, gemma:0.7.0]
 > to an application.
 >
 > These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
-> version [File Uploads](../) pins. Since 0.7.0, custom uploaders inherit from
+> version [File Uploads](./) pins. Since 0.7.0, custom uploaders inherit from
 > `Gemma::Uploader`, and plugins are modules you include; `load_plugin` is gone.
 > The validators are now named `validates_attachment_size_of`, `_type_of`,
 > `_presence_of`, `_dimensions_of` and `_count_of`.

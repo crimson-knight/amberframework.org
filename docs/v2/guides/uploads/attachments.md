@@ -16,7 +16,7 @@ cites: [gemma:0.6.5, gemma:0.7.0]
 > to an application.
 >
 > These examples were written for Gemma 0.6.5 and have not all been run on 0.7.0, the
-> version [File Uploads](../) pins. Since 0.7.0, custom uploaders inherit from
+> version [File Uploads](./) pins. Since 0.7.0, custom uploaders inherit from
 > `Gemma::Uploader`, and plugins are modules you include; `load_plugin` is gone.
 > Where they differ, follow
 > [Gemma's README at this commit](https://github.com/crimson-knight/gemma/blob/fc63bfa2528f16176c9af01a566121771595f7f2/README.md).
@@ -34,8 +34,8 @@ Gemma's `Attachable` module adds single- and multiple-file attachment declaratio
 to Grant models.
 
 The examples keep saved files in the private store from
-[Storage Backends](../storage/), so no visitor can open them by address. To publish
-images, use the public store and the validations from [File Uploads](../).
+[Storage Backends](storage/), so no visitor can open them by address. To publish
+images, use the public store and the validations from [File Uploads](./).
 
 ## Setup
 
@@ -335,7 +335,7 @@ resources "/users", UserController, only: [:new, :create, :edit, :update, :show]
 ### Controller Handling
 
 **File: `src/controllers/user_controller.cr` — add these actions to the controller from
-[File Uploads](../). Check that the visitor may edit this user first.**
+[File Uploads](./). Check that the visitor may edit this user first.**
 
 ```crystal
 def edit
