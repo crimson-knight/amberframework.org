@@ -48,6 +48,39 @@
   </section>
 
   <section class="section section-tinted">
+    <div class="site-container">
+      <div class="section-heading">
+        <div><p class="eyebrow">Built on Amber V2</p><h2>Deck Designer</h2></div>
+        <p>A free browser app that designs a wood deck on a real New Hampshire lot, with live IRC 2024 R507 and zoning checks, a materials list and cost, and a 3D view. It covers 101 towns, home to 85.1% of the state's residents.</p>
+      </div>
+
+      <article class="showcase-feature reveal">
+        <div class="showcase-site-preview showcase-app-preview">
+          <div class="showcase-browser-bar"><span></span><span></span><span></span><b>deck-designer.agentc.consulting</b></div>
+          <%= image_tag("img/showcase/deck-designer-1600.webp", width: "1600", height: "1000", loading: "lazy", alt: "Deck Designer showing a lot plan with a two-section deck wrapped around a house, and the same deck in 3D") %>
+        </div>
+        <div class="showcase-copy">
+          <span class="status-badge badge-supported">Live on Amber V2</span>
+          <h2>Crystal on both sides of the wire.</h2>
+          <p>Amber serves the app, the town data and a page for every town. The deck engine that runs in the browser is Crystal too, compiled to WebAssembly.</p>
+          <ul class="evidence-list">
+            <li><strong>Server:</strong> Amber V2, pinned to 2.0.0-beta.9 when checked on December 10, 2026, with Grant on SQLite holding the town list</li>
+            <li><strong>Town pages:</strong> 101 pages rendered on the server by Crystal view components, one per town</li>
+            <li><strong>Edge caching:</strong> public pages opt in to a shared cache; every other HTML response is private by default</li>
+            <li><strong>Data:</strong> town and lot files served with HTTP Range reads</li>
+            <li><strong>Browser:</strong> a strict Crystal core compiled to WebAssembly, 63% of the browser code, 303 KB gzipped, ready in 11 to 28 ms</li>
+            <li><strong>Privacy:</strong> no accounts and no analytics; the source is not published</li>
+          </ul>
+          <div class="community-actions">
+            <a class="button button-primary" href="https://deck-designer.agentc.consulting/" target="_blank" rel="noopener">Open the live app</a>
+            <a class="button button-secondary" href="https://deck-designer.agentc.consulting/towns" target="_blank" rel="noopener">See the town pages</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="site-container showcase-grid">
       <article class="community-card reveal">
         <span class="file-label">Canonical first app</span>
