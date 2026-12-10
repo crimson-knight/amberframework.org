@@ -88,7 +88,10 @@ and accept the trust prompt. For Codex, trust `.codex/hooks.json`.
 
 On a new app it also prints one `[WARN]`: `amber-lsp` has no fresh API index for
 the Mica, Amber and app layers, so `amber-lsp lookup` may answer unknown for those
-APIs. Standard library lookups work, and the warning leaves the exit code at 0.
+APIs. The warning quotes the errors `crystal-alpha docs` reports while building
+that index, such as `lib/mica/src/mica/hpack/header.cr:19:13 Error: unexpected
+token`. Those come from the documentation tool, and your app still builds and runs.
+Standard library lookups work, and the warning leaves the exit code at 0.
 
 ## 3. Run it
 
