@@ -45,9 +45,10 @@ jobs:
           curl --fail --silent http://127.0.0.1:3212/ | grep -F ">$amber_version</a>"
           curl --fail --silent http://127.0.0.1:3212/ | grep -F "CLI <a href=\"https://github.com/amberframework/amber_cli/releases/tag/$amber_cli_tag\">$amber_cli_version</a>"
           # The install page keeps the versions its steps were verified with;
-          # its strip names the current CLI next to them.
+          # its strip names the current CLI: as a link next to them while the
+          # page lags, or as the written-for version marked current.
           curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F 'class="written-for"'
-          curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F ">$amber_cli_version</a>"
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F -e ">$amber_cli_version</a>" -e "Amber CLI $amber_cli_version</strong> (current)"
           curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation.md | grep -F "Written for "
           curl --fail --silent http://127.0.0.1:3212/docs/v2/beta-support | grep -F "$amber_version"
           for path in / /releases /docs/v2 /docs/v2.md /docs/v2/getting-started/installation /docs/v2/getting-started/installation.md /docs/v2/getting-started/installation.json /docs/v2/beta-support /docs/v2/cli /docs/v2/migration-guide /blog /pioneers /roadmap /roadmap.md /research /docs/v2/knowledge.md; do
