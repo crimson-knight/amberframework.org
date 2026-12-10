@@ -22,7 +22,7 @@ amber new NAME [options]
 | `--type web|native` | `web` | Web is supported; native is preview |
 | `-d`, `--database pg|mysql|sqlite` | `sqlite` | Selects the driver, connection, and environment URLs |
 | `-t`, `--template ecr` | `ecr` | Amber V2 supports ECR only |
-| `--no-deps` | off | Skip automatic `shards install` |
+| `--no-deps` | off | Skip automatic `minecart install` |
 | `-y`, `--assume-yes` | off | Disable interactive prompts |
 
 `NAME` may be a simple name, relative path, absolute path, or `.`. For a path,
@@ -76,10 +76,10 @@ guide](../guides/web-template/) for the exact file map and ownership boundary.
 ```bash
 cd my_app
 # Needed only when --no-deps was used:
-shards install
+minecart install
 amber assets check
-crystal spec
-crystal build src/my_app.cr -o bin/my_app
+crystal-alpha spec
+crystal-alpha build src/my_app.cr -o bin/my_app
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
 amber watch

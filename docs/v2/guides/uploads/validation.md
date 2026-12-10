@@ -4,7 +4,8 @@ section: "guides/uploads"
 order: 30
 description: "Validating file uploads for size, type, and dimensions"
 written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_on: 2026-12-08
+cites: [gemma:0.7.0]
 ---
 
 # File Validation
@@ -13,12 +14,15 @@ written_on: 2026-11-07
 > core web-app release gate, the release this guide was written for. Its package version, API, and platform support may
 > change independently. Confirm a compatible official release before adding it
 > to an application.
+>
+> These examples were compiled on December 8, 2026 with Gemma 0.7.0, the version
+> [File Uploads](./) pins.
 
 ## Where the examples go
 
 Attachment validation declarations, conditions, and custom validator methods
 belong in the matching Grant model under `src/models/`. Analyzer and plugin
-configuration belongs in `config/uploads.cr`. Error rendering belongs in
+choices belong in uploader classes under `src/uploaders/`. Error rendering belongs in
 the matching ECR file under `src/views/`. Virus scanning and expensive file
 inspection belong in a dedicated job or service after inexpensive limits have
 run.
@@ -27,7 +31,8 @@ Gemma provides validation helpers for Grant models to ensure uploaded files meet
 
 ## Setup
 
-Include the `AttachmentValidators` module alongside `Attachable`:
+Include the `AttachmentValidators` module alongside `Attachable`. The `User` model from
+[File Uploads](./) already has these lines:
 
 ```crystal
 require "gemma/grant"
@@ -36,81 +41,68 @@ class User < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column id : Int64, primary: true
-  column avatar_data : JSON::Any?
-
   has_one_attached :avatar
 
-  # Add validations
-  validate_file_size_of :avatar, maximum: 5.megabytes
-  validate_content_type_of :avatar, accept: ["image/jpeg", "image/png", "image/gif"]
+  validates_attachment_size_of :avatar, maximum: 5_000_000
+  validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 end
 ```
 
 ## File Size Validation
 
-Limit the size of uploaded files:
+Limit the size of uploaded files. Sizes are in bytes:
 
 ```crystal
 # Maximum size only
-validate_file_size_of :avatar, maximum: 5.megabytes
+validates_attachment_size_of :avatar, maximum: 5_000_000
 
 # Minimum size only
-validate_file_size_of :document, minimum: 1.kilobyte
+validates_attachment_size_of :document, minimum: 1_000
 
 # Both minimum and maximum
-validate_file_size_of :video, minimum: 100.kilobytes, maximum: 100.megabytes
+validates_attachment_size_of :video, minimum: 100_000, maximum: 100_000_000
 
 # Custom error message
-validate_file_size_of :avatar,
-  maximum: 2.megabytes,
+validates_attachment_size_of :avatar,
+  maximum: 2_000_000,
   message: "must be smaller than 2MB"
-```
-
-### Size Helpers
-
-Crystal provides convenient size methods:
-
-```crystal
-1.kilobyte   # 1024 bytes
-1.megabyte   # 1024 * 1024 bytes
-1.gigabyte   # 1024 * 1024 * 1024 bytes
-
-# Or use raw bytes
-validate_file_size_of :avatar, maximum: 5_242_880  # 5MB in bytes
 ```
 
 ## Content Type Validation
 
-Restrict allowed file types:
+Restrict allowed file types.
+
+**With the public store, accept only `["image/jpeg", "image/png"]`.** `image/*` also
+accepts SVG, which can run scripts in a visitor's browser, and a reject list lets through
+every type it does not name. Use those two only with the private store.
 
 ### Accept List
 
 ```crystal
 # Single type
-validate_content_type_of :avatar, accept: "image/jpeg"
+validates_attachment_type_of :avatar, accept: "image/jpeg"
 
 # Multiple types
-validate_content_type_of :avatar, accept: ["image/jpeg", "image/png", "image/gif"]
+validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 
-# Wildcard matching
-validate_content_type_of :document, accept: ["application/pdf", "image/*"]
+# Wildcard matching, with the private store: image/* includes SVG
+validates_attachment_type_of :document, accept: ["application/pdf", "image/*"]
 ```
 
 ### Reject List
 
 ```crystal
-# Block specific types
-validate_content_type_of :upload, reject: ["application/x-executable", "application/x-msdownload"]
+# Block specific types, with the private store
+validates_attachment_type_of :upload, reject: ["application/zip", "image/svg+xml"]
 
-# Block category with wildcard
-validate_content_type_of :document, reject: "video/*"
+# Block category with wildcard, with the private store
+validates_attachment_type_of :document, reject: "video/*"
 ```
 
 ### Custom Message
 
 ```crystal
-validate_content_type_of :avatar,
+validates_attachment_type_of :avatar,
   accept: ["image/jpeg", "image/png"],
   message: "must be a JPEG or PNG image"
 ```
@@ -119,11 +111,15 @@ validate_content_type_of :avatar,
 
 | Category | Types |
 |----------|-------|
-| Images | `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `image/svg+xml` |
-| Documents | `application/pdf`, `application/msword`, `application/vnd.openxmlformats-officedocument.*` |
+| Images | `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `image/svg+xml` (private store only) |
+| Documents | `application/pdf`, `text/plain` |
 | Video | `video/mp4`, `video/webm`, `video/quicktime` |
 | Audio | `audio/mpeg`, `audio/wav`, `audio/ogg` |
-| Archives | `application/zip`, `application/x-tar`, `application/gzip` |
+| Archives | `application/zip` |
+
+Gemma recognizes these types from a file's bytes. It sees a `.docx` file as
+`application/zip`, and a type rule refuses any file it does not recognize. See
+[MIME Type Detection](#mime-type-detection) to recognize more.
 
 ## Presence Validation
 
@@ -134,14 +130,13 @@ class Profile < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column photo_data : JSON::Any?
   has_one_attached :photo
 
   # Photo is required
-  validate_presence_of :photo
+  validates_attachment_presence_of :photo
 
   # Custom message
-  validate_presence_of :photo, message: "Please upload a profile photo"
+  validates_attachment_presence_of :photo, message: "Please upload a profile photo"
 end
 ```
 
@@ -150,37 +145,29 @@ end
 Validate image dimensions (requires StoreDimensions plugin):
 
 ```crystal
-require "fastimage"
-require "gemma/plugins/store_dimensions"
-
-class ImageUploader < Gemma
-  load_plugin(
-    Gemma::Plugins::StoreDimensions,
-    analyzer: Gemma::Plugins::StoreDimensions::Tools::FastImage
-  )
-  finalize_plugins!
+class ImageUploader < Gemma::Uploader
+  include Gemma::Plugins::StoreDimensions
 end
 
 class Photo < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column image_data : JSON::Any?
   has_one_attached :image, uploader: ImageUploader
 
   # Exact dimensions
-  validate_dimensions_of :image, width: 800, height: 600
+  validates_attachment_dimensions_of :image, width: 800, height: 600
 
   # Range of dimensions
-  validate_dimensions_of :image,
+  validates_attachment_dimensions_of :image,
     width: 100..2000,
     height: 100..2000
 
   # Only width constraint
-  validate_dimensions_of :image, width: 800..1920
+  validates_attachment_dimensions_of :image, width: 800..1920
 
   # Only height constraint
-  validate_dimensions_of :image, height: 600..1080
+  validates_attachment_dimensions_of :image, height: 600..1080
 end
 ```
 
@@ -193,20 +180,19 @@ class Post < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column images_data : JSON::Any?
   has_many_attached :images
 
   # Require at least one image
-  validate_collection_size_of :images, minimum: 1
+  validates_attachment_count_of :images, minimum: 1
 
   # Maximum 10 images
-  validate_collection_size_of :images, maximum: 10
+  validates_attachment_count_of :images, maximum: 10
 
   # Between 1 and 5 images
-  validate_collection_size_of :images, minimum: 1, maximum: 5
+  validates_attachment_count_of :images, minimum: 1, maximum: 5
 
   # Custom message
-  validate_collection_size_of :images,
+  validates_attachment_count_of :images,
     maximum: 5,
     message: "You can upload at most 5 images"
 end
@@ -221,54 +207,30 @@ class Document < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column file_data : JSON::Any?
   has_one_attached :file
 
   # Must be present
-  validate_presence_of :file
+  validates_attachment_presence_of :file
 
   # Size between 1KB and 10MB
-  validate_file_size_of :file,
-    minimum: 1.kilobyte,
-    maximum: 10.megabytes
+  validates_attachment_size_of :file,
+    minimum: 1_000,
+    maximum: 10_000_000
 
-  # Must be PDF or Word document
-  validate_content_type_of :file,
-    accept: [
-      "application/pdf",
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ]
+  # Must be a PDF
+  validates_attachment_type_of :file, accept: "application/pdf"
 end
 ```
 
 ## Conditional Validation
 
-Use standard Grant validation conditions:
+Use standard Grant validation conditions. These two rules replace the avatar's single size
+rule, and `is_premium` is a `Bool` column of the model:
 
 ```crystal
-class User < Grant::Base
-  include Gemma::Grant::Attachable
-  include Gemma::Grant::AttachmentValidators
-
-  column avatar_data : JSON::Any?
-  column is_premium : Bool = false
-
-  has_one_attached :avatar
-
-  # Premium users can upload larger avatars
-  validate :avatar_size_for_user_type
-
-  private def avatar_size_for_user_type
-    return unless avatar
-
-    max_size = is_premium ? 10.megabytes : 2.megabytes
-
-    if (size = avatar.size) && size > max_size
-      errors.add(:avatar, "is too large for your account type")
-    end
-  end
-end
+# Premium users can upload larger avatars
+validates_attachment_size_of :avatar, maximum: 10_000_000, if: :is_premium
+validates_attachment_size_of :avatar, maximum: 5_000_000, unless: :is_premium
 ```
 
 ## Custom Validators
@@ -279,23 +241,18 @@ Create custom validation logic:
 class Photo < Grant::Base
   include Gemma::Grant::Attachable
 
-  column image_data : JSON::Any?
-  has_one_attached :image
+  has_one_attached :image, uploader: ImageUploader
 
   validate :image_aspect_ratio
 
   private def image_aspect_ratio
-    return unless image
+    dimensions = image.try(&.dimensions)
+    return unless dimensions
 
-    width = image.metadata["width"]?.try(&.to_i)
-    height = image.metadata["height"]?.try(&.to_i)
-
-    return unless width && height
-
-    ratio = width.to_f / height.to_f
+    width, height = dimensions
 
     # Require 16:9 aspect ratio (with tolerance)
-    unless (1.7..1.8).includes?(ratio)
+    unless (1.7..1.8).includes?(width / height)
       errors.add(:image, "must have a 16:9 aspect ratio")
     end
   end
@@ -308,21 +265,16 @@ end
 class Upload < Grant::Base
   include Gemma::Grant::Attachable
 
-  column file_data : JSON::Any?
   has_one_attached :file
 
   validate :scan_for_viruses
 
   private def scan_for_viruses
-    return unless file && file_changed?
+    return unless file_changed?
 
-    file.download do |tempfile|
-      result = `clamscan --no-summary #{tempfile.path}`
-      status = $?.exit_code
-
-      if status != 0
-        errors.add(:file, "failed virus scan")
-      end
+    file.try &.download do |tempfile|
+      status = Process.run("clamscan", ["--no-summary", tempfile.path])
+      errors.add(:file, "failed virus scan") unless status.success?
     end
   end
 end
@@ -338,18 +290,21 @@ user.avatar = large_file
 
 unless user.valid?
   user.errors[:avatar].each do |error|
-    puts error  # => "is too large (maximum is 5242880 bytes)"
+    puts error  # => "is too large (maximum is 5000000 bytes)"
   end
 end
 ```
 
 ### Display in Views
 
+The forms on these pages already list every error. To show one field's errors beside its
+input instead:
+
 ```ecr
 <% if @user.errors[:avatar].any? %>
   <div class="alert alert-danger">
     <% @user.errors[:avatar].each do |error| %>
-      <p>Avatar <%= error %></p>
+      <p>Avatar <%= HTML.escape(error) %></p>
     <% end %>
   </div>
 <% end %>
@@ -357,28 +312,28 @@ end
 
 ## MIME Type Detection
 
-For accurate content type validation, use the DetermineMimeType plugin:
+Gemma reads the type from the file's bytes, not from its name. To recognize more types,
+such as Word documents, choose another analyzer with the DetermineMimeType plugin:
 
 ```crystal
-require "gemma/plugins/determine_mime_type"
+class DocumentUploader < Gemma::Uploader
+  include Gemma::Plugins::DetermineMimeType
 
-class SecureUploader < Gemma
-  load_plugin(
-    Gemma::Plugins::DetermineMimeType,
-    analyzer: Gemma::Plugins::DetermineMimeType::Tools::File
-  )
-  finalize_plugins!
+  def self.mime_type_tool : Gemma::Plugins::DetermineMimeType::Tools
+    Gemma::Plugins::DetermineMimeType::Tools::File
+  end
 end
 
 class Document < Grant::Base
   include Gemma::Grant::Attachable
   include Gemma::Grant::AttachmentValidators
 
-  column file_data : JSON::Any?
-  has_one_attached :file, uploader: SecureUploader
+  has_one_attached :file, uploader: DocumentUploader
 
-  # Now validates against actual file content, not just extension
-  validate_content_type_of :file, accept: "application/pdf"
+  validates_attachment_type_of :file, accept: [
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ]
 end
 ```
 
@@ -386,24 +341,20 @@ end
 
 | Analyzer | Description |
 |----------|-------------|
-| `File` | Uses system `file` command (most accurate) |
-| `Mime` | Uses Crystal's `MIME.from_filename` |
-| `ContentType` | Uses HTTP Content-Type header (least secure) |
+| `MagicBytes` | Gemma's own check of the bytes (default) |
+| `File` | Uses the system `file` command, which must be installed |
+| `Mime` | For bytes Gemma does not recognize, trusts the file name's extension |
+| `ContentType` | For bytes Gemma does not recognize, trusts the browser's Content-Type header |
 
 ## Best Practices
 
 ### 1. Always Validate Content Type
 
-Don't trust file extensions alone:
+Give every attachment an accept list. With the public store it is the one that keeps
+scripts off your site:
 
 ```crystal
-# Use File analyzer for security
-load_plugin(
-  Gemma::Plugins::DetermineMimeType,
-  analyzer: Gemma::Plugins::DetermineMimeType::Tools::File
-)
-
-validate_content_type_of :upload, accept: [...]
+validates_attachment_type_of :avatar, accept: ["image/jpeg", "image/png"]
 ```
 
 ### 2. Set Reasonable Size Limits
@@ -412,13 +363,13 @@ Prevent resource exhaustion:
 
 ```crystal
 # Avatars: 2-5 MB
-validate_file_size_of :avatar, maximum: 5.megabytes
+validates_attachment_size_of :avatar, maximum: 5_000_000
 
 # Documents: 10-50 MB
-validate_file_size_of :document, maximum: 50.megabytes
+validates_attachment_size_of :document, maximum: 50_000_000
 
 # Videos: Set based on your infrastructure
-validate_file_size_of :video, maximum: 500.megabytes
+validates_attachment_size_of :video, maximum: 500_000_000
 ```
 
 ### 3. Validate Before Processing
@@ -427,8 +378,13 @@ Check files before expensive operations:
 
 ```crystal
 class Video < Grant::Base
-  validate_content_type_of :file, accept: "video/*"
-  validate_file_size_of :file, maximum: 500.megabytes
+  include Gemma::Grant::Attachable
+  include Gemma::Grant::AttachmentValidators
+
+  has_one_attached :file
+
+  validates_attachment_type_of :file, accept: "video/*"
+  validates_attachment_size_of :file, maximum: 500_000_000
 
   after_save :transcode_video
 
@@ -444,11 +400,11 @@ end
 Guide users to fix issues:
 
 ```crystal
-validate_file_size_of :avatar,
-  maximum: 5.megabytes,
+validates_attachment_size_of :avatar,
+  maximum: 5_000_000,
   message: "must be smaller than 5MB. Try compressing your image."
 
-validate_content_type_of :avatar,
+validates_attachment_type_of :avatar,
   accept: ["image/jpeg", "image/png"],
   message: "must be a JPEG or PNG file. Other formats are not supported."
 ```

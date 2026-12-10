@@ -32,7 +32,7 @@ my_app/
 └── src/views/layouts/application.ecr
 ```
 
-Complete the [Asset Pipeline setup](../) first. The examples below extend its
+Complete the [Asset Pipeline setup](./) first. The examples below extend its
 existing compiler and Amber manifest configuration.
 
 ## Create the local modules
@@ -160,7 +160,7 @@ change creates a new fingerprinted path automatically.
 ```bash
 amber assets build
 amber assets check
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

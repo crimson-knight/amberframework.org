@@ -19,16 +19,22 @@ and before compiling the binary. These are build-time commands; the running web
 process only reads the finished manifest and files.
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 file bin/my_app
 ```
 
+Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
+your app's lock, run `minecart lock --rekey` once in development. It keeps the
+locked versions and records their checksums. It trusts the code each source serves
+today for those versions, so review that code before you commit `shard.lock`. Never
+use it to clear a checksum mismatch.
+
 For an existing app using the explicit migration wrapper, replace the two
-`amber assets` lines with `crystal run scripts/build_assets.cr` and its manifest
+`amber assets` lines with `crystal-alpha run scripts/build_assets.cr` and its manifest
 verification. Neither path may start the HTTP process or make a warm-up request
 to create release files.
 

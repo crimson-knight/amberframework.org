@@ -371,8 +371,8 @@ end
 AMBER_ENV=test amber database migrate
 amber assets build
 amber assets check
-crystal spec
-crystal build src/pet_tracker.cr -o bin/pet_tracker
+crystal-alpha spec
+crystal-alpha build src/pet_tracker.cr -o bin/pet_tracker
 amber watch
 ```
 

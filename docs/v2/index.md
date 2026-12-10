@@ -31,7 +31,7 @@ amber new my_app
 cd my_app
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

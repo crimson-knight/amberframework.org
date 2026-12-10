@@ -13,7 +13,7 @@ cites: [2.0.10, 0.37.0]
 > **Verified with Amber CLI `2.0.10`:** this is the asset contract that CLI
 > generated for Amber `2.0.0-beta.10` and asset_pipeline `0.37.1`.
 
-Complete [Asset Pipeline](../) first. Every filesystem path below is resolved
+Complete [Asset Pipeline](./) first. Every filesystem path below is resolved
 from the application root, beside `shard.yml`.
 
 ## Keep build-time and runtime responsibilities separate
@@ -121,7 +121,7 @@ lookups; a miss stops release verification.
 **Run from: the application root, after building assets.**
 
 ```bash
-crystal run scripts/verify_assets.cr
+crystal-alpha run scripts/verify_assets.cr
 ```
 
 ## CSS references
@@ -180,12 +180,18 @@ is never a first-request hook.
 application.**
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 ```
+
+Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
+your app's lock, run `minecart lock --rekey` once in development. It keeps the
+locked versions and records their checksums. It trusts the code each source serves
+today for those versions, so review that code before you commit `shard.lock`. Never
+use it to clear a checksum mismatch.
 
 For an older app that uses `scripts/build_assets.cr`, run that file instead of
 `amber assets build`, then run `scripts/verify_assets.cr`. Both paths invoke the

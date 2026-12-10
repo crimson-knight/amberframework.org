@@ -25,15 +25,21 @@ The portable deployment contract is:
 7. run the binary behind a TLS-terminating reverse proxy or managed ingress.
 
 ```bash
-shards install --production
+minecart install --production
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 ```
 
+Minecart installs only from a `shard.lock` with checksums. If stock `shards` wrote
+your app's lock, run `minecart lock --rekey` once in development. It keeps the
+locked versions and records their checksums. It trusts the code each source serves
+today for those versions, so review that code before you commit `shard.lock`. Never
+use it to clear a checksum mismatch.
+
 An existing application without a compatible standalone CLI can run
-`crystal run scripts/build_assets.cr` and its verification wrapper as documented
+`crystal-alpha run scripts/build_assets.cr` and its verification wrapper as documented
 in [Asset Pipeline](../guides/assets/). Never start the web process to generate
 assets and never rely on a first request to populate `public/`.
 

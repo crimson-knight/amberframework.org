@@ -16,7 +16,7 @@ or page ownership into JavaScript. Asset Pipeline fingerprints the local modules
 and Amber's manifest-aware import-map helper connects stable module names to
 their generated URLs.
 
-Complete [Asset Pipeline](../) first. This page creates and edits:
+Complete [Asset Pipeline](./) first. This page creates and edits:
 
 **Reference file map:**
 
@@ -192,7 +192,7 @@ controller owns reusable behavior.
 ```bash
 amber assets build
 amber assets check
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 

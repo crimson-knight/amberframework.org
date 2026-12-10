@@ -85,8 +85,11 @@ dependencies:
 **Run from: the application root.**
 
 ```bash
-shards install
+minecart update asset_pipeline
 ```
+
+This keeps your other shards at their locked versions and records a checksum for
+each one. Review `shard.lock` and commit it.
 
 ## 2. Configure the resolver and optional build wrapper
 
@@ -240,8 +243,8 @@ npm ci
 npm run build:browser-source
 amber assets build
 amber assets check
-crystal spec
-shards build my_app --release
+crystal-alpha spec
+minecart build my_app --release
 ```
 
 The exact npm script is application-owned. Pin its toolchain and check its
@@ -254,7 +257,7 @@ output; do not claim “no Node” until no retained source file requires it.
 ```bash
 amber assets build
 amber assets check
-crystal spec
+crystal-alpha spec
 amber watch
 ```
 
