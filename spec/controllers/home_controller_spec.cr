@@ -30,7 +30,8 @@ describe HomeController do
     end
 
     it "lists Deck Designer in the Markdown twin" do
-      markdown = SiteContent.markdown("showcase", "/showcase").not_nil!
+      markdown = SiteContent.markdown("showcase", "/showcase")
+      fail "the showcase page has no Markdown twin" unless markdown
 
       markdown.should contain("## Deck Designer")
       markdown.should contain("Amber V2 (2.0.0-beta.9) with Grant on SQLite")
