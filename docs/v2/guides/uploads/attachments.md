@@ -431,7 +431,8 @@ the controller above, which checks each file before it is stored.
 ### 1. Let the Attachment Declare Its Column
 
 Add the column in a migration, as for `resume_data` above. Leave it out of the model:
-`has_one_attached` already declares it, and a second declaration below it stops the build.
+`has_one_attached` already declares it. A second declaration below `has_one_attached`
+stops the build, and so does a `JSON::Any?` declaration above it.
 
 ### 2. Check for Attachment Before Accessing URL
 
