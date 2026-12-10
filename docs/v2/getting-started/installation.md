@@ -2,18 +2,18 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.21 and Amber 2.0.0-beta.17"
-written_for: {amber: 2.0.0-beta.17, amber_cli: 2.0.21, minecart: 2025.11.25.10, grant: 0.30.0, asset_pipeline: 0.41.0, crystal_alpha: 1.22.3-incremental-10}
-written_on: 2026-12-08
-cites: [0.1.1, minecart:2025.11.25.9, amber:2.0.0-beta.15]
+description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.25 and Amber 2.0.0-beta.21"
+written_for: {amber: 2.0.0-beta.21, amber_cli: 2.0.25, minecart: 2025.11.25.10, grant: 0.31.2, asset_pipeline: 0.42.1, crystal_alpha: 1.22.3-incremental-10}
+written_on: 2026-12-10
+cites: [0.10.3, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 ---
 
 # Install Amber V2
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. Steps 1 to 4 were verified on December 8, 2026 with Amber CLI
-2.0.21, Amber 2.0.0-beta.17, Minecart 2025.11.25.10 and Crystal Alpha
+from the first edit. Steps 1 to 4 were verified on December 10, 2026 with Amber CLI
+2.0.25, Amber 2.0.0-beta.21, Minecart 2025.11.25.10 and Crystal Alpha
 1.22.3-incremental-10 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
 commits below install exactly those versions. Older macOS versions build the
 tools from source, which takes longer and was not part of that check. The newest
@@ -53,15 +53,15 @@ brew tap amberframework/amber_cli
 brew trust --tap amberframework/amber_cli
 tap_path="$(brew --repo amberframework/amber_cli)"
 git -C "$tap_path" fetch origin
-git -C "$tap_path" checkout --detach b22623baa231397d2ed00594ccb393c7485a1b8c
+git -C "$tap_path" checkout --detach 3514efee814ac622976c8e722f364cc6566f9760
 HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
 ```
 
 Check the result:
 
 ```bash
-amber --version          # Amber CLI v2.0.21
-amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.21, commit b70496c5e0e2)
+amber --version          # Amber CLI v2.0.25
+amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.25, commit c79da832e4b0)
 minecart --version       # Minecart 2025.11.25.10
 brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-10
 ```
@@ -85,6 +85,10 @@ Commit everything it generated, including `shard.lock`, `.minecart-policy.yml`,
 `amber doctor` ends with exit 0 when the project is ready. It names the fix for
 each item it reports. On a new project it asks you to open it once in Claude Code
 and accept the trust prompt. For Codex, trust `.codex/hooks.json`.
+
+On a new app it also prints one `[WARN]`: `amber-lsp` has no fresh API index for
+the Mica, Amber and app layers, so `amber-lsp lookup` may answer unknown for those
+APIs. Standard library lookups work, and the warning leaves the exit code at 0.
 
 ## 3. Run it
 
@@ -158,20 +162,24 @@ go-to-definition and workspace symbols. It has no autocomplete yet.
 
 ## 5. Accept XML with Mica
 
-Amber links no XML library and answers XML requests with `415` until an app opts in.
-Add Mica to `shard.yml`:
+Amber answers XML requests with `415` until an app opts in. Amber already depends on
+Mica, so the lock holds it; list it in `shard.yml` at Amber's exact version, because
+the app requires it itself:
 
 ```yaml
 dependencies:
   mica:
     github: amberframework/mica
-    commit: 80f4b7a4d3f3365fadda160554bf68001b394a82 # v0.1.1
+    version: "0.10.3"
 ```
 
 ```bash
 minecart update mica
-grep -A3 '^  mica:' shard.lock   # checksum: sha256-v2:f13de354cf66409ccbc1e975f08b23e230620fc895309d057b7ba79aa07ce4e4
+grep -A3 '^  mica:' shard.lock   # checksum: sha256-v2:ef02311320ba955b07f7f4bde4c606fe32ad48f66f3349fe5bed4c265bf32a79
 ```
+
+Another version or commit stops the install with a resolution conflict against
+Amber's pin. When Amber moves to a new Mica, move this entry with it.
 
 Then register it in `config/initializers/request_body_parsers.cr`:
 
@@ -199,25 +207,25 @@ end
 ## Upgrade an existing app
 
 Pin the release commits and move the lock. The example holds the pins that Amber
-CLI 2.0.21 wrote into new apps when steps 1 to 4 were verified; use the commits
+CLI 2.0.25 wrote into new apps when steps 1 to 4 were verified; use the commits
 of the releases you are moving to:
 
 ```yaml
 dependencies:
   amber:
     github: amberframework/amber
-    commit: 500af63dc8b3b30d796b8564653b04b6181be813 # v2.0.0-beta.17
+    commit: 19ee27724652306fc28453f621a4110aaa3c56d1 # v2.0.0-beta.21
   grant:
     github: crimson-knight/grant
-    commit: 90b542bc7e20828834ec945941b560a676e5d3ba # v0.30.0
+    commit: 4f8363ecfa22504dafa618554ec7b0a61ce9a5a3 # v0.31.2
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 29afae38c14f82c61084dbf88cd0f2b8db169afd # v0.41.0
+    commit: 86e3170302421fbb0d9f91a0f570f6940079cb49 # v0.42.1
 ```
 
 ```bash
 minecart update amber grant asset_pipeline
-grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:dad3f9d866f61dce2730da48897fcd16589edf30bf7c70e1810b57db9fa60e3a
+grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:953a523467bd9427ef1cb2545c6d2cc60b2cb5ddb6e12cf8ea4585af7f3203d2
 amber setup:agent
 ```
 
@@ -230,4 +238,4 @@ notice about them. Since 2025.11.25.9, Minecart stops on a folder in `lib/` that
 `shard.lock` does not pin, and names it. Remove that folder and install again.
 
 Then read the release notes of each release you pass, such as
-[beta.17](https://github.com/amberframework/amber/blob/v2.0.0-beta.17/RELEASE_NOTES_V2_BETA17.md).
+[beta.21](https://github.com/amberframework/amber/blob/v2.0.0-beta.21/RELEASE_NOTES_V2_BETA21.md).
