@@ -7,8 +7,7 @@ on:
   schedule:
     - cron: "17 * * * *"
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: ecosystem-release-sync
@@ -16,6 +15,8 @@ concurrency:
 
 jobs:
   sync:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -49,4 +50,8 @@ jobs:
             exit 0
           fi
           git commit -m "docs: refresh ecosystem release evidence"
-          git push origin HEAD:master
+          branch="automation/review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config push.autoSetupRemote true
+          git push
+          echo "[Review the update]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
