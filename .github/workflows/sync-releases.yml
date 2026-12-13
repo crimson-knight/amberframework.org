@@ -7,8 +7,8 @@ on:
   schedule:
     - cron: "17 * * * *"
 
-permissions:
-  contents: write
+# Each job asks for what it uses; the workflow grants nothing by default.
+permissions: {}
 
 concurrency:
   group: ecosystem-release-sync
@@ -17,6 +17,10 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # contents: push the review branch. pull-requests: find and open its pull request.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -33,9 +37,17 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -e GITHUB_TOKEN -v "$PWD:/app" -w /app
           python:3.12.10-slim@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
           python scripts/release_tracking/when_repositories_are_checked_then_publish_snapshot.py
-      - name: Publish the successful check
+
+      # master takes changes only through pull requests, so a changed snapshot
+      # goes to the review branch this workflow owns, as one commit on top of
+      # master, and one pull request carries it. Each run rebuilds the branch
+      # from master, so the open pull request always holds the newest snapshot.
+      - name: Publish a changed snapshot for review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEW_BRANCH: automation/release-snapshot
         run: |
-          git config user.name "AgentC Consulting"
+          git config user.name "AgentC"
           git config user.email "agent_c@agentc.consulting"
           git add config/github_releases.json public/release-tracker
           bundle=$(readlink public/release-tracker/current)
@@ -45,8 +57,27 @@ jobs:
             "public/release-tracker/$bundle/index.html" \
             "public/release-tracker/$bundle/manifest.json" >/dev/null
           if git diff --cached --quiet; then
-            echo "The complete snapshot is current."
+            echo "The complete snapshot on master is current." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git commit -m "docs: refresh ecosystem release evidence"
-          git push origin HEAD:master
+          git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"
+
+          open_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$REVIEW_BRANCH" \
+            --base master --state open --json url --jq ".[0].url // empty")
+          if [ -n "$open_pr" ]; then
+            echo "Updated the open snapshot pull request: $open_pr" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          body="The hourly release sync found new ecosystem release evidence. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if new_pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$REVIEW_BRANCH" \
+            --title "docs: refresh ecosystem release evidence" --body "$body"); then
+            echo "Opened the snapshot pull request: $new_pr" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The repository lets Actions push but not open pull requests; a
+          # maintainer opens this one, and later runs update it.
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...$REVIEW_BRANCH?expand=1"
+          echo "::error::The snapshot is on $REVIEW_BRANCH; open its pull request: $link"
+          echo "The snapshot is on $REVIEW_BRANCH. [Open its pull request]($link)." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
