@@ -1,6 +1,8 @@
 name: CI
 on:
   pull_request:
+  # The release sync starts CI on its review branch: a GITHUB_TOKEN push starts none.
+  workflow_dispatch:
   push:
     branches: [master, release/next]
     # A release tag (RELEASING.md) builds, tests and publishes the bundle that
