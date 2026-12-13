@@ -3348,6 +3348,18 @@ pre {
   align-self: end;
 }
 
+/* A live app's screenshot under the browser bar, at its own aspect ratio. */
+.showcase-site-preview.showcase-app-preview {
+  min-height: 0;
+  align-self: center;
+}
+
+.showcase-app-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .showcase-copy {
   display: flex;
   flex-direction: column;

@@ -37,3 +37,15 @@
 - file: src/views/home/index.ecr
   phrase: The session was recorded with Amber CLI 2.0.21; its app template pinned Amber 2.0.0-beta.17 and Grant 0.30.0 when we checked it on December 6, 2026.
   reason: The dated caption that declares the terminal's recorded pair.
+# Deck Designer's showcase entry names the Amber release that app pins
+# (crimson-knight/deck_designer server/shard.lock, commit 34a93352, checked
+# December 10, 2026), not this site's current release, and the page shows that
+# date beside it. When Deck Designer moves its pin, update the version and the
+# date in both entries, in showcase.ecr and in site_content.cr together. The
+# spec checks only the version-free part of these lines.
+- file: src/views/home/showcase.ecr
+  phrase: <li><strong>Server:</strong> Amber V2, pinned to 2.0.0-beta.9 when checked on December 10, 2026, with Grant on SQLite holding the town list</li>
+  reason: Deck Designer's own Amber pin, checked December 10, 2026 (see the note above).
+- file: src/services/site_content.cr
+  phrase: Its server is Amber V2, pinned to 2.0.0-beta.9 when checked on December 10, 2026, with Grant on SQLite for the town list
+  reason: Deck Designer's own Amber pin, checked December 10, 2026 (see the note above).
