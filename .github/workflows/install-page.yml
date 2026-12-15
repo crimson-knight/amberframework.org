@@ -5,8 +5,9 @@
 #     stale pin fails the runs on master, the daily run, manual runs, and
 #     pull requests that change a page that pins a tap, add a pin to one, or
 #     change this check. Other pull requests report it and pass.
-#   - steps: when the page or this check changes, runs the page's own commands
-#     on clean machines, through a new app that answers one request.
+#   - steps: when the page or this check changes, and at release time (site-*
+#     tags, release/** pushes, manual runs), runs the page's own commands on
+#     clean machines, through a new app that answers one request.
 #
 # How to fix a failure: CONTRIBUTING.md ("Pinned Homebrew tap commits").
 name: Install page
@@ -14,7 +15,8 @@ name: Install page
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, "release/**"]
+    tags: ["site-*"]
   schedule:
     - cron: "41 10 * * *"
   workflow_dispatch:
@@ -62,6 +64,8 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             echo "steps=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ] && [[ "$GITHUB_REF" == refs/tags/* || "$GITHUB_REF" == refs/heads/release/* ]]; then
+            echo "steps=true" >> "$GITHUB_OUTPUT"
           elif [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
               docs/v2/getting-started/installation.md scripts/check_homebrew_tap_pins.cr \
               scripts/homebrew_tap_pins .github/workflows/install-page.yml; then
@@ -77,7 +81,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, ubuntu-24.04]
+        # macOS runs only at release time (tags, release/** branches, manual
+        # runs) until our own macOS test VMs take over.
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/release/')) && '["macos-26","ubuntu-24.04"]' || '["ubuntu-24.04"]') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Run the install page's commands
