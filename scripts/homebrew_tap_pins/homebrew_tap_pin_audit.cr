@@ -46,8 +46,14 @@ module HomebrewTapPinAudit
 
   record Pin, path : String, line_number : Int32, tap : String, commit : String
 
-  # What one formula installs at the pinned commit and at the target commit.
-  record Comparison, pin : Pin, formula : String, pinned_version : String, delivered_version : String do
+  # A formula built from a source archive names the commit its tools report
+  # (`amber-lsp --version`), and the page quotes that commit.
+  FORMULA_BUILD_COMMIT = /^ +ENV\["[A-Z_]*BUILD_COMMIT"\] = "([0-9a-f]{7,40})"$/m
+
+  # What one formula installs at the pinned commit and at the target commit,
+  # and the build commit it names at each, when it names one.
+  record Comparison, pin : Pin, formula : String, pinned_version : String, delivered_version : String,
+    target_commit : String, pinned_build_commit : String? = nil, delivered_build_commit : String? = nil do
     def stale? : Bool
       pinned_version != delivered_version
     end
@@ -92,13 +98,17 @@ module HomebrewTapPinAudit
         list_of_problems.concat(unnamed_versions(root, pin, version_by_formula))
 
         begin
-          delivered_version_by_formula = versions_at(clone_path, target_commit(pin.tap, clone_path_by_tap))
+          delivered_commit = target_commit(pin.tap, clone_path_by_tap)
+          delivered_version_by_formula = versions_at(clone_path, delivered_commit)
+          delivered_build_commit_by_formula = build_commits_at(clone_path, delivered_commit)
         rescue error : Error
           list_of_stale_pins << "#{pin.path}:#{pin.line_number}: cannot tell what #{pin.tap} delivers: #{error.message}"
           next
         end
+        build_commit_by_formula = build_commits_at(clone_path, pin.commit)
         version_by_formula.each do |formula, version|
-          list_of_comparisons << Comparison.new(pin, formula, version, delivered_version_by_formula.fetch(formula, "no such formula"))
+          list_of_comparisons << Comparison.new(pin, formula, version, delivered_version_by_formula.fetch(formula, "no such formula"),
+            delivered_commit, build_commit_by_formula[formula]?, delivered_build_commit_by_formula[formula]?)
         end
       end
     end
@@ -181,6 +191,16 @@ module HomebrewTapPinAudit
 
   private def versions_at(clone_path : String, commit : String) : Hash(String, String)
     formulas_at(clone_path, commit).transform_values { |source| formula_version(source) }
+  end
+
+  private def build_commits_at(clone_path : String, commit : String) : Hash(String, String)
+    build_commit_by_formula = {} of String => String
+    formulas_at(clone_path, commit).each do |formula, source|
+      if build_commit_match = FORMULA_BUILD_COMMIT.match(source)
+        build_commit_by_formula[formula] = build_commit_match[1]
+      end
+    end
+    build_commit_by_formula
   end
 
   private def formulas_at(clone_path : String, commit : String) : Hash(String, String)

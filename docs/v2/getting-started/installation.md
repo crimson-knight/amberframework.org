@@ -2,19 +2,19 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.25 and Amber 2.0.0-beta.21"
-written_for: {amber: 2.0.0-beta.21, amber_cli: 2.0.25, minecart: 2025.11.25.10, grant: 0.31.2, asset_pipeline: 0.42.1, crystal_alpha: 1.22.3-incremental-10}
-written_on: 2026-12-10
-cites: [0.10.3, minecart:2025.11.25.9, amber:2.0.0-beta.15]
+description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.27 and Amber 2.0.0-beta.22"
+written_for: {amber: 2.0.0-beta.22, amber_cli: 2.0.27, minecart: 2025.11.25.10, grant: 0.31.3, asset_pipeline: 0.44.1, crystal_alpha: 1.22.3-incremental-11}
+written_on: 2026-12-15
+cites: [0.10.4, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 ---
 
 # Install Amber V2
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. Steps 1 to 4 were verified on December 10, 2026 with Amber CLI
-2.0.25, Amber 2.0.0-beta.21, Minecart 2025.11.25.10 and Crystal Alpha
-1.22.3-incremental-10 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
+from the first edit. Steps 1 to 4 were verified on December 15, 2026 with Amber CLI
+2.0.27, Amber 2.0.0-beta.22, Minecart 2025.11.25.10 and Crystal Alpha
+1.22.3-incremental-11 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
 commits below install exactly those versions. Older macOS versions build the
 tools from source, which takes longer and was not part of that check. The newest
 releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
@@ -47,23 +47,23 @@ brew tap crimson-knight/agent-crystal
 brew trust --tap crimson-knight/agent-crystal
 compiler_tap_path="$(brew --repo crimson-knight/agent-crystal)"
 git -C "$compiler_tap_path" fetch origin
-git -C "$compiler_tap_path" checkout --detach 0f9253ae5b38c046ae06eebb09461812cb59d69a
+git -C "$compiler_tap_path" checkout --detach bdd8c299845d12081905f70615ce25641568e656
 
 brew tap amberframework/amber_cli
 brew trust --tap amberframework/amber_cli
 tap_path="$(brew --repo amberframework/amber_cli)"
 git -C "$tap_path" fetch origin
-git -C "$tap_path" checkout --detach 3514efee814ac622976c8e722f364cc6566f9760
+git -C "$tap_path" checkout --detach 4ce433bb47c855afa7a660e4e5f48b9ff5b4bc4e
 HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
 ```
 
 Check the result:
 
 ```bash
-amber --version          # Amber CLI v2.0.25
-amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.25, commit c79da832e4b0)
+amber --version          # Amber CLI v2.0.27
+amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.27, commit 673306f9c9bf)
 minecart --version       # Minecart 2025.11.25.10
-brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-10
+brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-11
 ```
 
 ## 2. Create an app
@@ -85,13 +85,6 @@ Commit everything it generated, including `shard.lock`, `.minecart-policy.yml`,
 `amber doctor` ends with exit 0 when the project is ready. It names the fix for
 each item it reports. On a new project it asks you to open it once in Claude Code
 and accept the trust prompt. For Codex, trust `.codex/hooks.json`.
-
-On a new app it also prints one `[WARN]`: `amber-lsp` has no fresh API index for
-the Mica, Amber and app layers, so `amber-lsp lookup` may answer unknown for those
-APIs. The warning quotes the errors `crystal-alpha docs` reports while building
-that index, such as `lib/mica/src/mica/hpack/header.cr:19:13 Error: unexpected
-token`. Those come from the documentation tool, and your app still builds and runs.
-Standard library lookups work, and the warning leaves the exit code at 0.
 
 ## 3. Run it
 
@@ -173,12 +166,12 @@ the app requires it itself:
 dependencies:
   mica:
     github: amberframework/mica
-    version: "0.10.3"
+    version: "0.10.4"
 ```
 
 ```bash
 minecart update mica
-grep -A3 '^  mica:' shard.lock   # checksum: sha256-v2:ef02311320ba955b07f7f4bde4c606fe32ad48f66f3349fe5bed4c265bf32a79
+grep -A3 '^  mica:' shard.lock   # checksum: sha256-v2:a922131864a4d31cd6f53b95ece069729b8eef804b93838a55859c7911222409
 ```
 
 Another version or commit stops the install with a resolution conflict against
@@ -210,25 +203,25 @@ end
 ## Upgrade an existing app
 
 Pin the release commits and move the lock. The example holds the pins that Amber
-CLI 2.0.25 wrote into new apps when steps 1 to 4 were verified; use the commits
+CLI 2.0.27 wrote into new apps when steps 1 to 4 were verified; use the commits
 of the releases you are moving to:
 
 ```yaml
 dependencies:
   amber:
     github: amberframework/amber
-    commit: 19ee27724652306fc28453f621a4110aaa3c56d1 # v2.0.0-beta.21
+    commit: 2947357b8482715459e4fa9b2889c2cd3bc5171a # v2.0.0-beta.22
   grant:
     github: crimson-knight/grant
-    commit: 4f8363ecfa22504dafa618554ec7b0a61ce9a5a3 # v0.31.2
+    commit: 10e5c8157d77790ec0f3c87bbfb1fc305b233878 # v0.31.3
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 86e3170302421fbb0d9f91a0f570f6940079cb49 # v0.42.1
+    commit: 7f4e2659ed8a1a75aed34e56b2f7b2c7b18f220b # v0.44.1
 ```
 
 ```bash
 minecart update amber grant asset_pipeline
-grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:953a523467bd9427ef1cb2545c6d2cc60b2cb5ddb6e12cf8ea4585af7f3203d2
+grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:413d9fe43c089eb340393db2bdf4ffa31322aeca4bbc6d8d1809ff6c63916a1e
 amber setup:agent
 ```
 
@@ -241,4 +234,4 @@ notice about them. Since 2025.11.25.9, Minecart stops on a folder in `lib/` that
 `shard.lock` does not pin, and names it. Remove that folder and install again.
 
 Then read the release notes of each release you pass, such as
-[beta.21](https://github.com/amberframework/amber/blob/v2.0.0-beta.21/RELEASE_NOTES_V2_BETA21.md).
+[beta.22](https://github.com/amberframework/amber/blob/v2.0.0-beta.22/RELEASE_NOTES_V2_BETA22.md).

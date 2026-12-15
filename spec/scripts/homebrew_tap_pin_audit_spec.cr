@@ -1,6 +1,7 @@
 require "file_utils"
 require "../spec_helper"
 require "../../scripts/homebrew_tap_pins/homebrew_tap_pin_audit"
+require "../../scripts/homebrew_tap_pins/homebrew_tap_pin_bump"
 
 private def run_git(folder : String, *arguments : String) : String
   output = IO::Memory.new
@@ -44,9 +45,10 @@ private class TapFixture
     commit(compiler_tap_path, version)
   end
 
-  def commit_cli(version : String, compiler_commit : String = "c" * 40, has_bottles : Bool = true) : String
+  def commit_cli(version : String, compiler_commit : String = "c" * 40, has_bottles : Bool = true, build_commit : String? = nil) : String
     bottle = has_bottles ? "  bottle do\n  end\n" : ""
-    File.write(File.join(cli_tap_path, "Formula/amber_cli.rb"), %(class AmberCli < Formula\n  url "https://example.com/v#{version}/amber_cli-source-#{version}.tar.gz"\n#{bottle}end\n))
+    install = build_commit ? %(  def install\n    ENV["AMBER_CLI_BUILD_COMMIT"] = "#{build_commit}"\n  end\n) : ""
+    File.write(File.join(cli_tap_path, "Formula/amber_cli.rb"), %(class AmberCli < Formula\n  url "https://example.com/v#{version}/amber_cli-source-#{version}.tar.gz"\n#{bottle}#{install}end\n))
     workflow_path = File.join(cli_tap_path, HomebrewTapPinAudit::COMPILER_COMMIT_PATH)
     Dir.mkdir_p(File.dirname(workflow_path))
     File.write(workflow_path, "env:\n  COMPILER_TAP_COMMIT: #{compiler_commit}\n")
@@ -197,5 +199,70 @@ describe HomebrewTapPinAudit do
     formula = %(  url "https://example.com/v1.22.3-incremental-10.tar.gz"\n  version "1.22.3-incremental-10"\n  resource "boot" do\n    version "1.20.0"\n)
     HomebrewTapPinAudit.formula_version(formula).should eq("1.22.3-incremental-10")
     expect_raises(HomebrewTapPinAudit::Error) { HomebrewTapPinAudit.formula_version("class Empty < Formula\n") }
+  end
+end
+
+describe HomebrewTapPinBump do
+  it "moves both pins and the versions, build commit and dates the page states, and keeps cites" do
+    TapFixture.open do |fixture|
+      old_compiler_commit = fixture.commit_compiler("1.22.3-incremental-10")
+      old_cli_commit = fixture.commit_cli("2.0.25", old_compiler_commit, build_commit: "c79da832e4b0")
+      text = "---\nwritten_for: {amber_cli: 2.0.25, crystal_alpha: 1.22.3-incremental-10}\nwritten_on: 2026-12-10\n" \
+             "cites: [amber_cli:2.0.25]\n---\nVerified on December 10, 2026 with Amber CLI v2.0.25 (commit c79da832e4b0),\n" \
+             "compiler 1.22.3-incremental-10; 2.0.250, 2.0.25.1 and 1.22.3-incremental-100 are other versions."
+      fixture.write_page(text, old_cli_commit, old_compiler_commit)
+      new_compiler_commit = fixture.commit_compiler("1.22.3-incremental-11")
+      new_cli_commit = fixture.commit_cli("2.0.27", new_compiler_commit, build_commit: "673306f9c9bf")
+
+      result = HomebrewTapPinBump.bump(fixture.site_path, fixture.remote_base, Time.utc(2026, 12, 15))
+      result.list_of_problems.should be_empty
+      result.list_of_changes.size.should eq(6)
+      page = File.read(fixture.page_path)
+      page.should contain("written_for: {amber_cli: 2.0.27, crystal_alpha: 1.22.3-incremental-11}\nwritten_on: 2026-12-15\n")
+      page.should contain("cites: [amber_cli:2.0.25]\n")
+      page.should contain("Verified on December 15, 2026 with Amber CLI v2.0.27 (commit 673306f9c9bf),\n")
+      page.should contain("compiler 1.22.3-incremental-11; 2.0.250, 2.0.25.1 and 1.22.3-incremental-100 are other versions.")
+      page.should contain("checkout --detach #{new_cli_commit}\n")
+      page.should contain("checkout --detach #{new_compiler_commit}\n")
+      fixture.audit.list_of_stale_pins.should be_empty
+    end
+  end
+
+  it "leaves a current page as it is" do
+    TapFixture.open do |fixture|
+      fixture.write_page("Amber CLI 2.0.9.", fixture.commit_cli("2.0.9"))
+      before = File.read(fixture.page_path)
+      HomebrewTapPinBump.bump(fixture.site_path, fixture.remote_base).list_of_changes.should be_empty
+      File.read(fixture.page_path).should eq(before)
+    end
+  end
+
+  it "moves nothing when a page has a mistake" do
+    TapFixture.open do |fixture|
+      fixture.write_page("Amber CLI 2.0.10.", fixture.commit_cli("2.0.1"))
+      fixture.commit_cli("2.0.11")
+      before = File.read(fixture.page_path)
+      result = HomebrewTapPinBump.bump(fixture.site_path, fixture.remote_base)
+      result.list_of_problems.first.should contain("the page never names amber_cli 2.0.1,")
+      result.list_of_changes.should be_empty
+      File.read(fixture.page_path).should eq(before)
+    end
+  end
+
+  it "replaces a version only where it stands whole" do
+    {
+      "2.0.9"         => "2.0.10",
+      "v2.0.9."       => "v2.0.10.",
+      "(2.0.9,2.0.9)" => "(2.0.10,2.0.10)",
+      "2.0.90"        => "2.0.90",
+      "12.0.9"        => "12.0.9",
+      "2.0.9.1"       => "2.0.9.1",
+      "1.2.0.9"       => "1.2.0.9",
+      "a2.0.9"        => "a2.0.9",
+      "2.0.9b"        => "2.0.9b",
+      "vv2.0.9"       => "vv2.0.9",
+    }.each do |line, expected|
+      HomebrewTapPinBump.replace_whole(line, "2.0.9", "2.0.10").should eq(expected)
+    end
   end
 end

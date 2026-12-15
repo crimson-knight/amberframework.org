@@ -205,10 +205,19 @@ not checked.
 pins a tap, add a pin to one, or change the check. Other pull requests report it
 and pass.
 
-To fix a stale pin, move both pins by the rule, then update the page's versions,
-the generated app's pins and `written_on`. The pull request runs the page's own
-commands (steps 1 to 4) on clean macOS and Linux machines, through a new app that
-answers one request. The page says "verified" only for what that run passed.
+Nobody has to notice a stale pin: `.github/workflows/homebrew-tap-pins-bump.yml`
+runs every six hours, moves each stale pin by the rule with
+`crystal-alpha run scripts/bump_homebrew_tap_pins.cr` (the versions the formulas
+install, the build commit `amber-lsp --version` reports, and `written_on` with
+its long form in the text follow), and opens or updates the pull request from
+`automation/homebrew-tap-pins`. The same command fixes a stale pin by hand.
+
+Its pull request runs the page's own commands (steps 1 to 4) on clean macOS and
+Linux machines, through a new app that answers one request, and then compares
+what the page quotes from the generated app with that app: each
+`# checksum:` after `grep -A3 '^  NAME:' shard.lock`, the Mica `version:`, and
+each `commit:` in the upgrade example. A mismatch names the value to write. The
+page says "verified" only for what that run passed.
 
 ### Reviewer checklist for every pull request that touches content
 
