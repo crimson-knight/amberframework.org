@@ -3,7 +3,8 @@ require "./homebrew_tap_pin_audit"
 # Moves stale Homebrew tap pins to the commits the pin rule names, and the
 # page's text with them: each version the old commit installed becomes the
 # version the new one installs, the build commit a formula names follows it,
-# and `written_on` (with the page's long form of that date) becomes today.
+# and `written_on` (with the long form of that date in the page's "verified
+# on" sentence) becomes today.
 # The `cites:` line keeps its history. CONTRIBUTING.md ("Pinned Homebrew tap
 # commits") has the rule; .github/workflows/homebrew-tap-pins-bump.yml opens
 # the pull request that carries the result.
@@ -19,7 +20,7 @@ module HomebrewTapPinBump
   def bump(root : String = ".", remote_base : String = "https://github.com", today : Time = Time.utc) : Result
     report = HomebrewTapPinAudit.audit(root, remote_base)
     list_of_problems = report.list_of_problems.dup
-    list_of_problems.concat(report.list_of_stale_pins.select(&.includes?(": cannot tell what ")))
+    list_of_problems.concat(report.list_of_unreadable_targets)
     report.list_of_comparisons.each do |comparison|
       next unless comparison.delivered_version == "no such formula"
 
@@ -116,7 +117,10 @@ module HomebrewTapPinBump
     list_of_lines[index] = list_of_lines[index].sub(written_on_match[1], new_date_text)
     old_long_date = old_date.to_s(LONG_DATE_FORMAT)
     new_long_date = today.to_s(LONG_DATE_FORMAT)
-    list_of_lines.map! { |line| line.gsub(old_long_date, new_long_date) }
+    # Only the sentence that says when the page was verified follows the date;
+    # other sentences with that date are history.
+    verified_sentence = "verified on #{old_long_date}"
+    list_of_lines.map! { |line| line.gsub(verified_sentence, "verified on #{new_long_date}") }
     list_of_changes << "#{path}: written_on #{written_on_match[1]} -> #{new_date_text}"
   end
 end

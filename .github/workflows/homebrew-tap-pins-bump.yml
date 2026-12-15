@@ -56,8 +56,12 @@ jobs:
           git config user.name "AgentC Consulting"
           git config user.email "agent_c@agentc.consulting"
           git commit --quiet -am "docs: move Homebrew tap pins to the newest bottled commits"
+          # The branch is compared by its pins alone: fixes someone commits there
+          # (values the new CLI generates, which the page steps name) are kept
+          # until a tap moves again.
+          pins() { git grep -h -o -E 'checkout --detach [0-9a-f]{40}' "$1" -- docs site_content README.md public src | sort; }
           if git fetch --quiet origin "refs/heads/$REVIEW_BRANCH" 2>/dev/null &&
-            git diff --quiet FETCH_HEAD HEAD -- docs site_content README.md public src; then
+            [ "$(pins FETCH_HEAD)" = "$(pins HEAD)" ]; then
             echo "$REVIEW_BRANCH already holds these pins." >> "$GITHUB_STEP_SUMMARY"
           else
             git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"

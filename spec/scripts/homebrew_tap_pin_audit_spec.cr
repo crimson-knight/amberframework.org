@@ -208,7 +208,7 @@ describe HomebrewTapPinBump do
       old_compiler_commit = fixture.commit_compiler("1.22.3-incremental-10")
       old_cli_commit = fixture.commit_cli("2.0.25", old_compiler_commit, build_commit: "c79da832e4b0")
       text = "---\nwritten_for: {amber_cli: 2.0.25, crystal_alpha: 1.22.3-incremental-10}\nwritten_on: 2026-12-10\n" \
-             "cites: [amber_cli:2.0.25]\n---\nVerified on December 10, 2026 with Amber CLI v2.0.25 (commit c79da832e4b0),\n" \
+             "cites: [amber_cli:2.0.25]\n---\nReleased on December 10, 2026; verified on December 10, 2026 with Amber CLI v2.0.25 (commit c79da832e4b0),\n" \
              "compiler 1.22.3-incremental-10; 2.0.250, 2.0.25.1 and 1.22.3-incremental-100 are other versions."
       fixture.write_page(text, old_cli_commit, old_compiler_commit)
       new_compiler_commit = fixture.commit_compiler("1.22.3-incremental-11")
@@ -220,7 +220,7 @@ describe HomebrewTapPinBump do
       page = File.read(fixture.page_path)
       page.should contain("written_for: {amber_cli: 2.0.27, crystal_alpha: 1.22.3-incremental-11}\nwritten_on: 2026-12-15\n")
       page.should contain("cites: [amber_cli:2.0.25]\n")
-      page.should contain("Verified on December 15, 2026 with Amber CLI v2.0.27 (commit 673306f9c9bf),\n")
+      page.should contain("Released on December 10, 2026; verified on December 15, 2026 with Amber CLI v2.0.27 (commit 673306f9c9bf),\n")
       page.should contain("compiler 1.22.3-incremental-11; 2.0.250, 2.0.25.1 and 1.22.3-incremental-100 are other versions.")
       page.should contain("checkout --detach #{new_cli_commit}\n")
       page.should contain("checkout --detach #{new_compiler_commit}\n")

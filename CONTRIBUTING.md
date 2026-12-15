@@ -210,7 +210,9 @@ runs every six hours, moves each stale pin by the rule with
 `crystal-alpha run scripts/bump_homebrew_tap_pins.cr` (the versions the formulas
 install, the build commit `amber-lsp --version` reports, and `written_on` with
 its long form in the text follow), and opens or updates the pull request from
-`automation/homebrew-tap-pins`. The same command fixes a stale pin by hand.
+`automation/homebrew-tap-pins`. It rewrites that branch only when the pins it
+would push differ from the branch's, so fixes committed there stay. The same
+command fixes a stale pin by hand.
 
 Its pull request runs the page's own commands (steps 1 to 4) on clean macOS and
 Linux machines, through a new app that answers one request, and then compares
