@@ -30,17 +30,23 @@ module HomebrewTapPinBump
 
     list_of_moving_pins = report.list_of_comparisons.select(&.stale?).map(&.pin).uniq!
     list_of_changes = [] of String
+    # Every page is rewritten in memory first, so a problem on any page leaves
+    # all of them as they were.
+    rewritten_pages = {} of String => String
     list_of_moving_pins.group_by(&.path).each do |path, list_of_page_pins|
       list_of_page_comparisons = report.list_of_comparisons.select { |comparison| list_of_page_pins.includes?(comparison.pin) }
       full_path = File.join(root, path)
-      File.write(full_path, rewrite(File.read(full_path), list_of_page_comparisons, today, path, list_of_changes))
+      rewritten_pages[full_path] = rewrite(File.read(full_path), list_of_page_comparisons, today, path, list_of_changes, list_of_problems)
     end
+    return Result.new([] of String, list_of_problems) unless list_of_problems.empty?
+
+    rewritten_pages.each { |full_path, page| File.write(full_path, page) }
     Result.new(list_of_changes, [] of String)
   end
 
   # The page with each pin moved and the versions, build commits and dates that
-  # follow from it.
-  def rewrite(page : String, list_of_comparisons : Array(HomebrewTapPinAudit::Comparison), today : Time, path : String, list_of_changes : Array(String)) : String
+  # follow from it. A date it cannot move goes into `list_of_problems`.
+  def rewrite(page : String, list_of_comparisons : Array(HomebrewTapPinAudit::Comparison), today : Time, path : String, list_of_changes : Array(String), list_of_problems : Array(String)) : String
     list_of_lines = page.lines(chomp: false)
     list_of_comparisons.map(&.pin).uniq!.each do |pin|
       target_commit = list_of_comparisons.find! { |comparison| comparison.pin == pin }.target_commit
@@ -61,8 +67,7 @@ module HomebrewTapPinBump
       end
     end
 
-    move_written_on(list_of_lines, today, path, list_of_changes)
-    list_of_lines.join
+    move_written_on(list_of_lines.join, today, path, list_of_changes, list_of_problems)
   end
 
   # Replaces `old_text` where it stands as a whole version or commit: not
@@ -105,22 +110,42 @@ module HomebrewTapPinBump
     true
   end
 
-  private def move_written_on(list_of_lines : Array(String), today : Time, path : String, list_of_changes : Array(String)) : Nil
+  # Moves `written_on` to today and the page's "verified on <date>" sentence
+  # with it. The sentence is found by the old date in any letter case, with any
+  # spaces or line breaks between its words and with or without a leading zero
+  # on the day, and keeps its own spelling of "verified on". Other sentences
+  # with that date are history. A page whose `written_on` moves but which has
+  # no such sentence is a problem: the bump stops instead of leaving a stale
+  # "verified on" date behind.
+  private def move_written_on(page : String, today : Time, path : String, list_of_changes : Array(String), list_of_problems : Array(String)) : String
+    list_of_lines = page.lines(chomp: false)
     index = list_of_lines.index { |line| WRITTEN_ON.matches?(line.chomp) }
-    return unless index
-    return unless written_on_match = WRITTEN_ON.match(list_of_lines[index].chomp)
+    return page unless index
+    return page unless written_on_match = WRITTEN_ON.match(list_of_lines[index].chomp)
 
     old_date = Time.parse_utc(written_on_match[1], "%Y-%m-%d")
     new_date_text = today.to_s("%Y-%m-%d")
-    return if written_on_match[1] == new_date_text
+    return page if written_on_match[1] == new_date_text
 
     list_of_lines[index] = list_of_lines[index].sub(written_on_match[1], new_date_text)
-    old_long_date = old_date.to_s(LONG_DATE_FORMAT)
+    verified_sentence = verified_on_pattern(old_date)
+    moved_page = list_of_lines.join
+    unless verified_sentence.matches?(moved_page)
+      list_of_problems << "#{path}: written_on would move #{written_on_match[1]} -> #{new_date_text}, " \
+                          "but the page has no \"verified on #{old_date.to_s(LONG_DATE_FORMAT)}\" sentence to move with it; " \
+                          "write that sentence (or fix its date) and run the bump again"
+      return page
+    end
+
     new_long_date = today.to_s(LONG_DATE_FORMAT)
-    # Only the sentence that says when the page was verified follows the date;
-    # other sentences with that date are history.
-    verified_sentence = "verified on #{old_long_date}"
-    list_of_lines.map! { |line| line.gsub(verified_sentence, "verified on #{new_long_date}") }
     list_of_changes << "#{path}: written_on #{written_on_match[1]} -> #{new_date_text}"
+    moved_page.gsub(verified_sentence) { |_, found| "#{found[1]}#{found[2]}#{new_long_date}" }
+  end
+
+  # "verified on December 5, 2026" in any letter case, with any whitespace
+  # (line breaks included) between the words, and "05" or "5" for the day.
+  def verified_on_pattern(date : Time) : Regex
+    month = Regex.escape(date.to_s("%B"))
+    Regex.new("\\b(verified)(\\s+on\\s+)#{month}\\s+0?#{date.day},\\s*#{date.year}\\b", Regex::Options::IGNORE_CASE)
   end
 end

@@ -228,6 +228,61 @@ describe HomebrewTapPinBump do
     end
   end
 
+  it "moves a verified-on sentence written in another case and across a line break" do
+    TapFixture.open do |fixture|
+      old_cli_commit = fixture.commit_cli("2.0.25")
+      text = "---\nwritten_on: 2026-12-05\n---\nAmber CLI 2.0.25 was Verified\non  december 05,\n2026 on macOS."
+      fixture.write_page(text, old_cli_commit)
+      fixture.commit_cli("2.0.27")
+
+      result = HomebrewTapPinBump.bump(fixture.site_path, fixture.remote_base, Time.utc(2026, 12, 15))
+      result.list_of_problems.should be_empty
+      result.list_of_changes.should contain("#{HomebrewTapPinAudit::INSTALL_PAGE_PATH}: written_on 2026-12-05 -> 2026-12-15")
+      page = File.read(fixture.page_path)
+      page.should contain("written_on: 2026-12-15\n")
+      page.should contain("Amber CLI 2.0.27 was Verified\non  December 15, 2026 on macOS.")
+    end
+  end
+
+  it "stops and moves nothing when the page has no verified-on sentence for its written_on date" do
+    {
+      "no sentence"  => "Amber CLI 2.0.25 works.",
+      "another date" => "Amber CLI 2.0.25 was verified on December 4, 2026.",
+      "one day off"  => "Amber CLI 2.0.25 was verified on December 15, 2026.",
+    }.each do |label, sentence|
+      TapFixture.open do |fixture|
+        fixture.write_page("---\nwritten_on: 2026-12-05\n---\n#{sentence}", fixture.commit_cli("2.0.25"))
+        fixture.commit_cli("2.0.27")
+        before = File.read(fixture.page_path)
+
+        result = HomebrewTapPinBump.bump(fixture.site_path, fixture.remote_base, Time.utc(2026, 12, 16))
+        result.list_of_problems.should eq([
+          "#{HomebrewTapPinAudit::INSTALL_PAGE_PATH}: written_on would move 2026-12-05 -> 2026-12-16, " \
+          "but the page has no \"verified on December 5, 2026\" sentence to move with it; " \
+          "write that sentence (or fix its date) and run the bump again",
+        ]), label
+        result.list_of_changes.should be_empty, label
+        File.read(fixture.page_path).should eq(before), label
+      end
+    end
+  end
+
+  it "matches a verified-on date only as the whole date" do
+    pattern = HomebrewTapPinBump.verified_on_pattern(Time.utc(2026, 12, 5))
+    {
+      "verified on December 5, 2026"   => true,
+      "VERIFIED ON DECEMBER 05, 2026"  => true,
+      "verified\non\tDecember 5,2026"  => true,
+      "verified on December 15, 2026"  => false,
+      "verified on December 5, 20261"  => false,
+      "unverified on December 5, 2026" => false,
+      "verified on November 5, 2026"   => false,
+      "verified at December 5, 2026"   => false,
+    }.each do |text, expected|
+      pattern.matches?(text).should eq(expected), text
+    end
+  end
+
   it "leaves a current page as it is" do
     TapFixture.open do |fixture|
       fixture.write_page("Amber CLI 2.0.9.", fixture.commit_cli("2.0.9"))
