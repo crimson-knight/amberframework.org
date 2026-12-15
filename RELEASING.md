@@ -33,20 +33,27 @@ CI runs on `release/next` after every merge.
 
 ## How a release is cut
 
-First, run the macOS workflow manually on the release commit (`gh workflow run install-page.yml -R crimson-knight/amberframework.org --ref release/next`, or Actions > Install page > Run workflow) and wait for every macOS job to pass before tagging.
+First, run the macOS workflow manually on the release commit and wait for every macOS job to pass before tagging; the commands below do that (`gh workflow run install-page.yml -R crimson-knight/amberframework.org --ref release/next`, or Actions > Install page > Run workflow, starts the same run by hand).
 Pull requests and default-branch pushes skip macOS until our own macOS test VMs take over.
 
 The release is the exact commit that manual run checked, with CI on it green.
-Record that commit before starting the run, find the run by that commit, and tag that commit, not whatever `release/next` points at when the run ends:
+The commands record that commit before starting the run, find the run by that commit, and tag that commit, not whatever `release/next` points at when the run ends.
+Run them as one script (`bash -e`), so a failed step stops it before anything is tagged:
 
 ```sh
+set -euo pipefail
 git fetch origin
 release_commit=$(git rev-parse origin/release/next)
 gh workflow run install-page.yml -R crimson-knight/amberframework.org --ref release/next
-sleep 10   # the run takes a few seconds to appear
-run_id=$(gh run list -R crimson-knight/amberframework.org -w install-page.yml -e workflow_dispatch \
-  -c "$release_commit" -L 1 --json databaseId -q '.[0].databaseId')
-test -n "$run_id"   # empty: release/next moved before the run started; start again
+run_id=""
+for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do   # the run takes a few seconds to be listed
+  sleep 10
+  run_id=$(gh run list -R crimson-knight/amberframework.org -w install-page.yml -e workflow_dispatch \
+    -c "$release_commit" -L 1 --json databaseId -q '.[0].databaseId')
+  [ -n "$run_id" ] && break
+done
+# Still empty after two minutes: release/next moved before the run started. Start again.
+test -n "$run_id"
 gh run watch "$run_id" -R crimson-knight/amberframework.org --exit-status
 git tag -a site-2026.11.1 -m "amberframework.org site-2026.11.1" "$release_commit"
 git push origin site-2026.11.1
