@@ -209,7 +209,10 @@ Nobody has to notice a stale pin: `.github/workflows/homebrew-tap-pins-bump.yml`
 runs every six hours, moves each stale pin by the rule with
 `crystal-alpha run scripts/bump_homebrew_tap_pins.cr` (the versions the formulas
 install, the build commit `amber-lsp --version` reports, and `written_on` with
-its long form in the text follow), and opens or updates the pull request from
+its "verified on <long date>" sentence follow; that sentence is matched in any
+letter case and across line breaks, and a page whose `written_on` would move
+without one stops the bump with a message naming the page and moves nothing),
+and opens or updates the pull request from
 `automation/homebrew-tap-pins`. It rewrites that branch only when the pins it
 would push differ from the branch's, so fixes committed there stay. The same
 command fixes a stale pin by hand.
