@@ -46,8 +46,14 @@ module HomebrewTapPinAudit
 
   record Pin, path : String, line_number : Int32, tap : String, commit : String
 
-  # What one formula installs at the pinned commit and at the target commit.
-  record Comparison, pin : Pin, formula : String, pinned_version : String, delivered_version : String do
+  # A formula built from a source archive names the commit its tools report
+  # (`amber-lsp --version`), and the page quotes that commit.
+  FORMULA_BUILD_COMMIT = /^ +ENV\["[A-Z_]*BUILD_COMMIT"\] = "([0-9a-f]{7,40})"$/m
+
+  # What one formula installs at the pinned commit and at the target commit,
+  # and the build commit it names at each, when it names one.
+  record Comparison, pin : Pin, formula : String, pinned_version : String, delivered_version : String,
+    target_commit : String, pinned_build_commit : String? = nil, delivered_build_commit : String? = nil do
     def stale? : Bool
       pinned_version != delivered_version
     end
@@ -59,8 +65,10 @@ module HomebrewTapPinAudit
   end
 
   # `list_of_problems` are mistakes in the pages. `list_of_stale_pins` appear
-  # when a tap moves, with no change to the site.
-  record Report, list_of_pins : Array(Pin), list_of_comparisons : Array(Comparison), list_of_problems : Array(String), list_of_stale_pins : Array(String) do
+  # when a tap moves, with no change to the site; those whose target could not
+  # be read are also in `list_of_unreadable_targets`.
+  record Report, list_of_pins : Array(Pin), list_of_comparisons : Array(Comparison), list_of_problems : Array(String),
+    list_of_stale_pins : Array(String), list_of_unreadable_targets : Array(String) = [] of String do
     # Whether a change to these files answers for stale pins: it touches a
     # page that pins a tap, or this check.
     def stale_pins_fail_a_change_to?(list_of_changed_paths : Array(String)) : Bool
@@ -75,6 +83,7 @@ module HomebrewTapPinAudit
     list_of_pins, list_of_problems = pins_under(root)
     list_of_comparisons = [] of Comparison
     list_of_stale_pins = [] of String
+    list_of_unreadable_targets = [] of String
 
     unless list_of_pins.any? { |pin| pin.path == INSTALL_PAGE_PATH && pin.tap == CLI_TAP }
       list_of_problems << "#{INSTALL_PAGE_PATH}: found no pinned commit of #{CLI_TAP}"
@@ -92,19 +101,24 @@ module HomebrewTapPinAudit
         list_of_problems.concat(unnamed_versions(root, pin, version_by_formula))
 
         begin
-          delivered_version_by_formula = versions_at(clone_path, target_commit(pin.tap, clone_path_by_tap))
+          delivered_commit = target_commit(pin.tap, clone_path_by_tap)
+          delivered_version_by_formula = versions_at(clone_path, delivered_commit)
+          delivered_build_commit_by_formula = build_commits_at(clone_path, delivered_commit)
         rescue error : Error
-          list_of_stale_pins << "#{pin.path}:#{pin.line_number}: cannot tell what #{pin.tap} delivers: #{error.message}"
+          list_of_unreadable_targets << "#{pin.path}:#{pin.line_number}: cannot tell what #{pin.tap} delivers: #{error.message}"
           next
         end
+        build_commit_by_formula = build_commits_at(clone_path, pin.commit)
         version_by_formula.each do |formula, version|
-          list_of_comparisons << Comparison.new(pin, formula, version, delivered_version_by_formula.fetch(formula, "no such formula"))
+          list_of_comparisons << Comparison.new(pin, formula, version, delivered_version_by_formula.fetch(formula, "no such formula"),
+            delivered_commit, build_commit_by_formula[formula]?, delivered_build_commit_by_formula[formula]?)
         end
       end
     end
 
+    list_of_stale_pins.concat(list_of_unreadable_targets)
     list_of_stale_pins.concat(list_of_comparisons.select(&.stale?).map(&.to_s))
-    Report.new(list_of_pins, list_of_comparisons, list_of_problems, list_of_stale_pins)
+    Report.new(list_of_pins, list_of_comparisons, list_of_problems, list_of_stale_pins, list_of_unreadable_targets)
   end
 
   # The version a formula installs: its `version` line, or else the version at
@@ -181,6 +195,16 @@ module HomebrewTapPinAudit
 
   private def versions_at(clone_path : String, commit : String) : Hash(String, String)
     formulas_at(clone_path, commit).transform_values { |source| formula_version(source) }
+  end
+
+  private def build_commits_at(clone_path : String, commit : String) : Hash(String, String)
+    build_commit_by_formula = {} of String => String
+    formulas_at(clone_path, commit).each do |formula, source|
+      if build_commit_match = FORMULA_BUILD_COMMIT.match(source)
+        build_commit_by_formula[formula] = build_commit_match[1]
+      end
+    end
+    build_commit_by_formula
   end
 
   private def formulas_at(clone_path : String, commit : String) : Hash(String, String)
