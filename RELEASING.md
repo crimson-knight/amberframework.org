@@ -33,6 +33,9 @@ CI runs on `release/next` after every merge.
 
 ## How a release is cut
 
+First, run the macOS workflow manually on the release commit (`gh workflow run install-page.yml -R crimson-knight/amberframework.org --ref release/next`, or Actions > Install page > Run workflow) and wait for every macOS job to pass before tagging.
+Pull requests and default-branch pushes skip macOS until our own macOS test VMs take over.
+
 The release is the tip of `release/next` when CI on it is green.
 Tag that commit with an annotated tag and push the tag:
 
