@@ -3,8 +3,8 @@ title: "Installation"
 section: "getting-started"
 order: 10
 description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.27 and Amber 2.0.0-beta.22"
-written_for: {amber: 2.0.0-beta.22, amber_cli: 2.0.27, minecart: 2025.11.25.10, grant: 0.31.3, asset_pipeline: 0.44.1, crystal_alpha: 1.22.3-incremental-11}
-written_on: 2026-12-15
+written_for: {amber: 2.0.0-beta.22, amber_cli: 2.0.27, minecart: 2025.11.25.13, grant: 0.31.3, asset_pipeline: 0.44.1, crystal_alpha: 1.22.3-incremental-11}
+written_on: 2026-12-22
 cites: [0.10.4, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 ---
 
@@ -12,8 +12,8 @@ cites: [0.10.4, minecart:2025.11.25.9, amber:2.0.0-beta.15]
 
 This page takes a new developer from a bare machine to an Amber V2 app with
 checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. Steps 1 to 4 were verified on December 15, 2026 with Amber CLI
-2.0.27, Amber 2.0.0-beta.22, Minecart 2025.11.25.10 and Crystal Alpha
+from the first edit. Steps 1 to 4 were verified on December 22, 2026 with Amber CLI
+2.0.27, Amber 2.0.0-beta.22, Minecart 2025.11.25.13 and Crystal Alpha
 1.22.3-incremental-11 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
 commits below install exactly those versions. Older macOS versions build the
 tools from source, which takes longer and was not part of that check. The newest
@@ -53,7 +53,7 @@ brew tap amberframework/amber_cli
 brew trust --tap amberframework/amber_cli
 tap_path="$(brew --repo amberframework/amber_cli)"
 git -C "$tap_path" fetch origin
-git -C "$tap_path" checkout --detach 4ce433bb47c855afa7a660e4e5f48b9ff5b4bc4e
+git -C "$tap_path" checkout --detach 05de82417a2da4e852c8459acfd431e1704b0de3
 HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
 ```
 
@@ -62,7 +62,7 @@ Check the result:
 ```bash
 amber --version          # Amber CLI v2.0.27
 amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.27, commit 673306f9c9bf)
-minecart --version       # Minecart 2025.11.25.10
+minecart --version       # Minecart 2025.11.25.13
 brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-11
 ```
 
@@ -105,7 +105,7 @@ minecart install --frozen
 ```
 
 Everyone on the team uses Minecart 2025.11.25.9 or newer; the tap commit above
-installs 2025.11.25.10. An older Minecart reports a checksum mismatch on this `shard.lock`.
+installs 2025.11.25.13. An older Minecart reports a checksum mismatch on this `shard.lock`.
 
 ## 4. See the rules work
 
