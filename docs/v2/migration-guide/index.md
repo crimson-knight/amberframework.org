@@ -30,8 +30,8 @@ including workers. Copy each database and its matching `-wal` and `-journal`
 files together. Keep the originals untouched. Follow the
 [CLI 2.0.29 procedure](https://github.com/amberframework/amber_cli/blob/v2.0.29/docs/releases/2.0.29.md)
 and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.2/docs/migration/check-and-repair-sqlite-files.md)
-before migrating or restarting. Grant `0.32.2` fixed the engine but cannot
-recover lost rows. Apps that only used C SQLite, PostgreSQL or MySQL can skip
+before migrating or restarting. Grant `0.32.2` contains repairs to
+the engine, but it cannot recover lost rows. Apps that only used C SQLite, PostgreSQL or MySQL can skip
 this file check.
 
 ### Choose the starting point
