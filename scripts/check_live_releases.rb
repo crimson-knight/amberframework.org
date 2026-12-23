@@ -41,7 +41,7 @@ module LiveReleases
       end
       return [1, "ERROR: no published #{label} releases."] if releases.empty?
       # A second release during the grace period cannot hide an overdue one.
-      overdue = releases.select { |version, time| Gem::Version.new(version) > live && now.to_i - time.to_i > 86_400 }
+      overdue = releases.select { |version, time| Gem::Version.new(version) > live && now > time + 86_400 }
       next if overdue.empty?
       version, time = overdue.max_by(&:last)
       report = "STALE #{label}: live #{match[1]} (#{date}), GitHub #{version} (#{time.iso8601})."

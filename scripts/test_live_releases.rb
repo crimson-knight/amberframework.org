@@ -9,8 +9,8 @@ def page(version)
   %(<span>Framework <a href="https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.24">2.0.0-beta.24</a> · Dec 22, 2026 · CLI <a href="https://github.com/amberframework/amber_cli/releases/tag/v#{version}">#{version}</a> · Dec 21, 2026</span> Recorded with Amber CLI 2.0.21)
 end
 
-def expect(page, feed, status, line)
-  result = LiveReleases.check(now: NOW) do |url|
+def expect(page, feed, status, line, now: NOW)
+  result = LiveReleases.check(now: now) do |url|
     raise "unreachable" if page.nil?
     case url
     when "https://amberframework.org/" then page
@@ -31,6 +31,7 @@ ok = "OK: Amber and Amber CLI have no overdue releases."
 stale = "STALE Amber CLI: live 2.0.28 (2026-12-21), GitHub 2.0.29 (2026-12-22T11:59:59Z)."
 expect(page("2.0.28"), [old], 0, ok)
 expect(page("2.0.28"), [edge, old], 0, ok)
+expect(page("2.0.28"), [edge, old], 1, "STALE Amber CLI: live 2.0.28 (2026-12-21), GitHub 2.0.29 (2026-12-22T12:00:00Z).", now: NOW + 0.5)
 expect(page("2.0.28"), [late, old], 1, stale)
 expect(page("2.0.28"), [old, latest, release("2.0.29", 90_000)], 1, stale.sub("2.0.29", "2.0.30"))
 expect(page("2.0.28"), [late, release("2.0.30", 60), old], 1, stale + " Newer 2.0.30 (2026-12-23T11:59:00Z) is within 24 hours.")
