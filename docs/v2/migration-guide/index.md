@@ -31,8 +31,10 @@ files together. Keep the originals untouched. Follow the
 [CLI 2.0.29 procedure](https://github.com/amberframework/amber_cli/blob/v2.0.29/docs/releases/2.0.29.md)
 and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.2/docs/migration/check-and-repair-sqlite-files.md)
 before migrating or restarting. Grant `0.32.2` contains repairs to
-the engine, but it cannot recover lost rows. Apps that only used C SQLite, PostgreSQL or MySQL can skip
-this file check.
+the engine, but it cannot recover lost rows. Read
+[Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
+as well: it covers Grant `0.27.0` to `0.32.2`. Apps that only used C SQLite,
+PostgreSQL or MySQL can skip this file check.
 
 ### Choose the starting point
 
