@@ -17,13 +17,13 @@ def snapshot(digest)
   FileUtils.mkdir_p("#{tracker}/#{bundle}")
   %w[snapshot.json snapshot.js index.html manifest.json].each { |file| File.write("#{tracker}/#{bundle}/#{file}", digest) }
   File.write("#{tracker}/health.json", JSON.generate(content_sha256: digest))
-  FileUtils.ln_sf(bundle, "#{tracker}/current")
+  FileUtils.rm_f("#{tracker}/current")
+  File.symlink(bundle, "#{tracker}/current")
   File.write("config/github_releases.json", digest)
 end
 
-step = YAML.safe_load(File.read(".github/workflows/sync-releases.yml")).dig("jobs", "sync", "steps").last
-branch = step.fetch("env").fetch("REVIEW_BRANCH")
-Dir.mktmpdir do |dir|
+def exercise_publication(step, dir)
+  branch = step.fetch("env").fetch("REVIEW_BRANCH")
   git("init", "--bare", "#{dir}/origin.git")
   git("init", "-b", "master", "#{dir}/work")
   FileUtils.mkdir_p("#{dir}/work/scripts")
@@ -72,8 +72,11 @@ Dir.mktmpdir do |dir|
     run.call("first", "denied", 0, ["workflow run", "pr list", "pr create"])
     raise "Unexpected review parent" unless git("rev-parse", "HEAD^") == base
     # Make the pending branch more than one day old and replace its content.
-    git("commit", "--amend", "--no-edit", "--date=2020-01-01T00:00:00Z")
-    git("push", "--force-with-lease", "origin", "HEAD:refs/heads/#{branch}")
+    age_review = lambda do
+      git("commit", "--amend", "--no-edit", "--date=2020-01-01T00:00:00Z")
+      git("push", "--force-with-lease", "origin", "HEAD:refs/heads/#{branch}")
+    end
+    age_review.call
     run.call("second", "denied", 1, ["workflow run", "pr list", "pr create"])
     raise "Lost first publication date" unless git("show", "-s", "--format=%at") == "1577836800"
     run.call("second", "denied", 1, ["pr list", "pr create"])
@@ -82,7 +85,41 @@ Dir.mktmpdir do |dir|
     run.call("base", "open", 0, ["workflow run", "pr list"], "refreshed")
     raise "Guide missing" unless git("show", "HEAD:docs/v2/index.md") == "refreshed"
     run.call("base", "open", 0, ["pr list"], "refreshed")
+    publish = ["workflow run", "pr list", "pr create"]
+    run.call("third", "denied", 1, publish)
+    raise "Lost pending guide date" unless git("show", "-s", "--format=%at") == "1577836800"
+
+    # Retain the completed review ref, then change an unrelated guide on master.
+    git("switch", "master")
+    git("merge", "--ff-only", "origin/#{branch}")
+    File.write("docs/v2/other.md", "Independent edit")
+    git("add", "docs/v2/other.md")
+    git("commit", "-m", "Edit another guide")
+    git("push", "origin", "master")
+    base = git("rev-parse", "HEAD")
+    started = Time.now.to_i
+    run.call("fourth", "denied", 0, publish)
+    raise "Inherited a completed review date" unless git("show", "-s", "--format=%at").to_i >= started
+
+    # A different snapshot on master supersedes a review even without its commit.
+    age_review.call
+    git("switch", "master")
+    snapshot("fifth")
+    git("add", "config", "public")
+    git("commit", "-m", "Publish a newer snapshot independently")
+    git("push", "origin", "master")
+    base = git("rev-parse", "HEAD")
+    run.call("sixth", "denied", 0, publish)
     raise "Unexpected ref" unless git("ls-remote", "--heads", "origin").lines.size == 2
   end
 end
-puts "Local review publication, CI dispatch, preserved deadline and pull request reuse passed"
+%w[sync-releases install-page].each do |schedule|
+  workflow = YAML.safe_load(File.read(".github/workflows/#{schedule}.yml"))
+  raise "Missing #{schedule} schedule" unless (workflow["on"] || workflow[true]).fetch("schedule").any?
+  if schedule == "install-page"
+    workflow = YAML.safe_load(File.read(workflow.fetch("jobs").fetch("refresh").fetch("uses")))
+  end
+  step = workflow.fetch("jobs").fetch("sync").fetch("steps").last
+  Dir.mktmpdir { |dir| exercise_publication(step, dir) }
+  puts "#{schedule}: local review publication, CI dispatch, pending and fresh deadlines and pull request reuse passed"
+end

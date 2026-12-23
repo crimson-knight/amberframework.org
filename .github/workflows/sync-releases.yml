@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: master
+          fetch-depth: 0 # Check whether the previous review commit reached master.
       - name: Verify refresh behavior
         run: >-
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app
@@ -75,12 +76,19 @@ jobs:
             git fetch --quiet origin "$ref"
             test "$(git rev-parse FETCH_HEAD)" = "$previous"
             on_branch=$(git show "FETCH_HEAD:$health" | jq -r .content_sha256)
-            if [ "$on_branch" != "$on_master" ] || ! git diff --quiet HEAD FETCH_HEAD -- "${guides[@]}"; then
+            # Each review is one commit. A new snapshot on master supersedes it.
+            # For a guide-only review, check its own patch against the master
+            # index, which still excludes this run's generated changes.
+            before=$(git show "FETCH_HEAD^:$health" | jq -r .content_sha256)
+            unmerged=$(git rev-list -1 HEAD..FETCH_HEAD)
+            if [ -n "$unmerged" ] && [ "$before" = "$on_master" ] &&
+               { [ "$on_branch" != "$before" ] ||
+                 git diff FETCH_HEAD^ FETCH_HEAD -- "${guides[@]}" | git apply --cached --check --quiet; }; then
               started=$(git show -s --format=%at FETCH_HEAD)
-            fi
-            if [ "$content" = "$on_branch" ] && git diff --quiet FETCH_HEAD -- "${guides[@]}"; then
-              echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
-              pending_branch=yes
+              if [ "$content" = "$on_branch" ] && git diff --quiet FETCH_HEAD -- "${guides[@]}"; then
+                echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
+                pending_branch=yes
+              fi
             fi
           fi
 
