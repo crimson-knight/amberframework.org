@@ -78,4 +78,13 @@ pins.each do |key, pin|
   end
 end
 refuses("#{path}: expected Amber checksum #{checksum}") { InstallPage.check_starter(example.sub(checksum, checksum.chop), pins) }
+guide = "written_for: {amber_cli: 2.0.30, amber: 1.0.0, grant: 1.0.1, asset_pipeline: 1.0.2}\n#{example}"
+InstallPage.check_guide("guide", guide, "2.0.30", pins)
+refuses("guide: expected amber_cli 2.0.31") { InstallPage.check_guide("guide", guide, "2.0.31", pins) }
+refuses("guide: expected grant 1.0.1") do
+  InstallPage.check_guide("guide", guide.sub("1.0.1", "1.0.10"), "2.0.30", pins)
+end
+refuses("guide: expected asset_pipeline commit: #{'2' * 40} # v1.0.2") do
+  InstallPage.check_guide("guide", guide.sub("# v1.0.2", "# v1.0.3"), "2.0.30", pins)
+end
 puts "Install, recovery, formula, version, checksum and starter pin tests passed"

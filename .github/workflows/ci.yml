@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - run: ruby scripts/test_toolchain_snapshot.rb
       - name: Verify release snapshot behavior
         run: >-
           docker run --rm -v "$PWD:/app" -w /app
@@ -48,9 +49,10 @@ jobs:
           test -n "$amber_version" && test -n "$amber_cli_version"
           curl --fail --silent http://127.0.0.1:3212/ | grep -F ">$amber_version</a>"
           curl --fail --silent http://127.0.0.1:3212/ | grep -F "CLI <a href=\"https://github.com/amberframework/amber_cli/releases/tag/$amber_cli_tag\">$amber_cli_version</a>"
-          # The install page keeps the versions its steps were verified with;
-          # its strip names the current CLI: as a link next to them while the
-          # page lags, or as the written-for version marked current.
+          curl --fail --silent http://127.0.0.1:3212/releases | grep -F "<h3>$amber_tag</h3>"
+          curl --fail --silent http://127.0.0.1:3212/releases | grep -F "<h3>$amber_cli_tag</h3>"
+          # Verify both the written-for strip and the releases readers install.
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F "Amber CLI <code>$amber_cli_version</code>"
           curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F 'class="written-for"'
           curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation | grep -F -e ">$amber_cli_version</a>" -e "Amber CLI $amber_cli_version</strong> (current)"
           curl --fail --silent http://127.0.0.1:3212/docs/v2/getting-started/installation.md | grep -F "Written for "

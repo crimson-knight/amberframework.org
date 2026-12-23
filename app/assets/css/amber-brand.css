@@ -2434,7 +2434,7 @@ pre {
 .release-sync-card span,
 .release-sync-card small { color: var(--muted); font: 750 .63rem/1.5 var(--mono); }
 .release-sync-card strong { margin: 8px 0; color: var(--amber-700); font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
-.release-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.release-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .release-choice-card { display: flex; min-height: 390px; flex-direction: column; padding: 30px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); }
 .release-choice-card::before { width: 54px; height: 5px; margin-bottom: 24px; border-radius: 99px; background: var(--amber-500); content: ""; }
 .release-choice-stable::before { background: var(--teal); }

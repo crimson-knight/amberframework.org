@@ -4,8 +4,8 @@ section: ""
 order: 10
 is_section: true
 description: "Install, verify, and evaluate Amber V2; the newest release is {{release:amber}}"
-written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}
-written_on: 2026-11-07
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30}
+written_on: 2026-12-23
 ---
 
 # Amber 2.0 Beta
@@ -17,8 +17,8 @@ additive. Pin the exact beta, test upgrades, and do not treat it as a formal
 production-support promise.
 
 The release-gated first-run path is a server-rendered ECR web application
-created by the standalone Amber CLI. It includes routing, controllers, typed
-configuration, sessions, Grant ORM, Micrate migrations, SQLite, fingerprinted
+created by the standalone Amber CLI (latest release `{{release:amber_cli}}`). It includes routing, controllers, typed
+configuration, sessions, Grant ORM, SQL migrations, SQLite, fingerprinted
 static assets, tests, and a development watcher without requiring a database
 server.
 
@@ -34,6 +34,7 @@ amber new my_app
 cd my_app
 amber generate scaffold Pet name:string:required species:string:required adopted:bool
 amber database migrate
+AMBER_ENV=test amber database migrate
 crystal-alpha spec
 amber watch
 ```
@@ -56,7 +57,7 @@ and its release boundary.
 - mailer APIs
 - typed YAML configuration with environment-variable overrides
 - Grant ORM with SQLite by default and PostgreSQL/MySQL options
-- Micrate-powered migrations and database maintenance commands
+- Grant migrations and database maintenance commands
 - database-backed model and HTML CRUD scaffold generators
 - deterministic CSS, JavaScript, image, font, and file fingerprinting
 - manifest-aware ECR helpers, SRI, compression, and immutable asset caching

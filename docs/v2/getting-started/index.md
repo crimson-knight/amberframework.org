@@ -4,15 +4,15 @@ section: ""
 order: 20
 is_section: true
 description: "Create, test, build, and run the supported Amber V2 beta web app"
-written_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.6}
-written_on: 2026-11-07
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
+written_on: 2026-12-23
 ---
 
 # Build Your First Amber V2 Web App
 
 Complete [Installation](installation/) first. This walkthrough stays inside the
-release-gated web path: Grant, Micrate, and SQLite are included; no database
-server, Node.js process, or preview generator is required.
+release-gated web path: Grant runs migrations and uses SQLite by default.
+You can start without a separate database server or Node.js.
 
 ## Where the examples go
 
@@ -31,9 +31,9 @@ Dependencies install automatically. If you used `--no-deps`, run `minecart
 install` now.
 
 The generated project uses ECR, typed environment YAML, Grant, SQLite, and
-static routes. Its `shard.yml` pins Amber from `amberframework/amber` and the
-reviewed Grant V2 commit; when this guide was written, the Amber pin was
-`2.0.0-beta.10`.
+static routes. In the project generated with CLI `2.0.30`, `shard.yml` pinned
+Amber `2.0.0-beta.24`, Grant `0.32.2` and Asset Pipeline `0.44.2`.
+Use Crystal 1.22 or newer in the 1.x series.
 
 ## Prove the clean scaffold works
 
@@ -92,7 +92,7 @@ AMBER_SERVER_PORT=8080 amber watch
 
 ## Understand the asset boundary
 
-When this guide was written, CLI `2.0.6` kept authored browser files here:
+Edit the source files in this directory.
 
 ```text
 app/assets/
@@ -100,8 +100,8 @@ app/assets/
 ├── javascript/app.js
 ├── images/amber-crystal.svg
 ├── images/favicon.svg
-├── fonts/.keep
-└── files/.keep
+├── fonts/.gitkeep
+└── files/.gitkeep
 ```
 
 It generates fingerprinted files and `manifest.json` under the gitignored
@@ -157,7 +157,7 @@ for validation and controller integration.
 ## Add a persisted resource
 
 Generate the Grant model, request schema, controller, ECR views, request and
-model specs, Micrate migration, and resource route together:
+model specs, SQL migration, and resource route together:
 
 ```bash
 amber generate scaffold Pet name:string:required species:string:required adopted:bool

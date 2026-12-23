@@ -63,6 +63,21 @@ module InstallPage
     raise "#{path}: unexpected install commands" unless installs.first == INSTALL
   end
 
+  def self.check_guide(path, page, cli, pins)
+    written = YAML.safe_load(page[/^written_for: .+$/] || "{}").fetch("written_for", {})
+    raise "#{path}: expected amber_cli #{cli}" unless written["amber_cli"] == cli
+    %w[amber grant asset_pipeline].each do |key|
+      pin = pins.fetch(key)
+      version = pin.fetch("version")
+      next unless key == "amber" || written.key?(key) || page.include?("  #{key}:\n")
+      raise "#{path}: expected #{key} #{version}" unless written[key] == version
+      page.scan(/^  #{key}:\n    github: .+\n    (.+)$/).flatten.each do |line|
+        expected = "commit: #{pin.fetch('commit')} # v#{version}"
+        raise "#{path}: expected #{key} #{expected}" unless line == expected
+      end
+    end
+  end
+
   def self.check_versions(page, versions)
     written = YAML.safe_load(page[/^written_for: .+$/] || "{}").fetch("written_for", {})
     versions.each do |key, version|
@@ -115,7 +130,14 @@ module InstallPage
     end
     check_versions(page, versions)
     lock = download("amberframework/amber_cli/v#{versions.fetch('amber_cli')}/scripts/pinned_releases.lock.yml")
-    check_starter(page, YAML.safe_load(lock))
+    pins = YAML.safe_load(lock)
+    check_starter(page, pins)
+    %w[index beta-support getting-started/index getting-started/installation
+       cli/index cli/new migration-guide/index guides/web-template/index
+       guides/assets/index guides/assets/configuration guides/assets/import-maps].each do |slug|
+      path = "docs/v2/#{slug}.md"
+      check_guide(path, File.read(path), versions.fetch("amber_cli"), pins)
+    end
     puts "Install page matches released formulas: #{versions.values.join(', ')}"
   end
 end
