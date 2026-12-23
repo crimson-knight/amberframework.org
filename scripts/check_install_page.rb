@@ -5,6 +5,9 @@ require "yaml"
 
 module InstallPage
   PAGE = "docs/v2/getting-started/installation.md"
+  GUIDES = %w[index beta-support getting-started/index getting-started/installation
+              cli/index cli/new migration-guide/index guides/web-template/index
+              guides/assets/index guides/assets/configuration guides/assets/import-maps].map { |slug| "docs/v2/#{slug}.md" }
   FORMULAS = {
     "crystal_alpha" => "crimson-knight/agent-crystal/agent-crystal",
     "minecart" => "amberframework/amber_cli/minecart",
@@ -115,10 +118,8 @@ module InstallPage
     raise "Expected #{formula} #{version}, got #{output.strip}"
   end
 
-  def self.verify(installed: false)
-    Dir.glob(PAGES).each { |path| check_page(path, File.read(path)) }
-    page = File.read(PAGE)
-    versions = FORMULAS.transform_values do |qualified|
+  def self.released_versions(installed: false)
+    FORMULAS.transform_values do |qualified|
       owner, tap, formula = qualified.split("/")
       version = formula_version(download("#{owner}/homebrew-#{tap}/main/Formula/#{formula}.rb"))
       if installed
@@ -128,14 +129,20 @@ module InstallPage
       end
       version
     end
+  end
+
+  def self.starter_pins(cli)
+    YAML.safe_load(download("amberframework/amber_cli/v#{cli}/scripts/pinned_releases.lock.yml"))
+  end
+
+  def self.verify(installed: false)
+    Dir.glob(PAGES).each { |path| check_page(path, File.read(path)) }
+    page = File.read(PAGE)
+    versions = released_versions(installed: installed)
     check_versions(page, versions)
-    lock = download("amberframework/amber_cli/v#{versions.fetch('amber_cli')}/scripts/pinned_releases.lock.yml")
-    pins = YAML.safe_load(lock)
+    pins = starter_pins(versions.fetch("amber_cli"))
     check_starter(page, pins)
-    %w[index beta-support getting-started/index getting-started/installation
-       cli/index cli/new migration-guide/index guides/web-template/index
-       guides/assets/index guides/assets/configuration guides/assets/import-maps].each do |slug|
-      path = "docs/v2/#{slug}.md"
+    GUIDES.each do |path|
       check_guide(path, File.read(path), versions.fetch("amber_cli"), pins)
     end
     puts "Install page matches released formulas: #{versions.values.join(', ')}"

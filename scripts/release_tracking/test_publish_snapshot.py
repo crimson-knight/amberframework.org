@@ -20,11 +20,11 @@ class SnapshotPublicationTest(unittest.TestCase):
         self.release = PublishedRelease(1, 'v2.0.0-beta.1', 'Beta', '2026-10-01T00:00:00Z', True, 'a' * 40, 'https://github.com/owner/example/releases/tag/v2.0.0-beta.1', 'Evidence', [])
         self.record = RepositoryRecord('Example', 'owner/example', 'https://github.com/owner/example', 'main', 'b' * 40, '2026-10-01T00:00:00Z', True, False, 'v2.0.0-beta.1', 'a' * 40, ['core'], [self.release])
 
-    def publish(self, record=None, checked_at='2026-10-12T12:00:00Z', gateway=None, definitions=None):
+    def publish(self, record=None, checked_at='2026-10-12T12:00:00Z', gateway=None, definitions=None, changes_only=False):
         class FixtureGateway:
             def read_repository_record(inner, definition):
                 return record or self.record
-        return WhenRepositoriesAreCheckedThenPublishSnapshot(project_root=self.root, list_of_repository_definitions=definitions or [self.definition], github_gateway=gateway or FixtureGateway(), checked_at=checked_at, roster_sha256='c' * 64).perform()
+        return WhenRepositoriesAreCheckedThenPublishSnapshot(project_root=self.root, list_of_repository_definitions=definitions or [self.definition], github_gateway=gateway or FixtureGateway(), checked_at=checked_at, roster_sha256='c' * 64).perform(changes_only=changes_only)
 
     def fingerprint(self):
         return {str(path.relative_to(self.root)): path.read_bytes() for path in self.root.rglob('*') if path.is_file()}
@@ -46,6 +46,22 @@ class SnapshotPublicationTest(unittest.TestCase):
         health = json.loads((self.root / 'public/release-tracker/health.json').read_text())
         self.assertEqual(health['checked_at'], '2026-10-12T13:00:00Z')
         self.assertEqual(json.loads((self.root / 'public/release-tracker/index.json').read_text())['content_updated_at'], '2026-10-12T12:00:00Z')
+
+    def test_changes_only_preserves_files_until_new_content_arrives(self):
+        first = self.publish(changes_only=True)
+        before = self.fingerprint()
+        self.assertEqual(first, self.publish(checked_at="2026-10-13T12:00:00Z", changes_only=True))
+        self.assertEqual(before, self.fingerprint())
+        changed = replace(self.record, source_commit="e" * 40)
+        self.assertNotEqual(first, self.publish(changed, changes_only=True))
+        self.assertNotEqual(before, self.fingerprint())
+
+    def test_changes_only_repairs_catalog_even_when_tracker_is_current(self):
+        self.publish()
+        path = self.root / "config/github_releases.json"
+        path.write_text('{"releases": []}')
+        self.publish(changes_only=True)
+        self.assertEqual([item["tag_name"] for item in json.loads(path.read_text())["releases"]], [self.release.tag_name])
 
     def test_new_release_creates_bundle_and_updates_legacy_catalog(self):
         before = self.publish()

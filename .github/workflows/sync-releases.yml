@@ -41,11 +41,17 @@ jobs:
           python:3.12.10-slim@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
           python scripts/release_tracking/when_repositories_are_checked_then_publish_snapshot.py
 
+      - name: Refresh the starter examples from the released CLI
+        run: |
+          ruby scripts/test_install_page.rb
+          ruby scripts/test_sync_site_releases.rb
+          ruby scripts/sync_site_releases.rb --guides-only
+
       # master takes changes only through pull requests, so changed release
       # content goes to the review branch this workflow owns, as one commit on top
       # of master, and one pull request carries it. Every run stamps new times
       # (synced_at, checked_at), so "changed" means a new content_sha256: a run that
-      # only re-checks leaves master and the review branch alone.
+      # only re-checks leaves both branches alone unless guides changed.
       - name: Publish changed release content for review
         shell: bash
         env:
@@ -55,7 +61,8 @@ jobs:
           health=public/release-tracker/health.json
           content=$(jq -r .content_sha256 "$health")
           on_master=$(git show "HEAD:$health" | jq -r .content_sha256)
-          if [ "$content" = "$on_master" ]; then
+          guides=(docs/v2 scripts/version_declarations.yml)
+          if [ "$content" = "$on_master" ] && git diff --quiet HEAD -- "${guides[@]}"; then
             echo "Release content on master is current ($content)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -68,10 +75,10 @@ jobs:
             git fetch --quiet origin "$ref"
             test "$(git rev-parse FETCH_HEAD)" = "$previous"
             on_branch=$(git show "FETCH_HEAD:$health" | jq -r .content_sha256)
-            if [ "$on_branch" != "$on_master" ]; then
+            if [ "$on_branch" != "$on_master" ] || ! git diff --quiet HEAD FETCH_HEAD -- "${guides[@]}"; then
               started=$(git show -s --format=%at FETCH_HEAD)
             fi
-            if [ "$content" = "$on_branch" ]; then
+            if [ "$content" = "$on_branch" ] && git diff --quiet FETCH_HEAD -- "${guides[@]}"; then
               echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
               pending_branch=yes
             fi
@@ -80,7 +87,7 @@ jobs:
           if [ -z "${pending_branch:-}" ]; then
             git config user.name "AgentC Consulting"
             git config user.email "agent_c@agentc.consulting"
-            git add config/github_releases.json public/release-tracker
+            git add config/github_releases.json public/release-tracker "${guides[@]}"
             bundle=$(readlink public/release-tracker/current)
             git ls-files --error-unmatch \
               "public/release-tracker/$bundle/snapshot.json" \

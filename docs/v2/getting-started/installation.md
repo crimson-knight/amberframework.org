@@ -193,10 +193,9 @@ Read [the migration guide](../../migration-guide/) for the redirect, sign-in
 and configuration changes.
 
 The following pins come from [Amber CLI 2.0.30](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml).
-For an app already on beta.23 with matching companion shards, change just
-Amber and run `minecart update amber`. From beta.22, set
-`crystal: ">= 1.22.0, < 2.0"` in `shard.yml` and update these entries together.
-Keep the rest of your dependencies.
+Use the [beta.22 and beta.23 upgrade steps](/docs/v2/migration-guide#from-beta22-or-beta23-to-beta24)
+when crossing that boundary. Check each later release for additional changes.
+Update the entries below together and keep the rest of your dependencies.
 
 ```yaml
 dependencies:
@@ -226,7 +225,7 @@ For the coordinated update, include `beryl` and `mysql` when listed directly.
 minecart update amber grant asset_pipeline mica
 ```
 
-For either path, compare the Amber checksum on macOS or Linux with the one
+Compare the Amber checksum on macOS or Linux with the one
 below. Stop if it differs or is absent. Check the other changed entries against
 [the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.30/docs/releases/2.0.30.md#pinned-versions).
 

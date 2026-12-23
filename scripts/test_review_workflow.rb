@@ -33,8 +33,11 @@ Dir.mktmpdir do |dir|
     git("remote", "add", "origin", "#{dir}/origin.git")
     git("config", "user.name", "AgentC")
     git("config", "user.email", "agent_c@agentc.consulting")
+    FileUtils.mkdir_p("docs/v2")
+    File.write("docs/v2/index.md", "old")
+    File.write("scripts/version_declarations.yml", "original")
     snapshot("base")
-    git("add", "scripts", "config", "public")
+    git("add", "docs", "scripts", "config", "public")
     git("commit", "-m", "Base")
     git("push", "origin", "master")
     base = git("rev-parse", "HEAD")
@@ -51,9 +54,10 @@ Dir.mktmpdir do |dir|
       end
     FAKE
     File.chmod(0755, "gh")
-    run = lambda do |digest, pr, expected, calls|
+    run = lambda do |digest, pr, expected, calls, guide = "old"|
       git("switch", "--detach", base)
       snapshot(digest)
+      File.write("docs/v2/index.md", guide)
       File.write("calls", "")
       env = {"PATH" => "#{Dir.pwd}:#{ENV.fetch('PATH')}", "PR" => pr, "REVIEW_BRANCH" => branch,
              "GITHUB_REPOSITORY" => "example/site", "GITHUB_RUN_ID" => "1",
@@ -75,6 +79,9 @@ Dir.mktmpdir do |dir|
     run.call("second", "denied", 1, ["pr list", "pr create"])
     run.call("second", "open", 0, ["pr list"])
     run.call("second", "allowed", 0, ["pr list", "pr create"])
+    run.call("base", "open", 0, ["workflow run", "pr list"], "refreshed")
+    raise "Guide missing" unless git("show", "HEAD:docs/v2/index.md") == "refreshed"
+    run.call("base", "open", 0, ["pr list"], "refreshed")
     raise "Unexpected ref" unless git("ls-remote", "--heads", "origin").lines.size == 2
   end
 end

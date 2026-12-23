@@ -6,7 +6,7 @@ is_section: true
 description: "Update an Amber V2 app or migrate an existing 1.x application to the web-framework core"
 written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
 written_on: 2026-12-23
-cites: [amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
+cites: [amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber_cli:2.0.30, grant:0.32.2, asset_pipeline:0.44.2, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
 ---
 
 # Migration Guide
@@ -40,22 +40,16 @@ this file check.
   Set `crystal: ">= 1.22.0, < 2.0"` in `shard.yml`. Ship
   `config/environments/production.yml` or `config/environments/.production.enc`.
   Check nested routes, typed JSON reads and trusted origins. Use the
-  [coordinated pins](../getting-started/installation.md#upgrade-an-existing-app)
+  [coordinated pins](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)
   for Amber, Grant `0.32.2` and asset_pipeline `0.44.2`. Align any direct
   Mica `0.10.6`, Beryl `0.2.10`, crystal-db `0.15.0` and crystal-mysql `0.22.0`
   pins in the same update. Run `minecart update amber grant asset_pipeline mica`,
   omitting unused shards and adding any other direct pins you changed.
 - **From beta.23**, keep the same compiler and configuration. If Grant is
   older, update it to `0.32.2` first and run `minecart update grant`.
-  With matching companion pins, replace only Amber's commit with the one
-  below and run `minecart update amber`.
-
-```yaml
-dependencies:
-  amber:
-    github: amberframework/amber
-    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
-```
+  With matching companion pins, set Amber's commit to
+  `f8f542f406798c284e12acdf111b27d18887844a` for beta.24 and run
+  `minecart update amber`.
 
 Compare the version, full commit and checksum for each changed shard with
 [the released lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)

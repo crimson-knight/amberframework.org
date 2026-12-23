@@ -17,8 +17,8 @@ refreshes every hour from the repositories in `config/release_repositories.json`
 `CurrentReleases` (`src/services/current_releases.cr`) resolves the current
 release of each project from it, and every page reads from that resolver.
 
-**When the live site changes.** The sync commits the refreshed catalog to
-`master`. The deployment image copies `config/` at build time, so production
+**When the live site changes.** The sync proposes catalog and guide updates through
+`automation/release-snapshot` for review against `master`. The deployment image copies `config/` at build time, so production
 serves the catalog that was baked into the image it runs: the live site's
 current versions change when a new site release is built and deployed, not
 hourly. In development, and in any process whose `config/github_releases.json`
@@ -191,8 +191,9 @@ taps there before a Homebrew update and upgrade.
 
 Run `ruby scripts/test_install_page.rb` and `ruby scripts/check_install_page.rb`.
 The second command reads all three public formulas and the released CLI's
-`scripts/pinned_releases.lock.yml`. When releases change, refresh the catalog,
-check the generated app and update the dated declarations and examples.
+`scripts/pinned_releases.lock.yml`. When releases change, run
+`ruby scripts/sync_site_releases.rb` as described in [RELEASING.md](RELEASING.md),
+then compare the generated app with the updated examples.
 Use release tokens for the versions readers should expect.
 
 The Install page workflow runs the audit daily and on changes. On a relevant
