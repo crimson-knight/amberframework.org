@@ -51,10 +51,13 @@ this file check.
   `f8f542f406798c284e12acdf111b27d18887844a` for beta.24 and run
   `minecart update amber`.
 
-Compare the version, full commit and checksum for each changed shard with
-[the released lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)
-on macOS and Linux. Stop on a missing or mismatched entry. Windows uses
-a separate lock with different checksums.
+On macOS and Linux, compare the version, full commit and checksum only for
+changed shards listed in
+[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml).
+If you pin crystal-db directly, compare the `db` version (`0.15.0`) and checksum
+with [Grant's released lock](https://github.com/crimson-knight/grant/blob/v0.32.2/shard.lock).
+Stop if an expected entry is missing or differs. Windows uses a separate lock
+with different checksums.
 
 ### Check redirects, sign-in and logging
 
