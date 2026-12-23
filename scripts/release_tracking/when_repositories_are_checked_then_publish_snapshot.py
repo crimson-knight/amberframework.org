@@ -186,10 +186,10 @@ class WhenRepositoriesAreCheckedThenPublishSnapshot:
         self.list_of_repository_records = []
         self.content_sha256 = ""
 
-    def perform(self):
+    def perform(self, *, changes_only=False):
         self.collect_repository_records()
         self.validate_complete_roster()
-        self.publish_verified_snapshot()
+        self.publish_verified_snapshot(changes_only=changes_only)
         return self.content_sha256
 
     def collect_repository_records(self):
@@ -210,7 +210,7 @@ class WhenRepositoriesAreCheckedThenPublishSnapshot:
                 previous_commit = prior_commits.get((record.repository, release.tag_name))
                 require_valid(previous_commit is None or previous_commit == release.source_commit, "Published tag moved: " + record.repository + " " + release.tag_name)
 
-    def publish_verified_snapshot(self):
+    def publish_verified_snapshot(self, *, changes_only=False):
         tracker_root = self.project_root / "public/release-tracker"
         template = (self.project_root / "site_content/release-tracker.html").read_text()
         if "/publication/release-tracker.js" in template:
@@ -241,6 +241,20 @@ class WhenRepositoriesAreCheckedThenPublishSnapshot:
         require_valid(set(manifest) == {"snapshot.json", "snapshot.js", "index.html"}, "Snapshot manifest incomplete")
         for filename, expected_digest in manifest.items():
             require_valid(resolve_sha256((bundle_root / filename).read_bytes()) == expected_digest, "Snapshot artifact hash mismatch: " + filename)
+        list_of_legacy_releases = []
+        for record in self.list_of_repository_records:
+            for release in record.list_of_releases:
+                publication_time = datetime.fromisoformat(release.published_at.replace("Z", "+00:00"))
+                list_of_legacy_releases.append({"project": record.project_title, "repository": record.repository, "tag_name": release.tag_name, "name": release.release_title, "published_at": release.published_at, "published_on": publication_time.strftime("%B %d, %Y").replace(" 0", " "), "prerelease": release.is_prerelease, "url": release.release_url, "body": resolve_release_body_links(release.release_body, record.repository, release.source_commit)})
+        list_of_legacy_releases.sort(key=lambda release: release["published_at"], reverse=True)
+        catalog_path = self.project_root / "config/github_releases.json"
+        # Local release preparation leaves the previous check times alone
+        # when both the verified bundle and the active pointer are unchanged.
+        if changes_only and (tracker_root / "current").resolve() == bundle_root.resolve():
+            health_path = tracker_root / "health.json"
+            if (health_path.exists() and json.loads(health_path.read_text())["content_sha256"] == self.content_sha256
+                    and catalog_path.exists() and json.loads(catalog_path.read_text()).get("releases") == list_of_legacy_releases):
+                return
         health = {"checked_at": self.checked_at, "content_sha256": self.content_sha256, "roster_sha256": self.roster_sha256, "refresh_interval_minutes": 60, "repository_count": len(self.list_of_repository_records)}
         write_atomic_file(tracker_root / "health.json", canonical_bytes(health))
         write_atomic_file(tracker_root / "health.js", ("window.AmberReleaseHealth=" + json.dumps(health) + ";\n").encode())
@@ -254,13 +268,7 @@ class WhenRepositoriesAreCheckedThenPublishSnapshot:
             if not pointer.is_symlink():
                 pointer.unlink(missing_ok=True)
                 pointer.symlink_to(target)
-        list_of_legacy_releases = []
-        for record in self.list_of_repository_records:
-            for release in record.list_of_releases:
-                publication_time = datetime.fromisoformat(release.published_at.replace("Z", "+00:00"))
-                list_of_legacy_releases.append({"project": record.project_title, "repository": record.repository, "tag_name": release.tag_name, "name": release.release_title, "published_at": release.published_at, "published_on": publication_time.strftime("%B %d, %Y").replace(" 0", " "), "prerelease": release.is_prerelease, "url": release.release_url, "body": resolve_release_body_links(release.release_body, record.repository, release.source_commit)})
-        list_of_legacy_releases.sort(key=lambda release: release["published_at"], reverse=True)
-        write_atomic_file(self.project_root / "config/github_releases.json", canonical_bytes({"schema_version": 1, "synced_at": self.checked_at, "releases": list_of_legacy_releases}))
+        write_atomic_file(catalog_path, canonical_bytes({"schema_version": 1, "synced_at": self.checked_at, "releases": list_of_legacy_releases}))
 
 
 def load_repository_definitions(project_root):
@@ -284,6 +292,7 @@ def load_repository_definitions(project_root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--changes-only", action="store_true")
     arguments = parser.parse_args()
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     if not token and shutil.which("gh"):
@@ -292,7 +301,7 @@ if __name__ == "__main__":
     current_time = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     publisher = WhenRepositoriesAreCheckedThenPublishSnapshot(project_root=arguments.root, list_of_repository_definitions=definitions, github_gateway=ReadGithubMetadata(authorization_token=token), checked_at=current_time, roster_sha256=roster_digest)
     try:
-        content_digest = publisher.perform()
+        content_digest = publisher.perform(changes_only=arguments.changes_only)
     except (InvalidSnapshot, KeyError, TypeError, json.JSONDecodeError) as error:
         raise SystemExit("Release refresh failed; last complete snapshot retained: " + str(error)) from error
     print(json.dumps({"checked_at": current_time, "repositories_checked": len(definitions), "content_sha256": content_digest}))

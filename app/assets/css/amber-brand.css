@@ -568,7 +568,7 @@ pre {
 .build-demo {
   --terminal-window-width: calc(54% - 24px);
   position: relative;
-  min-height: 508px;
+  min-height: 578px;
   padding: 16px;
   border: 1px solid var(--line-strong);
   border-radius: 20px;
@@ -652,8 +652,9 @@ pre {
 }
 
 .terminal-screen {
-  height: 430px;
-  overflow: hidden;
+  height: 500px;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 22px 25px;
   color: #f7ede4;
   font-family: var(--mono);
@@ -2434,7 +2435,7 @@ pre {
 .release-sync-card span,
 .release-sync-card small { color: var(--muted); font: 750 .63rem/1.5 var(--mono); }
 .release-sync-card strong { margin: 8px 0; color: var(--amber-700); font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
-.release-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.release-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .release-choice-card { display: flex; min-height: 390px; flex-direction: column; padding: 30px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); }
 .release-choice-card::before { width: 54px; height: 5px; margin-bottom: 24px; border-radius: 99px; background: var(--amber-500); content: ""; }
 .release-choice-stable::before { background: var(--teal); }
@@ -3589,7 +3590,7 @@ pre {
   .content-narrow { width: min(100% - 28px, 1200px); }
 
   .release-strip .site-container { min-height: 54px; gap: 7px; font-size: 0.64rem; }
-  .release-strip a { display: none; }
+  .release-strip .site-container > a { display: none; }
   .home-proof-ribbon-grid { grid-template-columns: 1fr; gap: 10px; padding-block: 20px; }
   .home-proof-ribbon-grid > a { grid-column: auto; margin-top: 8px; }
   .home-proof-ribbon-grid > div { justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
@@ -3605,7 +3606,7 @@ pre {
   .section, .demo-section { padding-block: 72px; }
   .section-heading h2 { font-size: 2.85rem; }
   .build-demo { margin-inline: -8px; padding: 8px; }
-  .terminal-screen { min-height: 350px; height: 350px; padding: 18px; font-size: 0.66rem; }
+  .terminal-screen { min-height: 440px; height: auto; padding: 18px; font-size: 0.66rem; }
   .generated-app-page { min-height: 350px; padding: 0; }
   .terminal-title { display: none; }
   .terminal-controls { gap: 5px; }

@@ -3,15 +3,14 @@ title: "Configuration"
 section: "guides/assets"
 order: 30
 description: "Configure the Asset Pipeline compiler, runtime manifest, and release boundary"
-written_for: {amber: 2.0.0-beta.10, asset_pipeline: 0.37.1}
-written_on: 2026-11-07
-cites: [2.0.10, 0.37.0]
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, asset_pipeline: 0.44.2}
+written_on: 2026-12-23
 ---
 
 # Asset Pipeline configuration
 
-> **Verified with Amber CLI `2.0.10`:** this is the asset contract that CLI
-> generated for Amber `2.0.0-beta.10` and asset_pipeline `0.37.1`.
+> **Checked with Amber CLI `2.0.30`:** this is the asset contract that CLI
+> generated for Amber `2.0.0-beta.24` and asset_pipeline `0.44.2`.
 
 Complete [Asset Pipeline](./) first. Every filesystem path below is resolved
 from the application root, beside `shard.yml`.
@@ -180,7 +179,7 @@ is never a first-request hook.
 application.**
 
 ```bash
-minecart install --production
+minecart install --frozen
 amber assets build
 amber assets check
 crystal-alpha spec
@@ -195,7 +194,7 @@ use it to clear a checksum mismatch.
 
 For an older app that uses `scripts/build_assets.cr`, run that file instead of
 `amber assets build`, then run `scripts/verify_assets.cr`. Both paths invoke the
-same asset_pipeline `0.37.0` manifest contract.
+same asset_pipeline manifest contract.
 
 Package `bin/my_app`, `config/`, and the complete generated `public/assets/`
 tree. Start the runtime with a read-only release directory. A writable

@@ -2,26 +2,21 @@
 title: "Beta Support"
 section: ""
 order: 20
-description: "Supported platforms and feature boundaries, as checked for Amber 2.0.0-beta.10 and Amber CLI 2.0.10 on November 7, 2026"
-written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
-written_on: 2026-11-07
-cites: [amber_cli:2.0.6, micrate:0.16.0-beta.1]
+description: "Which platforms, packages and generators the Amber web beta supports"
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
+written_on: 2026-12-23
 ---
 
 # Amber V2 Beta Support
 
-**Status checked November 7, 2026, for Amber 2.0.0-beta.10.** As checked then,
-the beta.10 request path used no regex engine, so a JSON API built on it linked
-no PCRE2, and XML request bodies were opt-in through Mica. As checked then, Amber
-CLI `2.0.10` generated applications pinned to `2.0.0-beta.10`. The newest
-framework release is [`{{release:amber}}`]({{release:amber.url}}); its release
-notes say what changed since. Amber `1.5.0` is the final 1.x release, and 1.x is
-hard deprecated.
+[Amber `{{release:amber}}`]({{release:amber.url}}) and [Amber CLI
+`{{release:amber_cli}}`]({{release:amber_cli.url}}) are released separately.
+For existing apps, read the [upgrade steps](migration-guide/) before restarting.
 
 “Beta” describes the V2 framework release, not an expectation that ordinary
 web applications will be repeatedly rewritten. The supported path includes
 routing, controllers, ECR, typed configuration, request schemas, Grant ORM,
-Micrate migrations, SQLite, WebSockets, jobs, mailer, local CSS, and
+SQL migrations, SQLite, WebSockets, jobs, mailer, local CSS, and
 browser-native modules. The release gate includes fingerprinted CSS,
 JavaScript, images, fonts, SRI, caching, and compression. Generated
 authentication, generated API resources, Gemma attachments, and native
@@ -42,7 +37,7 @@ One signal does not silently imply the others.
 
 ## Platform matrix
 
-| Platform | Database-backed web compile | CLI 2.0.6 install artifact | Beta release gate |
+| Platform | Database-backed web compile | CLI install artifact | Beta release gate |
 |---|---|---|---|
 | Apple Silicon macOS | Verified | Homebrew and `darwin-arm64` archive | Yes |
 | x86-64 Linux | Verified | Homebrew or `linux-x86_64` archive | Yes |
@@ -50,11 +45,10 @@ One signal does not silently imply the others.
 | Windows x86-64 | Verified in GitHub Actions | None | No |
 | Intel macOS | Not currently verified | None | No |
 
-The [Amber CLI 2.0.6 pull request](https://github.com/amberframework/amber_cli/pull/38)
-was the platform evidence stream when this page was checked. Windows installs the SQLite native library,
-builds the CLI, generates the same Grant application, applies the test
-migration, runs its specs, and compiles the executable. It remains outside the
-release gate only because CLI `2.0.6` does not publish a Windows archive.
+The [CLI platform guide](https://github.com/amberframework/amber_cli/blob/v2.0.30/README.md)
+covers generated apps and release archives. Windows passes the generated-app
+smoke test but has no release archive. Its lock checksums differ from those
+on macOS and Linux.
 
 ## Application and generator matrix
 
@@ -65,7 +59,7 @@ release gate only because CLI `2.0.6` does not publish a Windows archive.
 | `amber assets build` and `amber assets check` | Supported and release-gated |
 | `amber generate model` | Supported; Grant model, spec, and migration |
 | `amber generate scaffold` | Supported; model, schema, HTML CRUD, ECR views, specs, route, migration |
-| `amber generate migration` | Supported; Micrate Up/Down SQL |
+| `amber generate migration` | Supported; reversible SQL |
 | `amber database` | Supported; create, drop, migrate, status, version, rollback, redo, seed |
 | controller, schema, job, mailer, channel generators | Supported |
 | `amber generate api` and `amber generate auth` | Preview |
@@ -86,7 +80,7 @@ A generated web application contains:
 - exactly one selected driver: SQLite, PostgreSQL, or MySQL;
 - `config/database.cr` registering the `primary` connection;
 - separate development, test, and production database URLs;
-- Micrate inside the compiled CLI rather than as a second app command;
+- Grant migrations through `amber database` in the CLI;
 - model and scaffold generators that write reversible SQL under
   `db/migrations/`.
 
@@ -105,14 +99,10 @@ The newest release of each project, from the release catalog:
 - Asset Pipeline: [`{{release:asset_pipeline}}`]({{release:asset_pipeline.url}}) — published {{release:asset_pipeline.date}}
 - Grant: [`{{release:grant}}`]({{release:grant.url}}) — published {{release:grant.date}}
 - Amber final 1.x release (deprecated): `1.5.0` — published August 1, 2026
+- Crystal Alpha [`{{release:crystal_alpha}}`]({{release:crystal_alpha.url}})
 
-As checked on November 7, 2026:
-
-- Micrate `0.16.0-beta.1` was embedded in, and pinned by, Amber CLI `2.0.10`.
-- Generated applications required Crystal `>= 1.20.0, < 2.0`.
-
-A `shard.lock` written on Windows records different checksums from one written
-on macOS or Linux, so a team on both needs a lock for each.
+The web starter checked with CLI `2.0.30` required Crystal `>= 1.22.0, < 2.0`
+and pinned Amber `2.0.0-beta.24`, Grant `0.32.2` and Asset Pipeline `0.44.2`.
 
 Generated applications pin the framework prerelease exactly. Do not replace it
 with `v2-dev`, `master`, or a personal Amber fork when following the supported

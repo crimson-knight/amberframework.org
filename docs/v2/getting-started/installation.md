@@ -2,23 +2,21 @@
 title: "Installation"
 section: "getting-started"
 order: 10
-description: "Install Amber CLI, Minecart and the Amber V2 rules on Apple Silicon macOS and Linux; steps 1 to 4 verified with Amber CLI 2.0.25 and Amber 2.0.0-beta.21"
-written_for: {amber: 2.0.0-beta.21, amber_cli: 2.0.25, minecart: 2025.11.25.10, grant: 0.31.2, asset_pipeline: 0.42.1, crystal_alpha: 1.22.3-incremental-10}
-written_on: 2026-12-10
-cites: [0.10.3, minecart:2025.11.25.9, amber:2.0.0-beta.15]
+description: "Install released Amber V2 tools on Apple Silicon macOS and Linux, create a web app and upgrade an existing one."
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, minecart: 2025.11.25.13, grant: 0.32.2, asset_pipeline: 0.44.2, crystal_alpha: 1.22.3-incremental-11}
+written_on: 2026-12-23
+cites: [0.10.6, 0.2.10, 0.22.0, amber:2.0.0-beta.15, amber:2.0.0-beta.22, amber:2.0.0-beta.23]
 ---
 
 # Install Amber V2
 
-This page takes a new developer from a bare machine to an Amber V2 app with
-checksum-verified dependencies, and with editor and coding-assistant rules active
-from the first edit. Steps 1 to 4 were verified on December 10, 2026 with Amber CLI
-2.0.25, Amber 2.0.0-beta.21, Minecart 2025.11.25.10 and Crystal Alpha
-1.22.3-incremental-10 on macOS 26 (Apple Silicon) and x86-64 Linux, and the tap
-commits below install exactly those versions. Older macOS versions build the
-tools from source, which takes longer and was not part of that check. The newest
-releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Minecart
-{{release:minecart}}; the strip above links to what changed since.
+Start with Homebrew and Git on Apple Silicon macOS or Linux. The released tools
+are Amber CLI `{{release:amber_cli}}`, Minecart `{{release:minecart}}` and
+Crystal Alpha `{{release:crystal_alpha}}`. The newest framework release is
+[Amber `{{release:amber}}`]({{release:amber.url}}).
+
+Already installed the tools? [Update them](#update-the-tools) first.
+[Upgrading an existing app](#upgrade-an-existing-app) is a separate step.
 
 ## What you get
 
@@ -29,41 +27,32 @@ releases are Amber CLI {{release:amber_cli}}, Amber {{release:amber}} and Mineca
 | `minecart` | Installs dependencies and verifies their checksums | Dependency of the formula |
 | Crystal Alpha (`crystal-alpha`) | Compiles the app, with incremental builds | Dependency of the formula |
 | Amber V2 | The framework, its rule pack and its guides | Pinned in each new app |
-| Grant | The ORM and its tenancy rule pack | Pinned in each new app |
+| Grant | The ORM, tenancy rules and migrations | Pinned in each new app |
 | Asset Pipeline | CSS, JavaScript and image assets | Pinned in each new app |
-| micrate | Database migrations | Built into `amber database` |
-| Mica | XML request bodies | Add it when an app accepts XML |
+| Mica | XML request bodies | Comes with Amber, opt in to use it |
 
 ## 1. Install the tools
 
 **Run from: any folder for the install steps, then your new app's folder from step 3 on.**
 
-You need [Homebrew](https://brew.sh) 7 or newer and Git. This pins both taps, the
-compiler's and the CLI's, to reviewed formula commits, so everyone on the team gets
-the same versions. Homebrew checks each download against the SHA-256 in its formula:
+Use Homebrew 7 or newer. Trust the three formulas the CLI needs. Homebrew
+checks the source and prebuilt packages against their formula SHA-256 hashes.
 
 ```bash
 brew tap crimson-knight/agent-crystal
-brew trust --tap crimson-knight/agent-crystal
-compiler_tap_path="$(brew --repo crimson-knight/agent-crystal)"
-git -C "$compiler_tap_path" fetch origin
-git -C "$compiler_tap_path" checkout --detach 0f9253ae5b38c046ae06eebb09461812cb59d69a
-
 brew tap amberframework/amber_cli
-brew trust --tap amberframework/amber_cli
-tap_path="$(brew --repo amberframework/amber_cli)"
-git -C "$tap_path" fetch origin
-git -C "$tap_path" checkout --detach 3514efee814ac622976c8e722f364cc6566f9760
-HOMEBREW_NO_AUTO_UPDATE=1 brew install amberframework/amber_cli/amber_cli
+brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli
+brew install amberframework/amber_cli/amber_cli
 ```
 
-Check the result:
+Compare the results with the releases above. The language server reports the
+CLI version alongside its own.
 
 ```bash
-amber --version          # Amber CLI v2.0.25
-amber-lsp --version      # amber-lsp 1.0.0 (amber_cli 2.0.25, commit c79da832e4b0)
-minecart --version       # Minecart 2025.11.25.10
-brew list --versions agent-crystal   # agent-crystal 1.22.3-incremental-10
+amber --version
+amber-lsp --version
+minecart --version
+brew list --versions agent-crystal
 ```
 
 ## 2. Create an app
@@ -86,13 +75,6 @@ Commit everything it generated, including `shard.lock`, `.minecart-policy.yml`,
 each item it reports. On a new project it asks you to open it once in Claude Code
 and accept the trust prompt. For Codex, trust `.codex/hooks.json`.
 
-On a new app it also prints one `[WARN]`: `amber-lsp` has no fresh API index for
-the Mica, Amber and app layers, so `amber-lsp lookup` may answer unknown for those
-APIs. The warning quotes the errors `crystal-alpha docs` reports while building
-that index, such as `lib/mica/src/mica/hpack/header.cr:19:13 Error: unexpected
-token`. Those come from the documentation tool, and your app still builds and runs.
-Standard library lookups work, and the warning leaves the exit code at 0.
-
 ## 3. Run it
 
 ```bash
@@ -111,8 +93,7 @@ Teammates who clone the app run one command to install exactly what the lock say
 minecart install --frozen
 ```
 
-Everyone on the team uses Minecart 2025.11.25.9 or newer; the tap commit above
-installs 2025.11.25.10. An older Minecart reports a checksum mismatch on this `shard.lock`.
+Use the released Minecart on every machine so the team verifies the same checksums.
 
 ## 4. See the rules work
 
@@ -165,26 +146,8 @@ go-to-definition and workspace symbols. It has no autocomplete yet.
 
 ## 5. Accept XML with Mica
 
-Amber answers XML requests with `415` until an app opts in. Amber already depends on
-Mica, so the lock holds it; list it in `shard.yml` at Amber's exact version, because
-the app requires it itself:
-
-```yaml
-dependencies:
-  mica:
-    github: amberframework/mica
-    version: "0.10.3"
-```
-
-```bash
-minecart update mica
-grep -A3 '^  mica:' shard.lock   # checksum: sha256-v2:ef02311320ba955b07f7f4bde4c606fe32ad48f66f3349fe5bed4c265bf32a79
-```
-
-Another version or commit stops the install with a resolution conflict against
-Amber's pin. When Amber moves to a new Mica, move this entry with it.
-
-Then register it in `config/initializers/request_body_parsers.cr`:
+Amber returns `415` for XML until you opt in. Mica comes with Amber.
+Register its XML reader in `config/initializers/request_body_parsers.cr`.
 
 ```crystal
 require "mica/xml/fields"
@@ -198,47 +161,84 @@ end
 
 ## 6. Before production
 
-- Build with `crystal-alpha build src/my_app.cr --release -o bin/my_app`.
+- Build with `mkdir -p bin && crystal-alpha build src/my_app.cr --release -o bin/my_app`.
 - Behind a load balancer or reverse proxy, list it in `server.trusted_proxies`.
   Amber reads the client address and scheme only from listed proxies.
 - New apps plug `Amber::Pipe::SecurityHeaders` into the web, static and API
   pipelines. Tune it in the `security_headers` settings section.
+- Generate a secret once with `openssl rand -hex 32` and set the same
+  `AMBER_SERVER_SECRET_KEY_BASE` on every host and process.
 - Set `AMBER_ENV=production` and run `amber database migrate` as a release step.
 - Amber V2 is a beta. See [Beta Support](../beta-support/) for which
   generators are release-gated and which are previews.
 
+## Update the tools
+
+If an earlier guide left your taps at fixed commits, run all four commands.
+If both already track `main`, run the last two.
+
+```bash
+git -C "$(brew --repo crimson-knight/agent-crystal)" checkout main
+git -C "$(brew --repo amberframework/amber_cli)" checkout main
+brew update
+brew upgrade amberframework/amber_cli/amber_cli
+```
+
 ## Upgrade an existing app
 
-Pin the release commits and move the lock. The example holds the pins that Amber
-CLI 2.0.25 wrote into new apps when steps 1 to 4 were verified; use the commits
-of the releases you are moving to:
+Installing the CLI leaves your app unchanged. **Before migrating or starting
+the app**, check any SQLite files written by Grant's own engine, even if you
+later changed drivers. Follow the [SQLite upgrade steps](https://github.com/crimson-knight/grant/blob/v0.32.2/docs/migration/check-and-repair-sqlite-files.md).
+Read [the migration guide](../../migration-guide/) for the redirect, sign-in
+and configuration changes.
+
+The following pins come from [Amber CLI 2.0.30](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml).
+Use the [beta.22 and beta.23 upgrade steps](/docs/v2/migration-guide#from-beta22-or-beta23-to-beta24)
+when crossing that boundary. Check each later release for additional changes.
+Update the entries below together and keep the rest of your dependencies.
 
 ```yaml
 dependencies:
   amber:
     github: amberframework/amber
-    commit: 19ee27724652306fc28453f621a4110aaa3c56d1 # v2.0.0-beta.21
+    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
   grant:
     github: crimson-knight/grant
-    commit: 4f8363ecfa22504dafa618554ec7b0a61ce9a5a3 # v0.31.2
+    commit: db6cea351c9b2a7df5821911f035f8bbea3f7ffa # v0.32.2
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 86e3170302421fbb0d9f91a0f570f6940079cb49 # v0.42.1
+    commit: 40e1f534c3dbc9eb98d4afc86b6e839d5513b8ea # v0.44.2
+```
+
+Amber also brings Mica and Beryl. If you list them directly, use these
+commits. Only MySQL apps need the last entry.
+
+| Shard | Release | Commit |
+|---|---|---|
+| Mica | `0.10.6` | `6ca707ab9a78413087b37b6c9863f72c37ccea9c` |
+| Beryl | `0.2.10` | `9a21a4b6ec97c81e07bc89ec1089742b19578eb5` |
+| `mysql` (crimson-knight/crystal-mysql) | `0.22.0` | `ab5128bfe473618e9c86d6303fbf486d61430e8a` |
+
+For the coordinated update, include `beryl` and `mysql` when listed directly.
+
+```bash
+minecart update amber grant asset_pipeline mica
+```
+
+Compare the Amber checksum on macOS or Linux with the one
+below. Stop if it differs or is absent. Check the other changed entries against
+[the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.30/docs/releases/2.0.30.md#pinned-versions).
+
+```bash
+grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:5b5e3a25033e103788ab0fdb2f27704d4221248e705c904597b8d2cd1936c27e
 ```
 
 ```bash
-minecart update amber grant asset_pipeline
-grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:953a523467bd9427ef1cb2545c6d2cc60b2cb5ddb6e12cf8ea4585af7f3203d2
+minecart install --frozen
 amber setup:agent
+crystal-alpha spec
 ```
 
-An app that serves HTTPS itself (`server.ssl`) or sends mail with mailer `use_tls`
-adds `require "amber/tls"` right after `require "amber"` in `config/application.cr`.
-TLS has been opt-in since Amber 2.0.0-beta.15.
-
-`git-tree:` entries already in your lock keep verifying, and Minecart prints a
-notice about them. Since 2025.11.25.9, Minecart stops on a folder in `lib/` that
-`shard.lock` does not pin, and names it. Remove that folder and install again.
-
-Then read the release notes of each release you pass, such as
-[beta.21](https://github.com/amberframework/amber/blob/v2.0.0-beta.21/RELEASE_NOTES_V2_BETA21.md).
+Test sign-in and redirects. Commit `shard.yml` and `shard.lock` together.
+Since Amber 2.0.0-beta.15, apps that serve HTTPS directly or use mailer
+`use_tls` need `require "amber/tls"` after `require "amber"` in `config/application.cr`.

@@ -89,7 +89,7 @@ grep -F 'amber new field_app --type native' src/views/home/index.ecr >/dev/null
 grep -F '<a href="<%= HTML.escape(amber_release.url) %>"><%= HTML.escape(amber_release.version) %></a>' src/views/home/index.ecr >/dev/null
 grep -F 'CLI <a href="<%= HTML.escape(cli_release.url) %>"><%= HTML.escape(cli_release.version) %></a>' src/views/home/index.ecr >/dev/null
 grep -F 'image_tag("brand/crys-mascot.svg"' src/views/home/index.ecr >/dev/null
-grep -F 'Crystal</strong> 1.20+ · latest stable recommended' src/views/home/index.ecr >/dev/null
+grep -F 'Crystal</strong> 1.22+ · 1.x series' src/views/home/index.ecr >/dev/null
 grep -F '<strong>amber_cli</strong> <%= HTML.escape(cli_release.version) %>' src/views/home/index.ecr >/dev/null
 grep -F '<strong>Amber</strong> <%= HTML.escape(amber_release.version) %>' src/views/home/index.ecr >/dev/null
 grep -F 'Linux native UI bindings remain frontier work' src/views/home/index.ecr >/dev/null
@@ -149,7 +149,7 @@ grep -F 'replacement-link' src/views/docs/_version_timeline.ecr >/dev/null
 grep -F 'version_id: @version_id, page_path: source_path' src/controllers/docs_controller.cr >/dev/null
 grep -F 'The CLI embeds its web scaffold in the executable.' docs/v2/guides/web-template/index.md >/dev/null
 grep -F 'updating the CLI changes future projects' docs/v2/guides/web-template/index.md >/dev/null
-grep -F 'Grant ORM, Micrate migrations, and SQLite' docs/v2/guides/web-template/index.md >/dev/null
+grep -F 'Grant ORM, SQL migrations, and SQLite' docs/v2/guides/web-template/index.md >/dev/null
 grep -F 'This is a responsibility comparison, not a promise of API compatibility.' src/views/home/character.ecr >/dev/null
 grep -F 'data-responsibility-select' src/views/home/character.ecr >/dev/null
 grep -F 'data-translation-profile' src/views/home/character.ecr >/dev/null
@@ -172,9 +172,13 @@ grep -F 'millions of lookups per second' docs/v2/guides/performance.md >/dev/nul
 grep -F '"median": 21795.0' public/benchmarks/amber-v2-round22-summary.json >/dev/null
 grep -F '5,906.72' src/views/home/performance.ecr >/dev/null
 grep -F 'Source data: website and WebSockets (JSON)' src/views/home/performance.ecr >/dev/null
-grep -F 'those three were release-gated together' docs/v2/guides/assets/index.md >/dev/null
+grep -F '{{release:asset_pipeline}}' docs/v2/guides/assets/index.md >/dev/null
 grep -F 'Try the direct upgrade first' docs/v2/migration-guide/index.md >/dev/null
 grep -F 'get "/releases"' config/routes.cr >/dev/null
+# The rolling framework feed can drop the last 1.x entry.
+if grep -Fq 'Three versions.' src/views/home/releases.ecr; then
+  fail "release choices must accommodate a catalog without the final 1.x tag"
+fi
 grep -F 'amber-new-website-character-2026.webp' blog/posts.yml >/dev/null
 grep -F 'class="post-cover"' src/views/blog/show.ecr >/dev/null
 grep -F 'browser-native JavaScript modules' docs/v2/guides/assets/import-maps.md >/dev/null

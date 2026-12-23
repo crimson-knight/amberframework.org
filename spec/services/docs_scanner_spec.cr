@@ -110,7 +110,7 @@ describe DocsScanner do
 
     it "includes the published V2 CLI pages" do
       pages = DocsScanner.scan_version("v2")
-      cli_pages = pages.select { |p| p.url_path.includes?("cli/") }
+      cli_pages = pages.select(&.url_path.includes?("cli/"))
       cli_pages.map(&.url_path).should contain("v2/cli/new")
       cli_pages.map(&.url_path).should contain("v2/cli/generate")
       cli_pages.map(&.url_path).should contain("v2/cli/watch")
@@ -118,25 +118,25 @@ describe DocsScanner do
 
     it "does include CLI pages in v1.4.1" do
       pages = DocsScanner.scan_version("v1.4.1")
-      cli_pages = pages.select { |p| p.url_path.includes?("cli/") }
+      cli_pages = pages.select(&.url_path.includes?("cli/"))
       cli_pages.should_not be_empty
     end
 
     it "does not include deleted Granite pages in v2" do
       pages = DocsScanner.scan_version("v2")
-      granite_pages = pages.select { |p| p.url_path.includes?("guides/models/granite") }
+      granite_pages = pages.select(&.url_path.includes?("guides/models/granite"))
       granite_pages.should be_empty
     end
 
     it "does include Granite pages in v1.4.1" do
       pages = DocsScanner.scan_version("v1.4.1")
-      granite_pages = pages.select { |p| p.url_path.includes?("guides/models/granite") }
+      granite_pages = pages.select(&.url_path.includes?("guides/models/granite"))
       granite_pages.should_not be_empty
     end
 
     it "does not include deleted Jennifer pages in v2" do
       pages = DocsScanner.scan_version("v2")
-      jennifer_pages = pages.select { |p| p.url_path.includes?("guides/models/jennifer") }
+      jennifer_pages = pages.select(&.url_path.includes?("guides/models/jennifer"))
       jennifer_pages.should be_empty
     end
 
@@ -147,8 +147,8 @@ describe DocsScanner do
     end
 
     it "publishes authored and inherited pages while retaining V2 overrides" do
-      published_paths = DocsScanner.scan_version("v2").map(&.relative_path).sort
-      authored_paths = DocsScanner.scan_version_only("v2").map(&.relative_path).sort
+      published_paths = DocsScanner.scan_version("v2").map(&.relative_path).sort!
+      authored_paths = DocsScanner.scan_version_only("v2").map(&.relative_path).sort!
       published_paths.size.should be > authored_paths.size
       authored_paths.each { |path| published_paths.should contain(path) }
     end
@@ -164,18 +164,18 @@ describe DocsScanner do
 
     it "scans the complete resolved V2 corpus for retired asset and client APIs" do
       stale_patterns = {
-        /amber\.min\.js/i                          => "the retired bundled Amber JavaScript client",
-        %r{lib/amber/assets/js}i                   => "the retired framework asset directory",
-        %r{/public/amber(?:\.min)?\.js}i           => "the retired public Amber client URL",
-        %r{config/initializers/assets\.cr}i        => "the unloaded V1 asset initializer path",
-        /AssetPipeline::FrontLoader/               => "the request-time FrontLoader API",
-        /\bFRONT_LOADER\b/                         => "the request-time FrontLoader constant",
-        /clear_cache_upon_change/                  => "the obsolete runtime cache switch",
-        /render_stimulus_initialization_script/    => "the obsolete generated Stimulus bootstrap",
-        %r{public/javascript/}                     => "the obsolete runtime-generated JavaScript directory",
-        /AMBER_DATABASE_URL/                       => "the legacy database environment variable in V2 guidance",
-        %r{(?:app\.css|app\.js)\?v=}              => "a manually versioned starter asset",
-        /served directly\s*-\s*no build step/i     => "the obsolete no-build production claim",
+        /amber\.min\.js/i                       => "the retired bundled Amber JavaScript client",
+        %r{lib/amber/assets/js}i                => "the retired framework asset directory",
+        %r{/public/amber(?:\.min)?\.js}i        => "the retired public Amber client URL",
+        %r{config/initializers/assets\.cr}i     => "the unloaded V1 asset initializer path",
+        /AssetPipeline::FrontLoader/            => "the request-time FrontLoader API",
+        /\bFRONT_LOADER\b/                      => "the request-time FrontLoader constant",
+        /clear_cache_upon_change/               => "the obsolete runtime cache switch",
+        /render_stimulus_initialization_script/ => "the obsolete generated Stimulus bootstrap",
+        %r{public/javascript/}                  => "the obsolete runtime-generated JavaScript directory",
+        /AMBER_DATABASE_URL/                    => "the legacy database environment variable in V2 guidance",
+        %r{(?:app\.css|app\.js)\?v=}            => "a manually versioned starter asset",
+        /served directly\s*-\s*no build step/i  => "the obsolete no-build production claim",
       }
 
       DocsScanner.scan_version("v2").each do |page|
