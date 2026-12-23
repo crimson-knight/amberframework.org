@@ -4,7 +4,15 @@ set -eu
 # The immutable bootstrap image supplies the initial compiler and signed APT keys.
 # Every added package is locked by version and checked before installation.
 lock_path=/app/config/toolchain_packages.lock
-apt-get update -qq
+# Rolling mirrors drop superseded builds. Keep this date and the lock together.
+# Use only the signed Noble snapshot, including for transitive dependencies.
+# Verify a refresh with ruby scripts/check_toolchain_snapshot.rb /usr/share/keyrings/ubuntu-archive-keyring.gpg
+snapshot=https://snapshot.ubuntu.com/ubuntu/20261209T000000Z
+rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list
+for suite in noble noble-updates noble-security; do
+  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] $snapshot $suite main universe"
+done > /etc/apt/sources.list
+apt-get update -qq --error-on=any
 list_of_pins=$(awk '{print $1 "=" $2}' "$lock_path")
 apt-get install --download-only --no-install-recommends --yes $list_of_pins
 for archive in /var/cache/apt/archives/*.deb; do

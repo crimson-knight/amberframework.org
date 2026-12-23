@@ -5,12 +5,7 @@ COPY config/toolchain_packages.lock config/toolchain_packages.lock
 COPY scripts/install_pinned_toolchain.sh scripts/install_pinned_toolchain.sh
 RUN sh scripts/install_pinned_toolchain.sh
 
-FROM toolchain AS verification
-RUN apt-get download ripgrep=14.1.0-1 && \
-    printf 'c5ae63c7bee915b1cfc9f0bd07c55b4ce7f2bcd1133cba4da56719aac26101a4  ripgrep_14.1.0-1_amd64.deb\n' | sha256sum -c - && \
-    dpkg -i ripgrep_14.1.0-1_amd64.deb && rm ripgrep_14.1.0-1_amd64.deb
-
-FROM verification AS builder
+FROM toolchain AS builder
 
 WORKDIR /app
 
