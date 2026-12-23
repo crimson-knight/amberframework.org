@@ -36,7 +36,14 @@ rg -F '{{release:amber}}' docs/v2/getting-started/installation.md
 rg '^written_for: \{.*asset_pipeline: 0\.' docs/v2/guides/assets/index.md
 rg -F 'asset_pipeline `' docs/v2/guides/assets/index.md
 rg -F 'amber assets check' docs/v2/getting-started/index.md
-rg -F 'brew trust --tap amberframework/amber_cli' docs/v2/getting-started/installation.md
+install_page=docs/v2/getting-started/installation.md
+rg -F 'brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli' "$install_page"
+for tool in amber_cli minecart crystal_alpha; do
+  variable="${tool}_version"
+  rg -F "{{release:$tool}}" "$install_page"
+  grep '^written_for:' "$install_page" | grep -F -e "$tool: ${!variable}," -e "$tool: ${!variable}}" ||
+    { echo "Installation must name the released $tool ${!variable}" >&2; exit 1; }
+done
 rg -F '| ARM64 Linux | Verified on GitHub-hosted ARM64 Linux | `linux-arm64` archive | Yes |' docs/v2/beta-support.md
 rg -F '| Windows x86-64 | Verified in GitHub Actions | None | No |' docs/v2/beta-support.md
 

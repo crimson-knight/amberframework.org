@@ -3,8 +3,8 @@ title: "amber new"
 section: "cli"
 order: 10
 description: "Create the supported Amber V2 beta web application"
-written_for: {amber: 2.0.0-beta.10}
-written_on: 2026-11-07
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
+written_on: 2026-12-23
 ---
 
 # `amber new`
@@ -19,9 +19,11 @@ amber new NAME [options]
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--type web|native` | `web` | Web is supported; native is preview |
-| `-d`, `--database pg|mysql|sqlite` | `sqlite` | Selects the driver, connection, and environment URLs |
+| `--type` | `web` | Web is supported. The `native` and `game` types have separate requirements. |
+| `-d`, `--database` | `sqlite` | Select `sqlite`, `pg` or `mysql` for the connection and environment URLs |
 | `-t`, `--template ecr` | `ecr` | Amber V2 supports ECR only |
+| `--tls` | off | Enable direct HTTPS with Amber TLS |
+| `--skip-agent-setup` | off | Skip Claude Code and Codex setup |
 | `--no-deps` | off | Skip automatic `minecart install` |
 | `-y`, `--assume-yes` | off | Disable interactive prompts |
 
@@ -42,19 +44,19 @@ is the recommended first run; the explicit form is useful in automation.
 
 ## Web template contract
 
-The generated web app contains:
+The web app generated with CLI `2.0.30` contained these dependencies and files.
 
 - `amberframework/amber`, pinned to the framework release the CLI was built
-  for (`2.0.0-beta.10` when this page was written)
-- Grant pinned to the reviewed V2 commit
+  for (`2.0.0-beta.24` in this example)
+- Grant `0.32.2` and asset_pipeline `0.44.2` pinned by commit
 - SQLite by default, or the selected PostgreSQL/MySQL driver
 - `config/database.cr` and typed per-environment database URLs
-- Micrate-powered database commands in the compiled CLI
-- Crystal `>= 1.20.0, < 2.0`
+- Grant-powered database commands in the compiled CLI
+- Crystal `>= 1.22.0, < 2.0`
 - ECR layout and homepage
 - authored CSS, JavaScript, images, fonts, and files under `app/assets/`
 - fingerprinted output and a strict manifest under ignored `public/assets/`
-- manifest-aware ECR helpers and `amber assets build|check`
+- manifest-aware ECR helpers and `amber assets build` and `amber assets check`
 - typed development, test, and production YAML
 - web, API, and static pipelines plus routes
 - homepage request spec and `bin/` build directory

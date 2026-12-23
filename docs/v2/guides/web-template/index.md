@@ -3,17 +3,16 @@ title: "Web Template"
 section: "guides"
 order: 10
 is_section: true
-description: "The files, database, and runtime contract Amber CLI 2.0.6 generated, as verified for this guide"
-written_for: {amber_cli: 2.0.10, amber: 2.0.0-beta.10}
-written_on: 2026-11-07
-cites: [2.0.6, 0.37.1, 0.23.0]
+description: "The generated ECR web app, its database, and its runtime requirements"
+written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
+written_on: 2026-12-23
 ---
 
 # Amber V2 Web Template
 
-When this guide was verified, Amber CLI `2.0.6` generated a complete
+Amber CLI generates a complete
 server-rendered web application with ECR,
-Grant ORM, Micrate migrations, and SQLite. The first database-backed
+Grant ORM, SQL migrations, and SQLite. The first database-backed
 feature needs no database server, Node.js process, or front-end package manager.
 The same template includes the released build-time asset manifest, so its
 homepage exercises the frontend contract documented for production apps.
@@ -90,29 +89,26 @@ working inside the project.
 
 ## Exact dependency contract
 
-**File: `shard.yml` — generated dependency manifest.**
+**Generated output** from `shard.yml` in a web app generated with
+Amber CLI `2.0.30`. Commit `shard.lock` with the manifest to preserve the checksums.
 
 ```yaml
-crystal: ">= 1.20.0, < 2.0"
+crystal: ">= 1.22.0, < 2.0"
 
 dependencies:
   amber:
     github: amberframework/amber
-    commit: d291e0930dd22b14a2d10f75a9de063abb0e64e4 # v2.0.0-beta.10
+    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
   grant:
     github: crimson-knight/grant
-    commit: 6c9da3c8180e612f76ff9ad9c76242a0402ce6d9
+    commit: db6cea351c9b2a7df5821911f035f8bbea3f7ffa # v0.32.2
   asset_pipeline:
     github: amberframework/asset_pipeline
-    version: 0.37.1
-  sqlite3:
-    github: crystal-lang/crystal-sqlite3
-    version: 0.23.0
+    commit: 40e1f534c3dbc9eb98d4afc86b6e839d5513b8ea # v0.44.2
 ```
 
-The exact Grant commit is intentional while its V2 release is finalized. Amber
-and Grant changes are not pulled from moving branches during application
-generation.
+Grant includes its own SQLite engine. For the optional MySQL driver and
+Amber's Mica and Beryl dependencies, see [the installation guide](../../getting-started/installation.md#upgrade-an-existing-app).
 
 The CLI embeds its web scaffold in the executable. `amber new` does not fetch a
 template manifest, so updating the CLI changes future projects but never
@@ -120,24 +116,13 @@ silently rewrites an existing application.
 
 ## Database connection
 
-**File: `config/database.cr` — generated SQLite registration.**
+In the SQLite starter, `config/database.cr` loads
+`grant/adapter/sqlite/grant_engine` and registers the `primary` connection
+with `Grant::ConnectionRegistry`. The default pool holds four connections.
+Set `DB_POOL_SIZE` to resize it. `DATABASE_URL` overrides the environment
+YAML. If you are upgrading an existing database, [check its files first](../../migration-guide/).
 
-```crystal
-require "amber"
-require "grant"
-require "grant/adapter/sqlite"
-
-Grant::Connections << Grant::Adapter::Sqlite.new(
-  name: "primary",
-  url: ENV["DATABASE_URL"]? || Amber.settings.database_url
-)
-```
-
-Every generated Grant model declares `connection primary`. `DATABASE_URL`
-overrides the environment YAML, which makes production configuration explicit
-without putting credentials in source control.
-
-**File: `config/environments/development.yml` — generated development values.**
+**File: `config/environments/development.yml` — selected development settings.**
 
 ```yaml
 name: my_app
@@ -167,8 +152,8 @@ logging:
   colorize: true
 ```
 
-`config/environments/test.yml` uses `db/my_app_test.db`. Production leaves the
-URL empty so deployment must provide `DATABASE_URL`.
+`config/environments/test.yml` uses `db/my_app_test.db`. Production defaults to
+`db/my_app_production.db`. Set `AMBER_SERVER_SECRET_KEY_BASE` before starting it.
 
 ## Generate the first persisted resource
 
@@ -189,7 +174,7 @@ The scaffold command writes:
 | Request schema | `src/schemas/pet_schema.cr` |
 | HTML CRUD controller | `src/controllers/pet_controller.cr` |
 | Index, show, new, edit, and shared form ECR | `src/views/pet/` |
-| Reversible Micrate SQL | `db/migrations/*_create_pets.sql` |
+| Reversible SQL | `db/migrations/*_create_pets.sql` |
 | Model and request specs | `spec/models/pet_spec.cr`, `spec/controllers/pet_controller_spec.cr` |
 | Resource routes | `config/routes.cr` |
 
@@ -197,13 +182,12 @@ The generated migration contains `-- +micrate Up` and `-- +micrate Down`
 sections. `amber database migrate` applies the development database; setting
 `AMBER_ENV=test` applies the separate test database.
 
-Amber CLI `2.0.6` generated an HTML schema that declared
+The Pet scaffold generated an HTML schema that declared
 `application/x-www-form-urlencoded`. `PetController` binds it with
 `schema :create, PetSchema` and `schema :update, PetSchema`, then reads the
 request-local typed values through `validated_as(PetSchema)`. Invalid input is
 stopped before the action and re-renders the ECR form with field errors. The
 controller does not manually construct and validate a second schema object.
-This was the released CLI `2.0.10` and framework `2.0.0-beta.10` path when it was verified.
 
 **Run from: the application root — useful database maintenance commands.**
 
@@ -322,7 +306,7 @@ because its controller and views implement the complete resource contract.
 **Run from: the generated application root.**
 
 ```bash
-minecart install
+minecart install --frozen
 amber assets check
 crystal-alpha spec
 crystal-alpha build src/my_app.cr -o bin/my_app

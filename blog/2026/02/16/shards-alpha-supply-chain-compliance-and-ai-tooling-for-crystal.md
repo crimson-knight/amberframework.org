@@ -108,23 +108,7 @@ The AI docs distribution feature is a direct expression of this: if AI assistant
 
 ## Getting Started
 
-Install via Homebrew:
-
-```sh
-brew tap crimson-knight/tap
-brew install shards-alpha
-```
-
-Or install from source:
-
-```sh
-git clone https://github.com/crimson-knight/shards.git
-cd shards && git checkout alpha
-crystal build src/shards.cr -o bin/shards-alpha --release
-# Copy bin/shards-alpha to your PATH
-```
-
-Then in any Crystal project:
+The [installation guide](/docs/v2/getting-started/installation) installs Minecart with Amber CLI. The following commands describe the Shards-Alpha release covered in this post.
 
 ```sh
 shards-alpha assistant init     # Set up Claude Code integration

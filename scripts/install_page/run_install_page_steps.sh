@@ -3,15 +3,12 @@
 # "1. Install the tools" through "4. See the rules work". Use a throwaway
 # machine: the steps install Homebrew packages.
 #
-#   scripts/homebrew_tap_pins/run_install_page_steps.sh docs/v2/getting-started/installation.md
+#   scripts/install_page/run_install_page_steps.sh docs/v2/getting-started/installation.md
 #
 # One command differs from what a reader types: `amber watch` runs in the
 # background until /pets/new answers 200.
 #
-# Then it checks the values the page quotes from what the CLI generates, against
-# the app step 2 made: each `# checksum:` after a `grep -A3 '^  NAME:' shard.lock`,
-# the Mica `version:` the page lists, and each `commit:` in the upgrade example.
-# A tap pin move changes them all; a mismatch names the value to write.
+# Check quoted checksums and commits against the generated app.
 set -euo pipefail
 
 page_path="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -45,7 +42,7 @@ export -f answer_one_request
 } >"$work_folder/steps.sh"
 
 # An empty or reshaped page must fail, not pass without running anything.
-for required_command in 'brew install amberframework/amber_cli/amber_cli' 'amber new my_app' 'answer_one_request'; do
+for required_command in 'brew trust --formula' 'brew install amberframework/amber_cli/amber_cli' 'amber new my_app' 'amber doctor' 'AMBER_ENV=test amber database migrate' 'crystal-alpha spec' 'answer_one_request' 'minecart install --frozen' 'amber-lsp --check'; do
   grep -qF "$required_command" "$work_folder/steps.sh"
 done
 
@@ -83,11 +80,6 @@ while read -r shard_name quoted_checksum; do
     mismatch "the page quotes $shard_name checksum $quoted_checksum; the generated shard.lock has $actual_checksum"
 done < <(sed -n "s/^grep -A3 '^  \([a-z_]*\):' shard.lock *# checksum: \(.*\)$/\1 \2/p" "$page_path")
 
-quoted_mica_version="$(awk '/^  mica:$/ { inside = 1; next } inside && /^    version: / { gsub(/[" ]|version:/, ""); print; exit }' "$page_path")"
-actual_mica_version="$(lock_field mica version)"
-[ "$quoted_mica_version" = "$actual_mica_version" ] ||
-  mismatch "the page lists Mica version \"$quoted_mica_version\"; the generated shard.lock has $actual_mica_version"
-
 awk '/^## Upgrade an existing app$/ { inside = 1 } inside && /^```yaml$/ { block = 1; next } block && /^```$/ { exit } block' "$page_path" >"$work_folder/upgrade.yml"
 grep -q 'commit:' "$work_folder/upgrade.yml" || mismatch "the upgrade example lists no commit"
 while read -r repository; do
@@ -98,4 +90,4 @@ while read -r repository; do
 done < <(awk '$1 == "github:" { print $2 }' "$work_folder/upgrade.yml")
 
 [ "$mismatches" -eq 0 ] || { echo "$mismatches quoted value(s) differ from what the CLI generates"; exit 1; }
-echo "Every quoted checksum, the Mica version and the upgrade pins match the generated app"
+echo "Every quoted checksum and the upgrade pins match the generated app"

@@ -1,6 +1,7 @@
 name: Sync ecosystem release tracker
 
 on:
+  workflow_call:
   workflow_dispatch:
   repository_dispatch:
     types: [ecosystem-release]
@@ -27,6 +28,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: master
+          fetch-depth: 0 # Check whether the previous review commit reached master.
       - name: Verify refresh behavior
         run: >-
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app
@@ -40,12 +42,19 @@ jobs:
           python:3.12.10-slim@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
           python scripts/release_tracking/when_repositories_are_checked_then_publish_snapshot.py
 
+      - name: Refresh the starter examples from the released CLI
+        run: |
+          ruby scripts/test_install_page.rb
+          ruby scripts/test_sync_site_releases.rb
+          ruby scripts/sync_site_releases.rb --guides-only
+
       # master takes changes only through pull requests, so changed release
       # content goes to the review branch this workflow owns, as one commit on top
       # of master, and one pull request carries it. Every run stamps new times
       # (synced_at, checked_at), so "changed" means a new content_sha256: a run that
-      # only re-checks leaves master and the review branch alone.
+      # only re-checks leaves both branches alone unless guides changed.
       - name: Publish changed release content for review
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVIEW_BRANCH: automation/release-snapshot
@@ -53,48 +62,54 @@ jobs:
           health=public/release-tracker/health.json
           content=$(jq -r .content_sha256 "$health")
           on_master=$(git show "HEAD:$health" | jq -r .content_sha256)
-          if [ "$content" = "$on_master" ]; then
+          guides=(docs/v2 scripts/version_declarations.yml)
+          if [ "$content" = "$on_master" ] && git diff --quiet HEAD -- "${guides[@]}"; then
             echo "Release content on master is current ($content)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if git fetch --quiet origin "refs/heads/$REVIEW_BRANCH" 2>/dev/null; then
+          # The first review commit's author date survives later replacements.
+          # The committer date still records each update. A failed fetch is fatal.
+          ref="refs/heads/$REVIEW_BRANCH"
+          previous=$(git ls-remote --heads origin "$ref" | cut -f1)
+          started=$(date +%s)
+          if [ -n "$previous" ]; then
+            git fetch --quiet origin "$ref"
+            test "$(git rev-parse FETCH_HEAD)" = "$previous"
             on_branch=$(git show "FETCH_HEAD:$health" | jq -r .content_sha256)
-            if [ "$content" = "$on_branch" ]; then
-              echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
-              pending_branch=yes
+            # Each review is one commit. A new snapshot on master supersedes it.
+            # A guide-only review still waits while master's copy of a guide
+            # holds a line that the review replaces, whatever else changed there.
+            guide_waits() {
+              git diff --name-only FETCH_HEAD^ FETCH_HEAD -- "${guides[@]}" | while read -r guide; do
+                git diff -U0 FETCH_HEAD^ FETCH_HEAD -- "$guide" | sed -n '/^--- /d; s/^-\(..*\)$/\1/p' |
+                  grep -Fxf - <(git show "HEAD:$guide") || true
+              done | grep . >/dev/null
+            }
+            before=$(git show "FETCH_HEAD^:$health" | jq -r .content_sha256)
+            unmerged=$(git rev-list -1 HEAD..FETCH_HEAD)
+            if [ -n "$unmerged" ] && [ "$before" = "$on_master" ] &&
+               { [ "$on_branch" != "$before" ] || guide_waits; }; then
+              started=$(git show -s --format=%at FETCH_HEAD)
+              if [ "$content" = "$on_branch" ] && git diff --quiet FETCH_HEAD -- "${guides[@]}"; then
+                echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
+                pending_branch=yes
+              fi
             fi
           fi
 
           if [ -z "${pending_branch:-}" ]; then
             git config user.name "AgentC Consulting"
             git config user.email "agent_c@agentc.consulting"
-            git add config/github_releases.json public/release-tracker
+            git add config/github_releases.json public/release-tracker "${guides[@]}"
             bundle=$(readlink public/release-tracker/current)
             git ls-files --error-unmatch \
               "public/release-tracker/$bundle/snapshot.json" \
               "public/release-tracker/$bundle/snapshot.js" \
               "public/release-tracker/$bundle/index.html" \
               "public/release-tracker/$bundle/manifest.json" >/dev/null
-            git commit -m "docs: refresh ecosystem release evidence"
-            git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"
+            GIT_AUTHOR_DATE="@$started +0000" git commit -m "docs: refresh ecosystem release evidence"
+            git push --force-with-lease="$ref:$previous" origin "HEAD:refs/heads/$REVIEW_BRANCH"
             gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$REVIEW_BRANCH"
           fi
 
-          open_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$REVIEW_BRANCH" \
-            --base master --state open --json url --jq ".[0].url // empty")
-          if [ -n "$open_pr" ]; then
-            echo "The snapshot pull request holds release content $content: $open_pr" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          body="The hourly release sync found new ecosystem release content ($content). Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          if new_pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$REVIEW_BRANCH" \
-            --title "docs: refresh ecosystem release evidence" --body "$body" 2>pr-error.txt); then
-            echo "Opened the snapshot pull request: $new_pr" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          # Under the repository baseline Actions may push but not open pull
-          # requests; a maintainer opens this one once, and later runs update it.
-          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...$REVIEW_BRANCH?expand=1"
-          echo "::error::Could not open the snapshot pull request ($(tr "\n" " " < pr-error.txt)). Open it: $link"
-          echo "Release content $content is on $REVIEW_BRANCH. [Open its pull request]($link)." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          REVIEW_STARTED="$started" ruby scripts/review_request.rb

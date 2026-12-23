@@ -25,13 +25,13 @@
     <div class="hero-copy reveal">
       <p class="eyebrow">Amber 2 · A Crystal web framework</p>
       <h1>Build the business.<br><em>Not the boilerplate.</em></h1>
-      <p class="hero-lead">Amber gives one developer a verified path from installation to a running Crystal web application—with routes, controllers, ECR views, typed configuration, Grant models, Micrate migrations, and local assets working together.</p>
+      <p class="hero-lead">Amber gives one developer a verified path from installation to a running Crystal web application—with routes, controllers, ECR views, typed configuration, Grant models, SQL migrations, and local assets working together.</p>
       <div class="hero-actions">
         <a class="button button-primary" href="/docs/v2/getting-started/installation">Start the web path</a>
         <a class="button button-secondary" href="#application-types">Compare application types</a>
       </div>
       <div class="hero-proof-row" aria-label="Preview support summary">
-        <span><%= image_tag("brand/crys-mascot.svg", width: "26", height: "23", alt: "") %><span><strong>Crystal</strong> 1.20+ · latest stable recommended</span></span>
+        <span><%= image_tag("brand/crys-mascot.svg", width: "26", height: "23", alt: "") %><span><strong>Crystal</strong> 1.22+ · 1.x series</span></span>
         <span><%= image_tag("characters/amber-chibi-hero-mark-v2.webp", width: "26", height: "26", alt: "") %><span><strong>Amber</strong> <%= HTML.escape(amber_release.version) %> · <%= amber_release.published_time.to_s("%b %-d") %></span></span>
         <span><span class="hero-proof-symbol" aria-hidden="true">⌘</span><span><strong>amber_cli</strong> <%= HTML.escape(cli_release.version) %> · <%= cli_release.published_time.to_s("%b %-d") %></span></span>
       </div>
@@ -81,7 +81,10 @@
               <a href="/docs/v2/getting-started/installation">Exact guide</a>
             </div>
           </div>
-          <div class="terminal-screen" aria-live="polite" data-terminal-screen>
+          <div class="terminal-screen" aria-live="polite" tabindex="0" data-terminal-screen>
+            <div class="terminal-line terminal-line-command" data-terminal-line data-terminal-mode="typed" data-terminal-text="brew tap crimson-knight/agent-crystal"><span class="terminal-prompt">❯</span> <span class="terminal-command" data-terminal-output></span><span class="terminal-cursor" aria-hidden="true"></span></div>
+            <div class="terminal-line terminal-line-command" data-terminal-line data-terminal-mode="typed" data-terminal-text="brew tap amberframework/amber_cli"><span class="terminal-prompt">❯</span> <span class="terminal-command" data-terminal-output></span><span class="terminal-cursor" aria-hidden="true"></span></div>
+            <div class="terminal-line terminal-line-command" data-terminal-line data-terminal-mode="typed" data-terminal-text="brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli"><span class="terminal-prompt">❯</span> <span class="terminal-command" data-terminal-output></span><span class="terminal-cursor" aria-hidden="true"></span></div>
             <div class="terminal-line terminal-line-command" data-terminal-line data-terminal-mode="typed" data-terminal-text="brew install amberframework/amber_cli/amber_cli"><span class="terminal-prompt">❯</span> <span class="terminal-command" data-terminal-output></span><span class="terminal-cursor" aria-hidden="true"></span></div>
             <div class="terminal-line terminal-line-output" data-terminal-line data-terminal-mode="system" data-terminal-text="Installing amber_cli 2.0.21"><span class="terminal-state" data-terminal-state>⠋</span> <span class="terminal-muted" data-terminal-output></span></div>
             <div class="terminal-line terminal-line-output" data-terminal-line data-terminal-mode="system" data-terminal-text="Installed amber and amber-lsp"><span class="terminal-state" data-terminal-state>⠋</span> <span class="terminal-success" data-terminal-output></span></div>
@@ -260,7 +263,7 @@
         <div class="grant-spotlight-copy">
           <p class="eyebrow">Supported web path · persistence</p>
           <h2>Grant keeps the records straight.</h2>
-          <p>Grant is the default V2 relational layer for models, relations, validations, callbacks, and queries. Amber CLI pairs it with SQLite and Micrate out of the box, then verifies a real generated create-and-update path before release.</p>
+          <p>Grant is the default V2 relational layer for models, relations, validations, callbacks, and queries. Amber CLI pairs it with SQLite and reversible SQL migrations out of the box, then verifies a real generated create-and-update path before release.</p>
           <div class="grant-capabilities" aria-label="Grant capabilities">
             <span>Typed models</span><span>Auditable migrations</span><span>Readable queries</span>
           </div>

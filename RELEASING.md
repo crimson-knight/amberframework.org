@@ -17,6 +17,49 @@ Anyone else who cuts or deploys a release does so with his recorded approval.
 `release/next` only receives commits that are already on `master`.
 Feature branches start from `master` and return to `master` through a pull request.
 
+## Refresh every published version
+
+From the repository root with frozen dependencies installed, Python 3, Ruby,
+`crystal-alpha` and a signed-in `gh` (or `GITHUB_TOKEN`), run one command.
+
+```sh
+ruby scripts/sync_site_releases.rb
+```
+
+The nine-repository publisher verifies published tag commits, refreshes
+`config/github_releases.json` and writes the matching immutable bundle,
+pointer and health files under `public/release-tracker/`. Unchanged release
+content keeps its timestamps. Use this publisher for the full roster.
+The older `scripts/sync_github_releases.cr` covers only two repositories.
+
+The catalog supplies live version tokens, dates and links across the home
+page, Releases, guides, posts and machine-readable copies. The command
+compares the catalog with the three Homebrew formulas. It reads the starter
+lock at the released CLI tag and updates the V2 and CLI indexes, Getting
+Started, Installation, Beta Support, `amber new`, Migration, Web Template,
+the three asset guides and the README declaration. Changes include the
+written-for versions and dates, starter examples, source links, six commit
+pins and the Amber checksum. A starter may pin an older framework or asset
+release. Recorded sessions, benchmarks, the dated migration procedure and
+the website's runtime lock keep their original versions.
+
+The install audit and version checker must pass. If a tap is still catching
+up, rerun after it publishes. Review the diff and release notes for behavior
+changes before merging. The command writes local files and leaves publishing
+to the release process below.
+
+The hourly release sync and daily install refresh share
+`automation/release-snapshot`. When Actions cannot create the pull request,
+follow the comparison link in the notice. The first pending commit starts
+the clock. Refreshes preserve that time. At 24 hours the run fails until a
+pull request is open. Other publication errors fail immediately.
+
+The daily live check reads the dated release links on the public home page.
+It fails for a missing or unreachable page or any newer release public for
+more than 24 hours, even when another release just shipped. The failed run
+is the alert because the site token cannot write issues in the upstream
+repository. Run `ruby scripts/check_live_releases.rb` to reproduce it.
+
 ## How a change gets into `master`
 
 Open a pull request against `master`.
