@@ -182,47 +182,23 @@ string that only looks like a tracked version. Pages use `written_for` and
 `scripts/check_v2_*.sh` read the current versions from the same resolver
 through `scripts/version_references/print_current_releases.cr`.
 
-### Pinned Homebrew tap commits
+### Released Homebrew formulas
 
-The install page pins Homebrew taps by commit, and a commit hash does not show
-its version. The rule: **pin the newest commit of `amberframework/homebrew-amber_cli`
-whose formulas have bottles, and the compiler commit it names**
-(`COMPILER_TAP_COMMIT` in its `.github/workflows/verify-bottles.yml`).
+Use the tap, formula trust and install commands from the
+[CLI onboarding guide](https://github.com/amberframework/amber_cli/blob/main/docs/ONBOARDING.md).
+Keep both taps on `main`. The recovery block in Installation returns detached
+taps there before a Homebrew update and upgrade.
 
-```sh
-crystal-alpha run scripts/check_homebrew_tap_pins.cr
-```
+Run `ruby scripts/test_install_page.rb` and `ruby scripts/check_install_page.rb`.
+The second command reads all three public formulas and the released CLI's
+`scripts/pinned_releases.lock.yml`. When releases change, refresh the catalog,
+check the generated app and update the dated declarations and examples.
+Use release tokens for the versions readers should expect.
 
-The check resolves each pinned commit on a living page to the versions its
-formulas install. A pin is stale when those differ from the versions at the
-commits the rule names. Formula revisions are not compared. It also fails when a
-page never names a version its pin installs, or when a pinned commit has no
-bottles or is outside the tap's default branch. Dated posts and the 1.x docs are
-not checked.
-
-`.github/workflows/install-page.yml` runs it. A stale pin fails the runs on
-`master`, the daily run, manual runs, and pull requests that change a page that
-pins a tap, add a pin to one, or change the check. Other pull requests report it
-and pass.
-
-Nobody has to notice a stale pin: `.github/workflows/homebrew-tap-pins-bump.yml`
-runs every six hours, moves each stale pin by the rule with
-`crystal-alpha run scripts/bump_homebrew_tap_pins.cr` (the versions the formulas
-install, the build commit `amber-lsp --version` reports, and `written_on` with
-its "verified on <long date>" sentence follow; that sentence is matched in any
-letter case and across line breaks, and a page whose `written_on` would move
-without one stops the bump with a message naming the page and moves nothing),
-and opens or updates the pull request from
-`automation/homebrew-tap-pins`. It rewrites that branch only when the pins it
-would push differ from the branch's, so fixes committed there stay. The same
-command fixes a stale pin by hand.
-
-Its pull request runs the page's own commands (steps 1 to 4) on clean macOS and
-Linux machines, through a new app that answers one request, and then compares
-what the page quotes from the generated app with that app: each
-`# checksum:` after `grep -A3 '^  NAME:' shard.lock`, the Mica `version:`, and
-each `commit:` in the upgrade example. A mismatch names the value to write. The
-page says "verified" only for what that run passed.
+The Install page workflow runs the audit daily and on changes. On a relevant
+pull request it also runs the guide's first four steps on Linux, checks the
+installed formulas, compares the generated pins and checksum, and requests
+`/pets/new`. Manual and release runs include macOS (see RELEASING.md).
 
 ### Reviewer checklist for every pull request that touches content
 

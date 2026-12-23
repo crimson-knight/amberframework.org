@@ -10,10 +10,9 @@ site and V2 guides.
 
 ## Install the CLI
 
-On Apple Silicon macOS or x86_64 Linux with Homebrew:
+Follow the [installation guide](/docs/v2/getting-started/installation) for the released Homebrew packages, then check the CLI version.
 
 ```bash
-brew install amberframework/amber_cli/amber_cli
 amber --version
 ```
 

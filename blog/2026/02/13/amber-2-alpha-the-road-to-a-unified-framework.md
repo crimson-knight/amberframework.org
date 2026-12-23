@@ -861,12 +861,7 @@ What works today: integers, floats, strings, arrays, hashes, JSON parsing, Base6
 
 ### Installation
 
-Crystal Alpha builds on Crystal 1.19.1 and targets Crystal 1.20. Install via Homebrew:
-
-```bash
-brew tap crimson-knight/crystal-alpha
-brew install crystal-alpha
-```
+The compiler described here targeted Crystal 1.20. For the released compiler, follow the [installation guide](/docs/v2/getting-started/installation).
 
 
 ## Shards-Alpha — The AI-Aware Package Manager
@@ -931,10 +926,7 @@ Shards-Alpha includes a suite of supply chain security tools:
 
 ### Installation
 
-```bash
-brew tap crimson-knight/shards-alpha
-brew install shards-alpha
-```
+The [installation guide](/docs/v2/getting-started/installation) installs Minecart, the successor to Shards-Alpha.
 
 
 ## Agent-First Development
@@ -954,37 +946,7 @@ Amber is not just a framework. It is a framework that teaches AI assistants how 
 
 ## Getting Started
 
-Install the ecosystem tools and create a project:
-
-```bash
-# 1. Install Crystal Alpha
-brew tap crimson-knight/crystal-alpha
-brew install crystal-alpha
-
-# 2. Install Shards-Alpha
-brew tap crimson-knight/shards-alpha
-brew install shards-alpha
-
-# 3. Install the Amber CLI
-brew tap crimson-knight/amber
-brew install amber-cli
-
-# 4. Create a new project
-amber new my_app
-cd my_app
-
-# 5. Install dependencies (also installs AI skills + agents)
-shards-alpha install
-
-# 6. Set up Claude Code assistant configuration
-shards-alpha assistant init
-
-# 7. Start developing
-crystal watch src/my_app.cr
-```
-
-After step 7, you have: a running Amber application with zero runtime dependencies, Grant ORM configured and ready, Gemma available for file attachments, a Claude Code environment with framework-specific skills and agents for every layer, supply chain compliance tooling, and a compiler that watches your source files and recompiles incrementally on every save.
-
+Follow the [installation guide](/docs/v2/getting-started/installation) to install the released tools and create a web application.
 
 ## The Philosophy, Restated
 

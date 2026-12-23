@@ -26,6 +26,9 @@ server.
 `cd my_app` run from the generated application root.**
 
 ```bash
+brew tap crimson-knight/agent-crystal
+brew tap amberframework/amber_cli
+brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli
 brew install amberframework/amber_cli/amber_cli
 amber new my_app
 cd my_app

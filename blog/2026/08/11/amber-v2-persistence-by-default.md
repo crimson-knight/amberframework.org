@@ -12,8 +12,9 @@ reads the updated record back.
 
 ## Build the database-backed Pet Tracker
 
+Install the released tools using the [installation guide](/docs/v2/getting-started/installation) first.
+
 ```bash
-brew install amberframework/amber_cli/amber_cli
 amber new pet_tracker
 cd pet_tracker
 amber generate scaffold Pet name:string:required species:string:required adopted:bool

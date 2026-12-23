@@ -14,11 +14,15 @@ Amber CLI `{{release:amber_cli}}` is the standalone project generator, developme
 generator suite, database tool, and diagnostics LSP for Amber V2.
 
 ```bash
+brew tap crimson-knight/agent-crystal
+brew tap amberframework/amber_cli
+brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli
 brew install amberframework/amber_cli/amber_cli
 amber --version
+minecart --version
 ```
 
-The fully qualified command follows Homebrew's tap-trust model. The formula is
+For taps left at a fixed commit, follow [Update the tools](../getting-started/installation/#update-the-tools). The formula is
 `amber_cli`; the executable is `amber`.
 
 ## Supported quick start
