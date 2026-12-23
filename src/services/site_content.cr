@@ -11,7 +11,8 @@ module SiteContent
       title:       "Amber Framework",
       description: "A productive, type-safe web framework for Crystal with server-rendered ECR, local browser assets, WebSockets, jobs, and an explicit application structure.",
       sections:    [
-        "## Start with the supported web path\nFor Amber {{release:amber}}, install Amber CLI {{release:amber_cli}} using the [installation guide](/docs/v2/getting-started/installation), run `amber new my_app`, generate a Pet scaffold, apply its migration, run `crystal-alpha spec`, and start `amber watch`.",
+        "## Current releases\nThe latest framework release is Amber {{release:amber}}. The latest CLI release is Amber CLI {{release:amber_cli}}.",
+        "## Start with the supported web path\nFollow the [installation guide](/docs/v2/getting-started/installation), run `amber new my_app`, generate a Pet scaffold, apply its migration, run `crystal-alpha spec`, and start `amber watch`.",
         "## A complete first-party baseline\nRoutes, controllers, ECR views, typed configuration, schemas, Grant models, SQL migrations, SQLite, local CSS, browser-native ES modules, WebSockets, and background jobs fit one inspectable application shape.",
         "## Measured performance\nOn July 17, 2026, the current JSON path sustained a 21,795 req/s hosted median on a DigitalOcean Basic one-vCPU, 512 MB-class target across a mixed 1,000-route workload.",
         "## The website under load\nOn August 11, 2026, this release candidate's complete homepage sustained a 5,907 req/s median on the smallest target. It held 1,000 joined WebSocket clients with zero connection errors while the rendered JSON path sustained an 8,058 req/s median in that stage. The published evidence records the noisy sequential-stage boundary.",
@@ -110,10 +111,18 @@ module SiteContent
     page = PAGES[slug]?
     return unless page
 
+    list_of_sections = page[:sections].map { |section| ReleaseTokens.resolve(section) }
+    # The install audit checks this pair against the released CLI's starter lock.
+    if slug == "index" && (guide = DocPage.from_file("docs/v2/getting-started/installation.md"))
+      if (cli = guide.written_for["amber_cli"]?) && (framework = guide.written_for["amber"]?)
+        list_of_sections.insert(1, "The verified Amber CLI #{cli} starter pins Amber #{framework}.")
+      end
+    end
+
     {
       title:       ReleaseTokens.resolve(page[:title]),
       description: ReleaseTokens.resolve(page[:description]),
-      sections:    page[:sections].map { |section| ReleaseTokens.resolve(section) },
+      sections:    list_of_sections,
     }
   end
 
