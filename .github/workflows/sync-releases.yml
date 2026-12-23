@@ -77,13 +77,18 @@ jobs:
             test "$(git rev-parse FETCH_HEAD)" = "$previous"
             on_branch=$(git show "FETCH_HEAD:$health" | jq -r .content_sha256)
             # Each review is one commit. A new snapshot on master supersedes it.
-            # For a guide-only review, check its own patch against the master
-            # index, which still excludes this run's generated changes.
+            # A guide-only review still waits while master's copy of a guide
+            # holds a line that the review replaces, whatever else changed there.
+            guide_waits() {
+              git diff --name-only FETCH_HEAD^ FETCH_HEAD -- "${guides[@]}" | while read -r guide; do
+                git diff -U0 FETCH_HEAD^ FETCH_HEAD -- "$guide" | sed -n '/^--- /d; s/^-\(..*\)$/\1/p' |
+                  grep -Fxf - <(git show "HEAD:$guide") || true
+              done | grep . >/dev/null
+            }
             before=$(git show "FETCH_HEAD^:$health" | jq -r .content_sha256)
             unmerged=$(git rev-list -1 HEAD..FETCH_HEAD)
             if [ -n "$unmerged" ] && [ "$before" = "$on_master" ] &&
-               { [ "$on_branch" != "$before" ] ||
-                 git diff FETCH_HEAD^ FETCH_HEAD -- "${guides[@]}" | git apply --cached --check --quiet; }; then
+               { [ "$on_branch" != "$before" ] || guide_waits; }; then
               started=$(git show -s --format=%at FETCH_HEAD)
               if [ "$content" = "$on_branch" ] && git diff --quiet FETCH_HEAD -- "${guides[@]}"; then
                 echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"

@@ -32,13 +32,17 @@ history = File.read(migration)[/^## From beta.*?(?=^## From Amber 1.x)/m] or rai
 # A beta.22 app can pin crystal-db directly alongside the CLI's shards.
 direct_pins = {"grant" => "0.32.2", "db" => "0.15.0"}
 upgrade = history.split.join(" ")
-unless upgrade.include?("compare the version, full commit and checksum only for changed shards listed in " \
+unless upgrade.include?("compare the version and checksum only for changed shards listed in " \
                         "[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)")
   raise "The CLI lock cannot verify #{direct_pins.keys - pins.keys}"
 end
 unless upgrade.include?("If you pin crystal-db directly, compare the `db` version (`#{direct_pins['db']}`) and checksum with " \
                         "[Grant's released lock](https://github.com/crimson-knight/grant/blob/v#{direct_pins['grant']}/shard.lock)")
   raise "Missing crystal-db verification against Grant's lock"
+end
+# Amber brings in Mica by version, so an ordinary app's lock has no commit for it.
+unless upgrade.include?("Where your `shard.lock` also records a commit, compare the full commit. Mica and Beryl usually have none,")
+  raise "The upgrade asks for a commit that Mica's lock entry does not have"
 end
 Dir.mktmpdir do |dir|
   paths.each do |path|

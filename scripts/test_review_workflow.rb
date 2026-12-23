@@ -111,6 +111,29 @@ def exercise_publication(step, dir)
     base = git("rev-parse", "HEAD")
     run.call("sixth", "denied", 0, publish)
     raise "Unexpected ref" unless git("ls-remote", "--heads", "origin").lines.size == 2
+
+    # An edit beside the pending line of a guide leaves the review waiting.
+    guide = ->(description, version) { "---\ndescription: #{description}\nwritten_for: #{version}\n---\nText\n" }
+    on_master = lambda do |text, message|
+      git("switch", "master")
+      File.write("docs/v2/index.md", text)
+      git("add", "docs/v2/index.md")
+      git("commit", "-m", message)
+      git("push", "origin", "master")
+      base = git("rev-parse", "HEAD")
+    end
+    on_master.call(guide["First", "1"], "Add a described guide")
+    run.call("fifth", "denied", 0, publish, guide["First", "2"])
+    age_review.call
+    on_master.call(guide["Second", "1"], "Edit the line beside the pending one")
+    run.call("fifth", "denied", 1, publish, guide["Second", "2"])
+    raise "Lost the waiting guide's date" unless git("show", "-s", "--format=%at") == "1577836800"
+
+    # Once master holds the replaced line in another commit, the clock starts anew.
+    on_master.call(guide["Second", "2"], "Take the guide change over by hand")
+    started = Time.now.to_i
+    run.call("fifth", "denied", 0, publish, guide["Second", "3"])
+    raise "Inherited a finished guide review's date" unless git("show", "-s", "--format=%at").to_i >= started
   end
 end
 %w[sync-releases install-page].each do |schedule|
