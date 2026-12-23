@@ -57,7 +57,9 @@ docker compose up --build
 
 ## Contributing
 
-1. Fork <https://github.com/amberframework/amberframework.org>.
+The live site builds from [crimson-knight/amberframework.org](https://github.com/crimson-knight/amberframework.org). Open pull requests there against `master`.
+
+1. Fork the live site repository.
 2. Create a focused branch.
 3. Run the verification commands above.
 4. Open a pull request with desktop and mobile screenshots for visual changes.

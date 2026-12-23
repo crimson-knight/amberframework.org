@@ -19,6 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - run: ruby scripts/test_toolchain_snapshot.rb
+      - run: ruby scripts/test_publishing_policy.rb
       - name: Verify release snapshot behavior
         run: >-
           docker run --rm -v "$PWD:/app" -w /app
@@ -35,7 +36,7 @@ jobs:
         run: |
           docker run --detach --name amber-site --publish 3212:3000 amberframework-site:test
           trap 'docker logs amber-site; docker rm --force amber-site' EXIT
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:3212/ >/dev/null; then break; fi
             sleep 1
           done
@@ -62,6 +63,10 @@ jobs:
               echo "an unresolved release token reached $path" >&2; exit 1
             fi
           done
+          curl --fail --silent http://127.0.0.1:3212/releases | grep -F 'Amber 1.x is deprecated and receives no further changes.'
+          curl --fail --silent http://127.0.0.1:3212/docs/v2/beta-support | grep -F 'Amber final 1.x release (deprecated)'
+          chrome="$(scripts/install_pinned_headless_chrome.sh "$RUNNER_TEMP/chrome")"
+          CHROME="$chrome" scripts/check_home_replay_rendered.sh http://127.0.0.1:3212/
       # The droplet (agentc-agency-01) never compiles. It runs this exact image's /app,
       # shipped by scripts/deploy_droplet.sh, which checks both sha256 values below
       # on the operator's machine and again on the server before `current` moves.
