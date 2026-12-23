@@ -170,6 +170,9 @@ async function runCase({width, root, resizeTo, before, start}) {
     await delay(1000);
   }
 
+  // Finishing the replay can change the screen's size, and the page then
+  // follows the last line once more. Let that happen before the reader scrolls.
+  await delay(250);
   let topBeforeResize = null;
   if (start === 'click Replay before the demo is in view') screen.focus();
   if (before === 'press Shift in the screen') {
