@@ -1,0 +1,81 @@
+# Execute the workflow's publication step against a local bare repository.
+require "yaml"
+require "fileutils"
+require "tmpdir"
+require "open3"
+require "json"
+
+def git(*args)
+  output, status = Open3.capture2e("git", *args)
+  raise output unless status.success?
+  output.strip
+end
+
+def snapshot(digest)
+  tracker = "public/release-tracker"
+  bundle = "bundles/#{digest}"
+  FileUtils.mkdir_p("#{tracker}/#{bundle}")
+  %w[snapshot.json snapshot.js index.html manifest.json].each { |file| File.write("#{tracker}/#{bundle}/#{file}", digest) }
+  File.write("#{tracker}/health.json", JSON.generate(content_sha256: digest))
+  FileUtils.ln_sf(bundle, "#{tracker}/current")
+  File.write("config/github_releases.json", digest)
+end
+
+step = YAML.safe_load(File.read(".github/workflows/sync-releases.yml")).dig("jobs", "sync", "steps").last
+branch = step.fetch("env").fetch("REVIEW_BRANCH")
+Dir.mktmpdir do |dir|
+  git("init", "--bare", "#{dir}/origin.git")
+  git("init", "-b", "master", "#{dir}/work")
+  FileUtils.mkdir_p("#{dir}/work/scripts")
+  FileUtils.cp("scripts/review_request.rb", "#{dir}/work/scripts")
+  Dir.chdir("#{dir}/work") do
+    Dir.mkdir("config")
+    git("remote", "add", "origin", "#{dir}/origin.git")
+    git("config", "user.name", "AgentC")
+    git("config", "user.email", "agent_c@agentc.consulting")
+    snapshot("base")
+    git("add", "scripts", "config", "public")
+    git("commit", "-m", "Base")
+    git("push", "origin", "master")
+    base = git("rev-parse", "HEAD")
+    File.write("gh", <<~'FAKE')
+      #!/usr/bin/env ruby
+      File.open("calls", "a") { |file| file.puts ARGV.first(2).join(" ") }
+      case ARGV.first(2)
+      when ["workflow", "run"] then abort unless ARGV.last == ENV.fetch("REVIEW_BRANCH")
+      when ["pr", "list"] then puts "open" if ENV["PR"] == "open"
+      when ["pr", "create"]
+        abort "GitHub Actions is not permitted to create or approve pull requests" unless ENV["PR"] == "allowed"
+        puts "created"
+      else abort "Unexpected command"
+      end
+    FAKE
+    File.chmod(0755, "gh")
+    run = lambda do |digest, pr, expected, calls|
+      git("switch", "--detach", base)
+      snapshot(digest)
+      File.write("calls", "")
+      env = {"PATH" => "#{Dir.pwd}:#{ENV.fetch('PATH')}", "PR" => pr, "REVIEW_BRANCH" => branch,
+             "GITHUB_REPOSITORY" => "example/site", "GITHUB_RUN_ID" => "1",
+             "GITHUB_STEP_SUMMARY" => "summary", "GITHUB_SERVER_URL" => "https://github.com"}
+      output, status = Open3.capture2e(env, "bash", "-eo", "pipefail", "-c", step.fetch("run"))
+      raise output unless status.exitstatus == expected && File.readlines("calls", chomp: true) == calls
+      raise output if pr == "denied" && !output.include?(expected.zero? ? "::notice::" : "::error::")
+      raise "master changed" unless git("ls-remote", "origin", "refs/heads/master").split.first == base
+    end
+    run.call("base", "none", 0, [])
+    raise "Empty review" unless git("ls-remote", "--heads", "origin").lines.size == 1
+    run.call("first", "denied", 0, ["workflow run", "pr list", "pr create"])
+    raise "Unexpected review parent" unless git("rev-parse", "HEAD^") == base
+    # Make the pending branch more than one day old and replace its content.
+    git("commit", "--amend", "--no-edit", "--date=2020-01-01T00:00:00Z")
+    git("push", "--force-with-lease", "origin", "HEAD:refs/heads/#{branch}")
+    run.call("second", "denied", 1, ["workflow run", "pr list", "pr create"])
+    raise "Lost first publication date" unless git("show", "-s", "--format=%at") == "1577836800"
+    run.call("second", "denied", 1, ["pr list", "pr create"])
+    run.call("second", "open", 0, ["pr list"])
+    run.call("second", "allowed", 0, ["pr list", "pr create"])
+    raise "Unexpected ref" unless git("ls-remote", "--heads", "origin").lines.size == 2
+  end
+end
+puts "Local review publication, CI dispatch, preserved deadline and pull request reuse passed"

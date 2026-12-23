@@ -1,0 +1,21 @@
+name: Check live Amber releases
+on:
+  schedule:
+    - cron: "13 11 * * *"
+  workflow_dispatch:
+# The repository token cannot write issues in amberframework/amberframework.org.
+# A failed run is the alert.
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ruby scripts/test_live_releases.rb
+      - run: ruby scripts/check_live_releases.rb
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

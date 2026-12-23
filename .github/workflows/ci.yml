@@ -20,6 +20,9 @@ jobs:
           persist-credentials: false
       - run: ruby scripts/test_toolchain_snapshot.rb
       - run: ruby scripts/test_publishing_policy.rb
+      - run: ruby scripts/test_live_releases.rb
+      - run: ruby scripts/test_review_request.rb
+      - run: ruby scripts/test_review_workflow.rb
       - name: Verify release snapshot behavior
         run: >-
           docker run --rm -v "$PWD:/app" -w /app

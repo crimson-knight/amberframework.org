@@ -13,7 +13,18 @@ permissions:
   contents: read
 
 jobs:
+  # The daily formula refresh and hourly release refresh update the same
+  # review branch so that generated examples and their catalog land together.
+  refresh:
+    if: github.event_name == 'schedule'
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/sync-releases.yml
+
   audit:
+    if: github.event_name != 'schedule'
     name: Check released formulas and generated pins
     runs-on: ubuntu-latest
     timeout-minutes: 15

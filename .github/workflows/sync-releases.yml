@@ -1,6 +1,7 @@
 name: Sync ecosystem release tracker
 
 on:
+  workflow_call:
   workflow_dispatch:
   repository_dispatch:
     types: [ecosystem-release]
@@ -46,6 +47,7 @@ jobs:
       # (synced_at, checked_at), so "changed" means a new content_sha256: a run that
       # only re-checks leaves master and the review branch alone.
       - name: Publish changed release content for review
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVIEW_BRANCH: automation/release-snapshot
@@ -57,8 +59,18 @@ jobs:
             echo "Release content on master is current ($content)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if git fetch --quiet origin "refs/heads/$REVIEW_BRANCH" 2>/dev/null; then
+          # The first review commit's author date survives later replacements.
+          # The committer date still records each update. A failed fetch is fatal.
+          ref="refs/heads/$REVIEW_BRANCH"
+          previous=$(git ls-remote --heads origin "$ref" | cut -f1)
+          started=$(date +%s)
+          if [ -n "$previous" ]; then
+            git fetch --quiet origin "$ref"
+            test "$(git rev-parse FETCH_HEAD)" = "$previous"
             on_branch=$(git show "FETCH_HEAD:$health" | jq -r .content_sha256)
+            if [ "$on_branch" != "$on_master" ]; then
+              started=$(git show -s --format=%at FETCH_HEAD)
+            fi
             if [ "$content" = "$on_branch" ]; then
               echo "$REVIEW_BRANCH already holds release content $content." >> "$GITHUB_STEP_SUMMARY"
               pending_branch=yes
@@ -75,26 +87,9 @@ jobs:
               "public/release-tracker/$bundle/snapshot.js" \
               "public/release-tracker/$bundle/index.html" \
               "public/release-tracker/$bundle/manifest.json" >/dev/null
-            git commit -m "docs: refresh ecosystem release evidence"
-            git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"
+            GIT_AUTHOR_DATE="@$started +0000" git commit -m "docs: refresh ecosystem release evidence"
+            git push --force-with-lease="$ref:$previous" origin "HEAD:refs/heads/$REVIEW_BRANCH"
             gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$REVIEW_BRANCH"
           fi
 
-          open_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$REVIEW_BRANCH" \
-            --base master --state open --json url --jq ".[0].url // empty")
-          if [ -n "$open_pr" ]; then
-            echo "The snapshot pull request holds release content $content: $open_pr" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          body="The hourly release sync found new ecosystem release content ($content). Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          if new_pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$REVIEW_BRANCH" \
-            --title "docs: refresh ecosystem release evidence" --body "$body" 2>pr-error.txt); then
-            echo "Opened the snapshot pull request: $new_pr" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          # Under the repository baseline Actions may push but not open pull
-          # requests; a maintainer opens this one once, and later runs update it.
-          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...$REVIEW_BRANCH?expand=1"
-          echo "::error::Could not open the snapshot pull request ($(tr "\n" " " < pr-error.txt)). Open it: $link"
-          echo "Release content $content is on $REVIEW_BRANCH. [Open its pull request]($link)." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          REVIEW_STARTED="$started" ruby scripts/review_request.rb

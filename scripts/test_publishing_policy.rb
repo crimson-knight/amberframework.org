@@ -5,7 +5,7 @@ require "yaml"
 def verify_policy(workflow)
   events = workflow["on"] || workflow.fetch(true)
   raise "Unexpected publishing triggers" unless events == {
-    "workflow_dispatch" => nil, "repository_dispatch" => {"types" => ["ecosystem-release"]},
+    "workflow_call" => nil, "workflow_dispatch" => nil, "repository_dispatch" => {"types" => ["ecosystem-release"]},
     "schedule" => [{"cron" => "17 * * * *"}]
   }
   raise "Use empty workflow permissions" unless workflow["permissions"] == {}
@@ -24,7 +24,8 @@ def verify_policy(workflow)
   end
   raise "Unexpected review branch" unless steps.last.dig("env", "REVIEW_BRANCH") == "automation/release-snapshot"
   pushes = commands.lines.grep(/\bgit\s+push\b/).map(&:strip)
-  raise "Push only the review branch" unless pushes == ['git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"']
+  raise "Push only the review branch" unless pushes == ['git push --force-with-lease="$ref:$previous" origin "HEAD:refs/heads/$REVIEW_BRANCH"']
+  raise "Use the shared review deadline" unless commands.end_with?('REVIEW_STARTED="$started" ruby scripts/review_request.rb' + "\n")
   raise "Dispatch CI on the review branch" unless commands.include?('gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$REVIEW_BRANCH"')
 end
 
@@ -46,3 +47,9 @@ refuse(source, "permissions: {}", "permissions: write-all", "Use empty workflow 
 refuse(source, "HEAD:refs/heads/$REVIEW_BRANCH", "HEAD:master", "Push only the review branch")
 refuse(source, "gh workflow run ci.yml", "echo ci.yml", "Dispatch CI on the review branch")
 puts "Publishing permissions, pins, review destination and CI dispatch passed"
+caller_job = YAML.safe_load(File.read(".github/workflows/install-page.yml")).fetch("jobs").fetch("refresh")
+raise "Only scheduled install refreshes can publish" unless caller_job == {
+  "if" => "github.event_name == 'schedule'",
+  "uses" => "./.github/workflows/sync-releases.yml",
+  "permissions" => {"actions" => "write", "contents" => "write", "pull-requests" => "write"}
+}
