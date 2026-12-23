@@ -33,7 +33,7 @@ and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.2/d
 before migrating or restarting. Grant `0.32.2` contains repairs to
 the engine, but it cannot recover lost rows. Read
 [Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
-as well: it covers Grant `0.27.0` to `0.32.2`. Apps that only used C SQLite,
+as well; it names the affected versions. Apps that only used C SQLite,
 PostgreSQL or MySQL can skip this file check.
 
 ### Choose the starting point
