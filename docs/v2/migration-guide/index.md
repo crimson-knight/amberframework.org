@@ -6,7 +6,7 @@ is_section: true
 description: "Update an Amber V2 app or migrate an existing 1.x application to the web-framework core"
 written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-26
-cites: [amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
+cites: [amber:2.0.0-beta.26, amber_cli:2.0.33, grant:0.32.5, asset_pipeline:0.44.3, amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
 ---
 
 # Migration Guide
@@ -19,10 +19,10 @@ leaves your app and its lockfile unchanged. For a 1.x app, start with
 ## From beta.24 or beta.25 to beta.26
 
 [Amber beta.26](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.26)
-fixes a security issue in cookie sessions, and
+fixed a security issue in cookie sessions, and
 [beta.25](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.25)
 fixed three more: error pages, schemas that inherit from another schema, and
-`link_back`. Both keep the compiler and configuration of beta.24.
+`link_back`. Both kept the compiler and configuration of beta.24.
 
 1. **Protect SQLite data first.** This step is for an app whose
    `config/database.cr` requires `grant/adapter/sqlite/grant_engine`, and for
@@ -52,12 +52,11 @@ fixed three more: error pages, schemas that inherit from another schema, and
      [Grant's 0.32.4 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.4),
      and the [0.32.5 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.5),
      if your app uses Grant
-4. **Set the commits** for Amber, Grant and asset_pipeline from the
-   [installation guide](/docs/v2/getting-started/installation#upgrade-an-existing-app),
-   in every program that uses the same database. Run
-   `minecart update amber grant asset_pipeline`, without the shards your app does
-   not use. Compare the changed entries in `shard.lock` with the
-   [pinned versions](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions)
+4. **Set the commits** for Amber, Grant and asset_pipeline in `shard.yml`, in
+   every program that uses the same database. Take them from the
+   [pinned versions of CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
+   Run `minecart update amber grant asset_pipeline`, without the shards your app
+   does not use. Compare the changed entries in `shard.lock` with the same table
    and stop if one differs. Windows has other checksums.
 5. **Run the specs** in a shell where `env | grep DATABASE_URL` prints nothing.
    A set URL comes first, and the specs would write to that database.
@@ -78,7 +77,8 @@ fixed three more: error pages, schemas that inherit from another schema, and
 [Amber beta.24](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.24)
 fixed three security issues. Read this section and
 [the steps for beta.26](#from-beta24-or-beta25-to-beta26) together and make both
-changes in one update. The pins in both are the current ones.
+changes in one update. Both sections use the
+[pins of CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
 
 ### Protect SQLite files first
 
