@@ -4,9 +4,9 @@ section: ""
 order: 80
 is_section: true
 description: "Update an Amber V2 app or migrate an existing 1.x application to the web-framework core"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
-cites: [amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber_cli:2.0.30, grant:0.32.2, asset_pipeline:0.44.2, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
+cites: [amber:2.0.0-beta.26, amber_cli:2.0.33, grant:0.32.5, asset_pipeline:0.44.3, amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
 ---
 
 # Migration Guide
@@ -16,11 +16,69 @@ The newest releases are [Amber `{{release:amber}}`]({{release:amber.url}}) and
 leaves your app and its lockfile unchanged. For a 1.x app, start with
 [the direct upgrade](#try-the-direct-upgrade-first).
 
+## From beta.24 or beta.25 to beta.26
+
+[Amber beta.26](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.26)
+fixed a security issue in cookie sessions, and
+[beta.25](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.25)
+fixed three more: error pages, schemas that inherit from another schema, and
+`link_back`. Both kept the compiler and configuration of beta.24.
+
+1. **Protect SQLite data first.** This step is for an app whose
+   `config/database.cr` requires `grant/adapter/sqlite/grant_engine`, and for
+   any file that engine wrote and you still use. That includes a file that
+   `amber database` of CLI `2.0.19` through `2.0.30` opened, also in an app on
+   C SQLite. Stop every program that uses the file, with its workers and
+   scheduled jobs, and keep them stopped until step 6.
+   Grant `0.27.0` through `0.32.2` can damage the file and lose saved rows when
+   two programs, processes or threads use it at the same moment. Copy and check
+   each database as in step 2 of the
+   [CLI 2.0.31 notes](https://github.com/amberframework/amber_cli/blob/v2.0.31/docs/releases/2.0.31.md#upgrade-an-app-generated-with-amber-cli-2030).
+   If you repair a copy, put it in place as in step 5 of those notes before you
+   start anything.
+2. **Upgrade the CLI** on every machine that runs `amber database`, also in
+   deploy scripts and images:
+   [update the tools](/docs/v2/getting-started/installation#update-the-tools).
+   The `amber database` commands of CLI `2.0.19` through `2.0.30` can damage a
+   SQLite file beside a running app, also when the app uses C SQLite.
+3. **Read what can change for your code:**
+   - the [beta.25 upgrade notes](https://github.com/amberframework/amber/blob/v2.0.0-beta.25/RELEASE_NOTES_V2_BETA25.md#upgrade-notes),
+     unless your app is on beta.25 already: inherited schemas, request body
+     parsers of your own, error pages and `link_back`
+   - the [beta.26 upgrade notes](https://github.com/amberframework/amber/blob/v2.0.0-beta.26/RELEASE_NOTES_V2_BETA26.md#upgrade-notes):
+     `halt!` and `redirect_to` inside `respond_with`, sessions, and queue
+     adapters of your own
+   - "Before you upgrade" in
+     [Grant's 0.32.4 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.4),
+     and the [0.32.5 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.5),
+     if your app uses Grant
+4. **Set the commits** for Amber, Grant and asset_pipeline in `shard.yml`, in
+   every program that uses the same database. Take them from the
+   [pinned versions of CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
+   Run `minecart update amber grant asset_pipeline`, without the shards your app
+   does not use. Compare the changed entries in `shard.lock` with the same table
+   and stop if one differs. Windows has other checksums.
+5. **Run the specs** in a shell where `env | grep DATABASE_URL` prints nothing.
+   A set URL comes first, and the specs would write to that database.
+   Run `minecart install --frozen`, then `AMBER_ENV=test crystal-alpha spec`.
+6. **Deploy with `AMBER_ENV=production`** on every server that others can reach.
+   Without it Amber runs in development, where error pages show the exception.
+   Start the programs again only when each one that uses Grant is built with
+   Grant `0.32.5`.
+7. **To end the sessions that were replaced before the update,** change the app's
+   `secret_key_base`. That signs everyone out. Without this step a copy of such
+   a cookie stays valid until `session.max_age_seconds`, two weeks by default.
+   By default Amber keeps the list of ended sessions in memory: use a shared
+   `session.adapter` when the app has several processes, or when the list must
+   last through a restart.
+
 ## From beta.22 or beta.23 to beta.24
 
 [Amber beta.24](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.24)
-fixed three security issues. These steps use the pins published with
-[CLI 2.0.30](https://github.com/amberframework/amber_cli/blob/v2.0.30/docs/releases/2.0.30.md).
+fixed three security issues. Read this section and
+[the steps for beta.26](#from-beta24-or-beta25-to-beta26) together and make both
+changes in one update. Both sections use the
+[pins of CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
 
 ### Protect SQLite files first
 
@@ -29,12 +87,17 @@ that engine ever wrote a file you still use, stop readers and writers,
 including workers. Copy each database and its matching `-wal` and `-journal`
 files together. Keep the originals untouched. Follow the
 [CLI 2.0.29 procedure](https://github.com/amberframework/amber_cli/blob/v2.0.29/docs/releases/2.0.29.md)
-and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.2/docs/migration/check-and-repair-sqlite-files.md)
-before migrating or restarting. Grant `0.32.2` contains repairs to
-the engine, but it cannot recover lost rows. Read
+and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md)
+before migrating or restarting. From the CLI 2.0.29 procedure take only the copying
+and checking of the files, its steps 1, 5 and 6. Set the pins as under
+[Choose the starting point](#choose-the-starting-point), run the specs as in step 5
+of the steps for beta.26, and keep the app stopped until those steps say to start
+it. Where the file checks name an older Grant, use `0.32.5`. Grant `0.32.4` and
+later contain the repairs to the engine, but they cannot recover lost rows. Read
 [Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
-as well; it names the affected versions. Apps that only used C SQLite,
-PostgreSQL or MySQL can skip this file check.
+as well; it names the affected versions. Apps on PostgreSQL or MySQL can skip this
+file check. So can an app that has only ever used C SQLite, if `amber database`
+of CLI `2.0.19` through `2.0.30` never opened its file.
 
 ### Choose the starting point
 
@@ -42,24 +105,24 @@ PostgreSQL or MySQL can skip this file check.
   Set `crystal: ">= 1.22.0, < 2.0"` in `shard.yml`. Ship
   `config/environments/production.yml` or `config/environments/.production.enc`.
   Check nested routes, typed JSON reads and trusted origins. Use the
-  [coordinated pins](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)
-  for Amber, Grant `0.32.2` and asset_pipeline `0.44.2`. Align any direct
+  [coordinated pins](https://github.com/amberframework/amber_cli/blob/v2.0.33/scripts/pinned_releases.lock.yml)
+  for Amber, Grant `0.32.5` and asset_pipeline `0.44.3`. Align any direct
   Mica `0.10.6`, Beryl `0.2.10`, crystal-db `0.15.0` and crystal-mysql `0.22.0`
   pins in the same update. Run `minecart update amber grant asset_pipeline mica`,
   omitting unused shards and adding any other direct pins you changed.
 - **From beta.23**, keep the same compiler and configuration. If Grant is
-  older, update it to `0.32.2` first and run `minecart update grant`.
+  older, update it to `0.32.5` first and run `minecart update grant`.
   With matching companion pins, set Amber's commit to
-  `f8f542f406798c284e12acdf111b27d18887844a` for beta.24 and run
+  `0ebea9c8314bcfc6a166840e43715888d6c68099` for beta.26 and run
   `minecart update amber`.
 
 On macOS and Linux, compare the version and checksum only for changed shards
 listed in
-[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml).
+[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.33/scripts/pinned_releases.lock.yml).
 Where your `shard.lock` also records a commit, compare the full commit. Mica
 and Beryl usually have none, because Amber brings them in by version.
 If you pin crystal-db directly, compare the `db` version (`0.15.0`) and checksum
-with [Grant's released lock](https://github.com/crimson-knight/grant/blob/v0.32.2/shard.lock).
+with [Grant's released lock](https://github.com/crimson-knight/grant/blob/v0.32.5/shard.lock).
 Stop if an expected entry is missing or differs. Windows uses a separate lock
 with different checksums.
 
@@ -79,7 +142,8 @@ with different checksums.
 3. Check log readers. The Logger pipe escapes control characters in debug
    parameters and session data, so a newline appears as `\n`.
 
-Run `minecart install --frozen` and `crystal-alpha spec`. Test local and
+Run the specs as in step 5 of
+[the steps for beta.26](#from-beta24-or-beta25-to-beta26). Test local and
 external redirects, a refused destination and a form submission after sign-in.
 Commit the app changes together with `shard.yml` and `shard.lock`.
 
@@ -103,7 +167,7 @@ framework shard without being regenerated.
 dependencies:
   amber:
     github: amberframework/amber
-    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
+    commit: 0ebea9c8314bcfc6a166840e43715888d6c68099 # v2.0.0-beta.26
 ```
 
 Keep the rest of the application's dependencies unchanged for this first pass.
@@ -202,7 +266,7 @@ multi-process delivery before switching production traffic.
 
 ## 4. Keep an existing persistence migration separate
 
-The web starter generated with CLI `2.0.30` included Grant and
+The web starter generated with CLI `2.0.33` included Grant and
 SQLite. That default does not require an existing Granite or Jennifer
 application to change ORM during the framework upgrade. Keep its current
 persistence layer for the first pass, then verify compatibility against the

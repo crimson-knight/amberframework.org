@@ -4,8 +4,8 @@ section: "guides"
 order: 10
 is_section: true
 description: "The generated ECR web app, its database, and its runtime requirements"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # Amber V2 Web Template
@@ -90,7 +90,7 @@ working inside the project.
 ## Exact dependency contract
 
 **Generated output** from `shard.yml` in a web app generated with
-Amber CLI `2.0.30`. Commit `shard.lock` with the manifest to preserve the checksums.
+Amber CLI `2.0.33`. Commit `shard.lock` with the manifest to preserve the checksums.
 
 ```yaml
 crystal: ">= 1.22.0, < 2.0"
@@ -98,13 +98,13 @@ crystal: ">= 1.22.0, < 2.0"
 dependencies:
   amber:
     github: amberframework/amber
-    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
+    commit: 0ebea9c8314bcfc6a166840e43715888d6c68099 # v2.0.0-beta.26
   grant:
     github: crimson-knight/grant
-    commit: db6cea351c9b2a7df5821911f035f8bbea3f7ffa # v0.32.2
+    commit: 5e6e3dbd77194c699ac4da30b0fc57a4cb7dba4b # v0.32.5
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 40e1f534c3dbc9eb98d4afc86b6e839d5513b8ea # v0.44.2
+    commit: 8cf6749bfc6df133d0fcc646a37216141e97906d # v0.44.3
 ```
 
 Grant includes its own SQLite engine. For the optional MySQL driver and

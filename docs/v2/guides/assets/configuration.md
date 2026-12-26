@@ -3,14 +3,14 @@ title: "Configuration"
 section: "guides/assets"
 order: 30
 description: "Configure the Asset Pipeline compiler, runtime manifest, and release boundary"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # Asset Pipeline configuration
 
-> **Checked with Amber CLI `2.0.30`:** this is the asset contract that CLI
-> generated for Amber `2.0.0-beta.24` and asset_pipeline `0.44.2`.
+> **Checked with Amber CLI `2.0.33`:** this is the asset contract that CLI
+> generated for Amber `2.0.0-beta.26` and asset_pipeline `0.44.3`.
 
 Complete [Asset Pipeline](./) first. Every filesystem path below is resolved
 from the application root, beside `shard.yml`.

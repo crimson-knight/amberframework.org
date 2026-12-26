@@ -3,8 +3,8 @@ title: "Beta Support"
 section: ""
 order: 20
 description: "Which platforms, packages and generators the Amber web beta supports"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # Amber V2 Beta Support
@@ -45,7 +45,7 @@ One signal does not silently imply the others.
 | Windows x86-64 | Verified in GitHub Actions | None | No |
 | Intel macOS | Not currently verified | None | No |
 
-The [CLI platform guide](https://github.com/amberframework/amber_cli/blob/v2.0.30/README.md)
+The [CLI platform guide](https://github.com/amberframework/amber_cli/blob/v2.0.33/README.md)
 covers generated apps and release archives. Windows passes the generated-app
 smoke test but has no release archive. Its lock checksums differ from those
 on macOS and Linux.
@@ -101,8 +101,8 @@ The newest release of each project, from the release catalog:
 - Amber final 1.x release (deprecated): `1.5.0` — published August 1, 2026
 - Crystal Alpha [`{{release:crystal_alpha}}`]({{release:crystal_alpha.url}})
 
-The web starter checked with CLI `2.0.30` required Crystal `>= 1.22.0, < 2.0`
-and pinned Amber `2.0.0-beta.24`, Grant `0.32.2` and Asset Pipeline `0.44.2`.
+The web starter checked with CLI `2.0.33` required Crystal `>= 1.22.0, < 2.0`
+and pinned Amber `2.0.0-beta.26`, Grant `0.32.5` and Asset Pipeline `0.44.3`.
 
 Generated applications pin the framework prerelease exactly. Do not replace it
 with `v2-dev`, `master`, or a personal Amber fork when following the supported
