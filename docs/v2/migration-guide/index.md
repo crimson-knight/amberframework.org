@@ -26,12 +26,16 @@ fixed three more: error pages, schemas that inherit from another schema, and
 
 1. **Protect SQLite data first.** This step is for an app whose
    `config/database.cr` requires `grant/adapter/sqlite/grant_engine`, and for
-   any file that engine wrote and you still use. Stop every program that uses the
-   file, with its workers and scheduled jobs, and keep them stopped until step 6.
+   any file that engine wrote and you still use. That includes a file that
+   `amber database` of CLI `2.0.19` through `2.0.30` wrote, also in an app on
+   C SQLite. Stop every program that uses the file, with its workers and
+   scheduled jobs, and keep them stopped until step 6.
    Grant `0.27.0` through `0.32.2` can damage the file and lose saved rows when
    two programs, processes or threads use it at the same moment. Copy and check
    each database as in step 2 of the
    [CLI 2.0.31 notes](https://github.com/amberframework/amber_cli/blob/v2.0.31/docs/releases/2.0.31.md#upgrade-an-app-generated-with-amber-cli-2030).
+   If you repair a copy, put it in place as in step 5 of those notes before you
+   start anything.
 2. **Upgrade the CLI** on every machine that runs `amber database`, also in
    deploy scripts and images:
    [update the tools](/docs/v2/getting-started/installation#update-the-tools).
@@ -60,11 +64,12 @@ fixed three more: error pages, schemas that inherit from another schema, and
    Run `minecart install --frozen`, then `AMBER_ENV=test crystal-alpha spec`.
 6. **Deploy with `AMBER_ENV=production`** on every server that others can reach.
    Without it Amber runs in development, where error pages show the exception.
-   Start the programs again only when each of them is built with Grant `0.32.5`.
+   Start the programs again only when each one that uses Grant is built with
+   Grant `0.32.5`.
 7. **To end the sessions that were replaced before the update,** change the app's
    `secret_key_base`. That signs everyone out. Without this step a copy of such
    a cookie stays valid until `session.max_age_seconds`, two weeks by default.
-   Amber keeps the list of ended sessions in memory: use a shared
+   By default Amber keeps the list of ended sessions in memory: use a shared
    `session.adapter` when the app has several processes, or when the list must
    last through a restart.
 
@@ -83,13 +88,16 @@ including workers. Copy each database and its matching `-wal` and `-journal`
 files together. Keep the originals untouched. Follow the
 [CLI 2.0.29 procedure](https://github.com/amberframework/amber_cli/blob/v2.0.29/docs/releases/2.0.29.md)
 and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md)
-before migrating or restarting, with two changes: use Grant `0.32.5` wherever they
-name an older one, and keep the app stopped until the steps for beta.26 say to
-start it. Grant `0.32.4` and later contain the repairs to
-the engine, but they cannot recover lost rows. Read
+before migrating or restarting. From the CLI 2.0.29 procedure take only the copying
+and checking of the files, its steps 1, 5 and 6. Set the pins as under
+[Choose the starting point](#choose-the-starting-point), run the specs as in step 5
+of the steps for beta.26, and keep the app stopped until those steps say to start
+it. Where the file checks name an older Grant, use `0.32.5`. Grant `0.32.4` and
+later contain the repairs to the engine, but they cannot recover lost rows. Read
 [Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
-as well; it names the affected versions. Apps that only used C SQLite,
-PostgreSQL or MySQL can skip this file check.
+as well; it names the affected versions. Apps on PostgreSQL or MySQL can skip this
+file check, and so can an app on C SQLite whose file `amber database` of CLI
+`2.0.19` through `2.0.30` never opened.
 
 ### Choose the starting point
 
