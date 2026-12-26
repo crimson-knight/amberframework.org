@@ -27,7 +27,7 @@ fixed three more: error pages, schemas that inherit from another schema, and
 1. **Protect SQLite data first.** This step is for an app whose
    `config/database.cr` requires `grant/adapter/sqlite/grant_engine`, and for
    any file that engine wrote and you still use. That includes a file that
-   `amber database` of CLI `2.0.19` through `2.0.30` wrote, also in an app on
+   `amber database` of CLI `2.0.19` through `2.0.30` opened, also in an app on
    C SQLite. Stop every program that uses the file, with its workers and
    scheduled jobs, and keep them stopped until step 6.
    Grant `0.27.0` through `0.32.2` can damage the file and lose saved rows when
@@ -96,8 +96,8 @@ it. Where the file checks name an older Grant, use `0.32.5`. Grant `0.32.4` and
 later contain the repairs to the engine, but they cannot recover lost rows. Read
 [Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
 as well; it names the affected versions. Apps on PostgreSQL or MySQL can skip this
-file check, and so can an app on C SQLite whose file `amber database` of CLI
-`2.0.19` through `2.0.30` never opened.
+file check. So can an app that has only ever used C SQLite, if `amber database`
+of CLI `2.0.19` through `2.0.30` never opened its file.
 
 ### Choose the starting point
 
