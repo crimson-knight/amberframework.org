@@ -3,8 +3,8 @@ title: "amber new"
 section: "cli"
 order: 10
 description: "Create the supported Amber V2 beta web application"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # `amber new`
@@ -44,11 +44,11 @@ is the recommended first run; the explicit form is useful in automation.
 
 ## Web template contract
 
-The web app generated with CLI `2.0.30` contained these dependencies and files.
+The web app generated with CLI `2.0.33` contained these dependencies and files.
 
 - `amberframework/amber`, pinned to the framework release the CLI was built
-  for (`2.0.0-beta.24` in this example)
-- Grant `0.32.2` and asset_pipeline `0.44.2` pinned by commit
+  for (`2.0.0-beta.26` in this example)
+- Grant `0.32.5` and asset_pipeline `0.44.3` pinned by commit
 - SQLite by default, or the selected PostgreSQL/MySQL driver
 - `config/database.cr` and typed per-environment database URLs
 - Grant-powered database commands in the compiled CLI

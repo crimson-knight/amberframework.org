@@ -28,8 +28,8 @@ site_content/research/RESEARCH_OVERVIEW.md:
   written_for: {amber: 2.0.0-beta.5, asset_pipeline: 0.37.0}
   written_on: 2026-10-12
 README.md:
-  written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30}
-  written_on: 2026-12-23
+  written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33}
+  written_on: 2026-12-26
 # The Pioneers page replacements: Minecart 2025.11.25.8 and CLI 2.0.7 were
 # the published releases on October 12, 2026.
 scripts/build_publication_pages.py:

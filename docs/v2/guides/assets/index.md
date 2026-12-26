@@ -4,15 +4,15 @@ section: "guides"
 order: 30
 is_section: true
 description: "Build and serve fingerprinted Amber V2 assets with exact file and deployment boundaries"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # Asset Pipeline
 
 The latest [Asset Pipeline release is `{{release:asset_pipeline}}`]({{release:asset_pipeline.url}}).
-The web app checked with CLI `2.0.30` paired Amber `2.0.0-beta.24` with
-asset_pipeline `0.44.2`. Check your own `shard.yml` before upgrading.
+The web app checked with CLI `2.0.33` paired Amber `2.0.0-beta.26` with
+asset_pipeline `0.44.3`. Check your own `shard.yml` before upgrading.
 
 Asset Pipeline turns application-authored CSS, JavaScript, images, fonts, and
 other static files into one deterministic release artifact. It preserves each
@@ -72,7 +72,7 @@ the existing `dependencies:` key only when upgrading an older app.**
 dependencies:
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 40e1f534c3dbc9eb98d4afc86b6e839d5513b8ea # v0.44.2
+    commit: 8cf6749bfc6df133d0fcc646a37216141e97906d # v0.44.3
 ```
 
 Keep the Amber, Grant, database-driver, and other existing entries. Do not add a

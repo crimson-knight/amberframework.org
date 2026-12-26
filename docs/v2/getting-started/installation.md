@@ -3,8 +3,8 @@ title: "Installation"
 section: "getting-started"
 order: 10
 description: "Install released Amber V2 tools on Apple Silicon macOS and Linux, create a web app and upgrade an existing one."
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, minecart: 2025.11.25.13, grant: 0.32.2, asset_pipeline: 0.44.2, crystal_alpha: 1.22.3-incremental-11}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, minecart: 2025.11.25.14, grant: 0.32.5, asset_pipeline: 0.44.3, crystal_alpha: 1.22.3-incremental-12}
+written_on: 2026-12-26
 cites: [0.10.6, 0.2.10, 0.22.0, amber:2.0.0-beta.15, amber:2.0.0-beta.22, amber:2.0.0-beta.23]
 ---
 
@@ -188,26 +188,26 @@ brew upgrade amberframework/amber_cli/amber_cli
 
 Installing the CLI leaves your app unchanged. **Before migrating or starting
 the app**, check any SQLite files written by Grant's own engine, even if you
-later changed drivers. Follow the [SQLite upgrade steps](https://github.com/crimson-knight/grant/blob/v0.32.2/docs/migration/check-and-repair-sqlite-files.md).
+later changed drivers. Follow the [SQLite upgrade steps](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md).
 Read [the migration guide](../../migration-guide/) for the redirect, sign-in
 and configuration changes.
 
-The following pins come from [Amber CLI 2.0.30](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml).
-Use the [beta.22 and beta.23 upgrade steps](/docs/v2/migration-guide#from-beta22-or-beta23-to-beta24)
-when crossing that boundary. Check each later release for additional changes.
+The following pins come from [Amber CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/scripts/pinned_releases.lock.yml).
+Read the upgrade steps [from beta.24 or beta.25](/docs/v2/migration-guide#from-beta24-or-beta25-to-beta26)
+or [from beta.22 or beta.23](/docs/v2/migration-guide#from-beta22-or-beta23-to-beta24) first. Check each later release for additional changes.
 Update the entries below together and keep the rest of your dependencies.
 
 ```yaml
 dependencies:
   amber:
     github: amberframework/amber
-    commit: f8f542f406798c284e12acdf111b27d18887844a # v2.0.0-beta.24
+    commit: 0ebea9c8314bcfc6a166840e43715888d6c68099 # v2.0.0-beta.26
   grant:
     github: crimson-knight/grant
-    commit: db6cea351c9b2a7df5821911f035f8bbea3f7ffa # v0.32.2
+    commit: 5e6e3dbd77194c699ac4da30b0fc57a4cb7dba4b # v0.32.5
   asset_pipeline:
     github: amberframework/asset_pipeline
-    commit: 40e1f534c3dbc9eb98d4afc86b6e839d5513b8ea # v0.44.2
+    commit: 8cf6749bfc6df133d0fcc646a37216141e97906d # v0.44.3
 ```
 
 Amber also brings Mica and Beryl. If you list them directly, use these
@@ -227,10 +227,10 @@ minecart update amber grant asset_pipeline mica
 
 Compare the Amber checksum on macOS or Linux with the one
 below. Stop if it differs or is absent. Check the other changed entries against
-[the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.30/docs/releases/2.0.30.md#pinned-versions).
+[the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
 
 ```bash
-grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:5b5e3a25033e103788ab0fdb2f27704d4221248e705c904597b8d2cd1936c27e
+grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
 ```
 
 ```bash

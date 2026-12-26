@@ -4,8 +4,8 @@ section: ""
 order: 20
 is_section: true
 description: "Create, test, build, and run the supported Amber V2 beta web app"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30, grant: 0.32.2, asset_pipeline: 0.44.2}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2026-12-26
 ---
 
 # Build Your First Amber V2 Web App
@@ -31,8 +31,8 @@ Dependencies install automatically. If you used `--no-deps`, run `minecart
 install` now.
 
 The generated project uses ECR, typed environment YAML, Grant, SQLite, and
-static routes. In the project generated with CLI `2.0.30`, `shard.yml` pinned
-Amber `2.0.0-beta.24`, Grant `0.32.2` and Asset Pipeline `0.44.2`.
+static routes. In the project generated with CLI `2.0.33`, `shard.yml` pinned
+Amber `2.0.0-beta.26`, Grant `0.32.5` and Asset Pipeline `0.44.3`.
 Use Crystal 1.22 or newer in the 1.x series.
 
 ## Prove the clean scaffold works
