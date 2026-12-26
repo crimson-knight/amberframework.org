@@ -188,7 +188,8 @@ brew upgrade amberframework/amber_cli/amber_cli
 
 Installing the CLI leaves your app unchanged. **Before migrating or starting
 the app**, check any SQLite files written by Grant's own engine, even if you
-later changed drivers. Follow the [SQLite upgrade steps](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md).
+later changed drivers. Follow the [SQLite upgrade steps](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md)
+and use the Grant release below wherever they name an older one.
 Read [the migration guide](../../migration-guide/) for the redirect, sign-in
 and configuration changes.
 

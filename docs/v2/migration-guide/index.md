@@ -6,7 +6,7 @@ is_section: true
 description: "Update an Amber V2 app or migrate an existing 1.x application to the web-framework core"
 written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-26
-cites: [amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
+cites: [amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
 ---
 
 # Migration Guide
@@ -24,35 +24,56 @@ fixes a security issue in cookie sessions, and
 fixed three more: error pages, schemas that inherit from another schema, and
 `link_back`. Both keep the compiler and configuration of beta.24.
 
-1. **If your app saves data through Grant's own SQLite engine**, stop every
-   program that uses the file, workers included. Update them all to Grant
-   `0.32.5` and only then start them again. Grant `0.27.0` through `0.32.2` can
-   lose saved rows when two programs share a file.
-   [Grant's notice](https://github.com/crimson-knight/grant/issues/571) shows
-   how to check your file.
-2. Read the upgrade notes of
-   [beta.25](https://github.com/amberframework/amber/blob/v2.0.0-beta.25/RELEASE_NOTES_V2_BETA25.md#upgrade-notes)
-   if you come from beta.24, and of
-   [beta.26](https://github.com/amberframework/amber/blob/v2.0.0-beta.26/RELEASE_NOTES_V2_BETA26.md#upgrade-notes).
-   They cover `halt!` and `redirect_to` inside `respond_with`, sessions,
-   inherited schemas and queue adapters of your own.
-3. Set the commits for Amber, Grant and asset_pipeline from the
-   [installation guide](../getting-started/installation/#upgrade-an-existing-app)
-   and run `minecart update amber grant asset_pipeline`.
-4. Set `AMBER_ENV=production` on every server that others can reach. Without
-   it Amber runs in development, where error pages show the exception.
-5. Run `minecart install --frozen` and `AMBER_ENV=test crystal-alpha spec`,
-   then deploy.
-6. To end the sessions that were replaced before the update, change the app's
+1. **Protect SQLite data first.** This step is for an app whose
+   `config/database.cr` requires `grant/adapter/sqlite/grant_engine`, and for
+   any file that engine wrote and you still use. Stop every program that uses the
+   file, with its workers and scheduled jobs, and keep them stopped until step 6.
+   Grant `0.27.0` through `0.32.2` can damage the file and lose saved rows when
+   two programs, processes or threads use it at the same moment. Copy and check
+   each database as in step 2 of the
+   [CLI 2.0.31 notes](https://github.com/amberframework/amber_cli/blob/v2.0.31/docs/releases/2.0.31.md#upgrade-an-app-generated-with-amber-cli-2030).
+2. **Upgrade the CLI** on every machine that runs `amber database`, also in
+   deploy scripts and images:
+   [update the tools](/docs/v2/getting-started/installation#update-the-tools).
+   The `amber database` commands of CLI `2.0.19` through `2.0.30` can damage a
+   SQLite file beside a running app, also when the app uses C SQLite.
+3. **Read what can change for your code:**
+   - the [beta.25 upgrade notes](https://github.com/amberframework/amber/blob/v2.0.0-beta.25/RELEASE_NOTES_V2_BETA25.md#upgrade-notes),
+     unless your app is on beta.25 already: inherited schemas, request body
+     parsers of your own, error pages and `link_back`
+   - the [beta.26 upgrade notes](https://github.com/amberframework/amber/blob/v2.0.0-beta.26/RELEASE_NOTES_V2_BETA26.md#upgrade-notes):
+     `halt!` and `redirect_to` inside `respond_with`, sessions, and queue
+     adapters of your own
+   - "Before you upgrade" in
+     [Grant's 0.32.4 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.4),
+     and the [0.32.5 notes](https://github.com/crimson-knight/grant/releases/tag/v0.32.5),
+     if your app uses Grant
+4. **Set the commits** for Amber, Grant and asset_pipeline from the
+   [installation guide](/docs/v2/getting-started/installation#upgrade-an-existing-app),
+   in every program that uses the same database. Run
+   `minecart update amber grant asset_pipeline`, without the shards your app does
+   not use. Compare the changed entries in `shard.lock` with the
+   [pinned versions](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions)
+   and stop if one differs. Windows has other checksums.
+5. **Run the specs** in a shell where `DATABASE_URL` and `AMBER_DATABASE_URL` are
+   not set. A set URL comes first, and the specs would write to that database.
+   Run `minecart install --frozen`, then `AMBER_ENV=test crystal-alpha spec`.
+6. **Deploy with `AMBER_ENV=production`** on every server that others can reach.
+   Without it Amber runs in development, where error pages show the exception.
+   Start the programs again only when each of them is built with Grant `0.32.5`.
+7. **To end the sessions that were replaced before the update,** change the app's
    `secret_key_base`. That signs everyone out. Without this step a copy of such
    a cookie stays valid until `session.max_age_seconds`, two weeks by default.
+   Amber keeps the list of ended sessions in memory: use a shared
+   `session.adapter` when the app has several processes, or when the list must
+   last through a restart.
 
 ## From beta.22 or beta.23 to beta.24
 
 [Amber beta.24](https://github.com/amberframework/amber/releases/tag/v2.0.0-beta.24)
-fixed three security issues. Make the changes below, then follow
-[the steps for beta.26](#from-beta24-or-beta25-to-beta26). You can do both in one
-update; the pins below are the current ones.
+fixed three security issues. Read this section and
+[the steps for beta.26](#from-beta24-or-beta25-to-beta26) together and make both
+changes in one update. The pins in both are the current ones.
 
 ### Protect SQLite files first
 
@@ -62,7 +83,9 @@ including workers. Copy each database and its matching `-wal` and `-journal`
 files together. Keep the originals untouched. Follow the
 [CLI 2.0.29 procedure](https://github.com/amberframework/amber_cli/blob/v2.0.29/docs/releases/2.0.29.md)
 and [Grant's file checks](https://github.com/crimson-knight/grant/blob/v0.32.5/docs/migration/check-and-repair-sqlite-files.md)
-before migrating or restarting. Grant `0.32.4` and later contain the repairs to
+before migrating or restarting, with two changes: use Grant `0.32.5` wherever they
+name an older one, and keep the app stopped until the steps for beta.26 say to
+start it. Grant `0.32.4` and later contain the repairs to
 the engine, but they cannot recover lost rows. Read
 [Grant's notice about SQLite files that two programs share](https://github.com/crimson-knight/grant/issues/571)
 as well; it names the affected versions. Apps that only used C SQLite,
@@ -111,7 +134,8 @@ with different checksums.
 3. Check log readers. The Logger pipe escapes control characters in debug
    parameters and session data, so a newline appears as `\n`.
 
-Run `minecart install --frozen` and `crystal-alpha spec`. Test local and
+Run the specs as in step 5 of
+[the steps for beta.26](#from-beta24-or-beta25-to-beta26). Test local and
 external redirects, a refused destination and a form submission after sign-in.
 Commit the app changes together with `shard.yml` and `shard.lock`.
 
