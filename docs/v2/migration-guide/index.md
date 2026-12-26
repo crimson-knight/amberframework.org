@@ -59,8 +59,8 @@ fixed three more: error pages, schemas that inherit from another schema, and
    not use. Compare the changed entries in `shard.lock` with the
    [pinned versions](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions)
    and stop if one differs. Windows has other checksums.
-5. **Run the specs** in a shell where `DATABASE_URL` and `AMBER_DATABASE_URL` are
-   not set. A set URL comes first, and the specs would write to that database.
+5. **Run the specs** in a shell where `env | grep DATABASE_URL` prints nothing.
+   A set URL comes first, and the specs would write to that database.
    Run `minecart install --frozen`, then `AMBER_ENV=test crystal-alpha spec`.
 6. **Deploy with `AMBER_ENV=production`** on every server that others can reach.
    Without it Amber runs in development, where error pages show the exception.

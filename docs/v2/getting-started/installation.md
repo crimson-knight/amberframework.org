@@ -234,8 +234,8 @@ below. Stop if it differs or is absent. Check the other changed entries against
 grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
 ```
 
-Run the specs in a shell where `DATABASE_URL` and `AMBER_DATABASE_URL` are not
-set. A set URL comes first, and the specs would write to that database.
+Run the specs in a shell where `env | grep DATABASE_URL` prints nothing. A set
+URL comes first, and the specs would write to that database.
 
 ```bash
 minecart install --frozen
