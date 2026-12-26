@@ -4,8 +4,8 @@ section: ""
 order: 30
 is_section: true
 description: "Standalone Amber V2 CLI installation and command reference"
-written_for: {amber: 2.0.0-beta.24, amber_cli: 2.0.30}
-written_on: 2026-12-23
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33}
+written_on: 2026-12-26
 ---
 
 # Amber CLI

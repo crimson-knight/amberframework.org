@@ -30,10 +30,10 @@ paths = InstallPage::GUIDES + [SiteReleases::DECLARATIONS]
 migration = "docs/v2/migration-guide/index.md"
 history = File.read(migration)[/^## From beta.*?(?=^## From Amber 1.x)/m] or raise "Missing upgrade history"
 # A beta.22 app can pin crystal-db directly alongside the CLI's shards.
-direct_pins = {"grant" => "0.32.2", "db" => "0.15.0"}
+direct_pins = {"grant" => "0.32.5", "db" => "0.15.0"}
 upgrade = history.split.join(" ")
 unless upgrade.include?("compare the version and checksum only for changed shards listed in " \
-                        "[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.30/scripts/pinned_releases.lock.yml)")
+                        "[the CLI lock](https://github.com/amberframework/amber_cli/blob/v2.0.33/scripts/pinned_releases.lock.yml)")
   raise "The CLI lock cannot verify #{direct_pins.keys - pins.keys}"
 end
 unless upgrade.include?("If you pin crystal-db directly, compare the `db` version (`#{direct_pins['db']}`) and checksum with " \
