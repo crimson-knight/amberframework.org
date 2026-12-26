@@ -5,7 +5,7 @@ order: 10
 description: "Install released Amber V2 tools on Apple Silicon macOS and Linux, create a web app and upgrade an existing one."
 written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, minecart: 2025.11.25.14, grant: 0.32.5, asset_pipeline: 0.44.3, crystal_alpha: 1.22.3-incremental-12}
 written_on: 2026-12-26
-cites: [0.10.6, 0.2.10, 0.22.0, amber:2.0.0-beta.15, amber:2.0.0-beta.22, amber:2.0.0-beta.23]
+cites: [0.10.6, 0.2.10, 0.22.0, amber:2.0.0-beta.15, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber:2.0.0-beta.24, amber:2.0.0-beta.25]
 ---
 
 # Install Amber V2
