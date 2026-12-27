@@ -49,8 +49,8 @@ WRAPPER
 chmod +x /usr/local/bin/crystal-alpha
 crystal-alpha --version
 
-minecart_url=https://github.com/crimson-knight/shards/releases/download/v2025.11.25.8/minecart-linux-x86_64.tar.gz
-minecart_sha256=60e01c2c0839b158eab3450a7c952cf66658c0dff97e30df63ae1f3bad12882d
+minecart_url=https://github.com/crimson-knight/shards/releases/download/v2025.11.25.14/minecart-linux-x86_64.tar.gz
+minecart_sha256=6e588ab8a1e0a1c2981f4108f73e6ce6f7daee7ddfe4182d73836bae12d234f4
 curl --fail --location --retry 3 "$minecart_url" --output /tmp/minecart.tar.gz
 printf '%s  %s\n' "$minecart_sha256" /tmp/minecart.tar.gz | sha256sum -c -
 mkdir -p /opt/minecart
