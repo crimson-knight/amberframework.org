@@ -2,8 +2,8 @@
 class SiteProofChannel < Amber::WebSockets::Channel
   TOPIC = "site:proof"
 
-  # Replies to the page's top-level probe. The abstract channel supplies the
-  # socket and message types. The typed decoder keeps subject in json_unmapped.
+  # Replies to the page's top-level probe. Amber beta.10 passes the decoded
+  # object directly. The beta.26 message keeps subject in json_unmapped.
   def handle_message(client_socket, msg) : Nil
     fields = msg.responds_to?(:json_unmapped) ? msg.json_unmapped : msg
     return unless fields["subject"]? == "site:probe"
