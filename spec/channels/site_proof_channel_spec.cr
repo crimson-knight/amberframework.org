@@ -13,6 +13,12 @@ private def deliver_probe(visitor : SiteSocket, document : String) : Nil
   SiteProofChannel.new("site:proof").handle_message(visitor, message)
 end
 
+# A browser reads the server's unmasked replies and masks its own writes.
+private def browser_socket(output : IO::Memory) : HTTP::WebSocket
+  output.rewind
+  HTTP::WebSocket.new(HTTP::WebSocket::Protocol.new(output, masked: true))
+end
+
 describe SiteProofChannel do
   describe "#handle_message" do
     it "replies once for each page probe with the current number of connections" do
@@ -27,8 +33,7 @@ describe SiteProofChannel do
       deliver_probe(visitor, %({"event":"message","topic":"site:proof","subject":"site:other"}))
       output.pos.should eq(first_reply_end)
       deliver_probe(visitor, probe)
-      output.rewind
-      visitor_socket = HTTP::WebSocket.new(output)
+      visitor_socket = browser_socket(output)
       visitor_socket.receive.should eq(ready)
       output.pos.should eq(first_reply_end)
       visitor_socket.receive.should eq(ready)
@@ -40,8 +45,7 @@ describe SiteProofChannel do
         output = IO::Memory.new
         visitor = site_visitor(output)
         deliver_probe(visitor, %({"event":"message","topic":"site:proof","subject":"site:probe","payload":{"subject":"other"}}))
-        output.rewind
-        HTTP::WebSocket.new(output).receive.should eq(%({"event":"site:ready","topic":"site:proof","payload":{"connections":"0"}}))
+        browser_socket(output).receive.should eq(%({"event":"site:ready","topic":"site:proof","payload":{"connections":"0"}}))
         output.pos.should eq(output.size)
       end
     end
