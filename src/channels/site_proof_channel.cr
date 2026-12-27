@@ -1,8 +1,12 @@
+# Reports live connections to the home page.
 class SiteProofChannel < Amber::WebSockets::Channel
   TOPIC = "site:proof"
 
-  def handle_message(client_socket, msg)
-    return unless msg["subject"]?.try(&.as_s?) == "site:probe"
+  # Replies to the page's top-level probe. Amber beta.10 passes the decoded
+  # object directly. The beta.26 message keeps subject in json_unmapped.
+  def handle_message(client_socket, msg) : Nil
+    fields = msg.responds_to?(:json_unmapped) ? msg.json_unmapped : msg
+    return unless fields["subject"]? == "site:probe"
 
     client_socket.socket.send({
       "event"   => "site:ready",
