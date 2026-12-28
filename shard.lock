@@ -2,16 +2,26 @@ version: 2.0
 shards:
   amber:
     git: https://github.com/amberframework/amber.git
-    version: 2.0.0-beta.10+git.commit.d291e0930dd22b14a2d10f75a9de063abb0e64e4
-    checksum: git-tree:fb4574c6b15b60357abd43ed0a1a8d7a0957e574
+    version: 2.0.0-beta.26+git.commit.0ebea9c8314bcfc6a166840e43715888d6c68099
+    checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
 
   asset_pipeline:
     git: https://github.com/amberframework/asset_pipeline.git
-    version: 0.37.0+git.commit.9f54be45515324d43f5ea02cdf745a7e2c344137
-    checksum: git-tree:47c884c51cc63e62d04056bc160ab6c329e1946c
+    version: 0.44.3+git.commit.8cf6749bfc6df133d0fcc646a37216141e97906d
+    checksum: sha256-v2:b1a8a42f52a0c13ab4dc0b2818be37726a70c1273221f900a851e2c0b121ca0a
+
+  beryl:
+    git: https://github.com/amberframework/beryl.git
+    version: 0.2.10
+    checksum: sha256-v2:f7edf663b1b7dc537e60662ff7aa039b1186d636ae974696dd90523a435b11ad
 
   markd:
     git: https://github.com/crimson-knight/markd.git
     version: 0.6.0+git.commit.575ab9f106b93c40f8c93f2e8aae1f0d017c267d
     checksum: git-tree:374fee3b93bd2448d5eac3adf1bb9dc42c57159c
+
+  mica:
+    git: https://github.com/amberframework/mica.git
+    version: 0.10.6
+    checksum: sha256-v2:a4d4122ca665db1ee2a15699b2aba8134ac1e8b1e15720e0940b8bbb81d4e58d
 
