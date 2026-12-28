@@ -1,4 +1,6 @@
 require "spec"
+require "file_utils"
+require "random/secure"
 require "../../scripts/site_framework_pin"
 
 private def site_manifest(fields : Hash(String, String)) : String
@@ -9,7 +11,24 @@ private def site_lock(fields : Hash(String, String)) : String
   {"shards" => {"amber" => fields}}.to_yaml
 end
 
+private def with_site_pin_files(& : String, String, String ->) : Nil
+  root = File.join(Dir.tempdir, "site-pin-#{Random::Secure.hex(8)}")
+  Dir.mkdir(root)
+  begin
+    yield root, File.join(root, "shard.yml"), File.join(root, "shard.lock")
+  ensure
+    FileUtils.rm_r(root)
+  end
+end
+
+private def site_pin_result(root : String) : Tuple(UInt8, String)
+  errors = IO::Memory.new
+  status = SiteFrameworkPin.check(root, errors)
+  {status, errors.to_s}
+end
+
 describe SiteFrameworkPin do
+  refusal = {1_u8, "The site requires a reviewed Amber commit and its matching lock.\n"}
   original = {"github" => "amberframework/amber", "commit" => "d291e0930dd22b14a2d10f75a9de063abb0e64e4"}
   upgrade = {"github" => "amberframework/amber", "commit" => "0ebea9c8314bcfc6a166840e43715888d6c68099", "version" => "2.0.0-beta.26"}
   previous = {
@@ -49,11 +68,51 @@ describe SiteFrameworkPin do
       alternate = declared.dup
       alternate["branch"] = "main"
       SiteFrameworkPin.reviewed?(site_manifest(alternate), site_lock(locked)).should be_false
+      alternate_lock = locked.dup
+      alternate_lock["branch"] = "main"
+      SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(alternate_lock)).should be_false
     end
     shortened = site_manifest(upgrade).sub("d6c68099", "d6c6809")
     SiteFrameworkPin.reviewed?(shortened, site_lock(proposed)).should be_false
     changed = site_lock(previous).sub("0957e574", "0957e575")
     SiteFrameworkPin.reviewed?(site_manifest(original), changed).should be_false
+  end
+
+  it "returns zero silently for each pair and rechecks the files after a refusal" do
+    with_site_pin_files do |root, manifest, lock|
+      File.write(manifest, site_manifest(original))
+      File.write(lock, site_lock(previous))
+      site_pin_result(root).should eq({0_u8, ""})
+      File.write(manifest, site_manifest(upgrade))
+      site_pin_result(root).should eq(refusal)
+      File.write(lock, site_lock(proposed))
+      site_pin_result(root).should eq({0_u8, ""})
+    end
+  end
+
+  it "reports one exact refusal for missing, non-file, empty or malformed input on either side" do
+    with_site_pin_files do |root, manifest, lock|
+      site_pin_result(root).should eq(refusal)
+      File.write(manifest, site_manifest(upgrade))
+      site_pin_result(root).should eq(refusal)
+      Dir.mkdir(lock)
+      site_pin_result(root).should eq(refusal)
+      Dir.delete(lock)
+      File.write(lock, "")
+      site_pin_result(root).should eq(refusal)
+      File.write(lock, "shards: [")
+      site_pin_result(root).should eq(refusal)
+      File.write(lock, site_lock(proposed))
+      File.delete(manifest)
+      site_pin_result(root).should eq(refusal)
+      Dir.mkdir(manifest)
+      site_pin_result(root).should eq(refusal)
+      Dir.delete(manifest)
+      File.write(manifest, "")
+      site_pin_result(root).should eq(refusal)
+      File.write(manifest, "dependencies: [")
+      site_pin_result(root).should eq(refusal)
+    end
   end
 
   it "requires one active unambiguous Amber entry per document" do

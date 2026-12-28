@@ -8,7 +8,27 @@ module SiteFrameworkPin
     {"2.0.0-beta.26", "0ebea9c8314bcfc6a166840e43715888d6c68099", "sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4", true},
   }
 
-  # The two selections must match the same row, including all selector keys.
+  # Returns zero for a reviewed pair in *root*. Otherwise writes one diagnostic
+  # to *errors* and returns one.
+  def self.check(root : String, errors : IO) : UInt8
+    return 0_u8 if reviewed_files?(root)
+
+    errors.puts "The site requires a reviewed Amber commit and its matching lock."
+    1_u8
+  end
+
+  private def self.reviewed_files?(root : String) : Bool
+    manifest = File.join(root, "shard.yml")
+    lock = File.join(root, "shard.lock")
+    return false unless File.file?(manifest) && File.file?(lock)
+
+    reviewed?(File.read(manifest), File.read(lock))
+  rescue IO::Error
+    false
+  end
+
+  # Returns true when *manifest* and *lock* select the same reviewed release
+  # with exactly the expected selectors.
   def self.reviewed?(manifest : String, lock : String) : Bool
     declared = selection(manifest, "dependencies") || return false
     locked = selection(lock, "shards") || return false
