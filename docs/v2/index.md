@@ -4,8 +4,8 @@ section: ""
 order: 10
 is_section: true
 description: "Install, verify, and evaluate Amber V2; the newest release is {{release:amber}}"
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33}
-written_on: 2026-12-26
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34}
+written_on: 2027-01-01
 ---
 
 # Amber 2.0 Beta
