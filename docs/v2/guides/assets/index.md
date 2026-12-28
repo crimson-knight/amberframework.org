@@ -4,14 +4,14 @@ section: "guides"
 order: 30
 is_section: true
 description: "Build and serve fingerprinted Amber V2 assets with exact file and deployment boundaries"
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, asset_pipeline: 0.44.3}
-written_on: 2026-12-26
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, asset_pipeline: 0.44.3}
+written_on: 2027-01-02
 ---
 
 # Asset Pipeline
 
 The latest [Asset Pipeline release is `{{release:asset_pipeline}}`]({{release:asset_pipeline.url}}).
-The web app checked with CLI `2.0.33` paired Amber `2.0.0-beta.26` with
+The web app checked with CLI `2.0.34` paired Amber `2.0.0-beta.26` with
 asset_pipeline `0.44.3`. Check your own `shard.yml` before upgrading.
 
 Asset Pipeline turns application-authored CSS, JavaScript, images, fonts, and

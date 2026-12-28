@@ -3,8 +3,8 @@ title: "amber new"
 section: "cli"
 order: 10
 description: "Create the supported Amber V2 beta web application"
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
-written_on: 2026-12-26
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_on: 2027-01-02
 ---
 
 # `amber new`
@@ -44,7 +44,7 @@ is the recommended first run; the explicit form is useful in automation.
 
 ## Web template contract
 
-The web app generated with CLI `2.0.33` contained these dependencies and files.
+The web app generated with CLI `2.0.34` contained these dependencies and files.
 
 - `amberframework/amber`, pinned to the framework release the CLI was built
   for (`2.0.0-beta.26` in this example)
