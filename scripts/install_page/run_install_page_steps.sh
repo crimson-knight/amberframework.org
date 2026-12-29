@@ -1,49 +1,70 @@
 #!/usr/bin/env bash
-# Runs the install page's own commands, in page order and in one shell, from
-# "1. Install the tools" through "4. See the rules work". Use a throwaway
-# machine: the steps install Homebrew packages.
+# Run the numbered sections of Getting Started, then Installation, in one shell.
+# Use a throwaway machine. The steps install Homebrew packages.
 #
 #   scripts/install_page/run_install_page_steps.sh docs/v2/getting-started/installation.md
 #
-# One command differs from what a reader types: `amber watch` runs in the
-# background until /pets/new answers 200.
-#
-# Check quoted checksums and commits against the generated app.
+# Keep the watcher running for the second terminal's checks.
 set -euo pipefail
 
 page_path="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+first_app="$(dirname "$page_path")/index.md"
 work_folder="$(mktemp -d)"
 export server_log="$work_folder/server.log"
 
-answer_one_request() {
-  amber watch >"$server_log" 2>&1 &
-  local watch_pid=$! status=""
+stop_watch() {
+  [ -n "${watch_pid:-}" ] || return 0
+  pkill -P "$watch_pid" 2>/dev/null || true
+  kill "$watch_pid" 2>/dev/null || true
+  wait "$watch_pid" 2>/dev/null || true
+  watch_pid=""
+  cat "$server_log"
+}
+
+start_watch() {
+  local route="$1" status=""
+  shift
+  "$@" >"$server_log" 2>&1 &
+  watch_pid=$!
   for _ in $(seq 1 300); do
-    status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/pets/new || true)"
+    kill -0 "$watch_pid" 2>/dev/null || break
+    status="$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:3000$route" || true)"
     [ "$status" = 200 ] && break
     sleep 1
   done
-  pkill -P "$watch_pid" 2>/dev/null || true
-  kill "$watch_pid" 2>/dev/null || true
-  cat "$server_log"
-  echo "GET /pets/new answered $status"
+  echo "GET $route answered $status"
   [ "$status" = 200 ]
 }
-export -f answer_one_request
+export -f start_watch stop_watch
 
 {
   echo 'set -exuo pipefail'
+  echo 'trap stop_watch EXIT'
   awk '
-    /^## /       { wanted = ($2 ~ /^[1-4]\.$/) }
+    /^## / {
+      if (watching) { print "stop_watch"; watching = 0 }
+      wanted = ($2 ~ /^[1-4]\.$/)
+      route = ($2 == "2." ? "/" : "/pets/new")
+    }
     /^```/       { inside = (wanted && $0 == "```bash"); next }
-    inside && $0 == "amber watch" { print "answer_one_request"; next }
+    inside && $0 == "amber watch" { print "start_watch", route, $0; watching = 1; next }
+    inside && $0 == "git add -- ." { print "test -d .git" }
+    inside && $0 == "minecart install --frozen" {
+      print "git clone --quiet . ../clone"
+      print "(cd ../clone && " $0 ")"
+      next
+    }
     inside       { print }
-  ' "$page_path"
+  ' "$first_app" "$page_path"
 } >"$work_folder/steps.sh"
 
 # An empty or reshaped page must fail, not pass without running anything.
-for required_command in 'brew trust --formula' 'brew install amberframework/amber_cli/amber_cli' 'amber new my_app' 'amber doctor' 'AMBER_ENV=test amber database migrate' 'crystal-alpha spec' 'answer_one_request' 'minecart install --frozen' 'amber-lsp --check'; do
-  grep -qF "$required_command" "$work_folder/steps.sh"
+for required_command in 'brew trust --formula' 'brew install amberframework/amber_cli/amber_cli' \
+    'amber new my_app --type web -y' 'amber assets check' 'start_watch / amber watch' \
+    'crystal-alpha spec' 'crystal-alpha build src/my_app.cr -o bin/my_app' 'git commit' \
+    'minecart install --frozen' 'AMBER_ENV=test amber database migrate' 'start_watch /pets/new amber watch' \
+    'amber doctor' 'amber-lsp --check'; do
+  grep -qF "$required_command" "$work_folder/steps.sh" || { echo "Missing step: $required_command" >&2; exit 1; }
 done
 
 cd "$work_folder"

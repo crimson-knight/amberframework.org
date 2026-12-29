@@ -20,7 +20,8 @@ if rg -n -i -e "$forbidden" "${files[@]}"; then
   exit 1
 fi
 
-rg -F 'brew install amberframework/amber_cli/amber_cli' docs/v2/getting-started/installation.md
+first_app=docs/v2/getting-started/index.md
+rg -F 'brew install amberframework/amber_cli/amber_cli' "$first_app"
 rg -F 'amber new my_app' docs/v2/index.md
 rg -F 'not release-gated with the V2 web beta' docs/v2/guides/native-preview/index.md
 # Versions: "the current release" is a catalog token; a version a page was
@@ -35,9 +36,9 @@ rg -F '{{release:amber_cli}}' docs/v2/getting-started/installation.md
 rg -F '{{release:amber}}' docs/v2/getting-started/installation.md
 rg '^written_for: \{.*asset_pipeline: 0\.' docs/v2/guides/assets/index.md
 rg -F 'asset_pipeline `' docs/v2/guides/assets/index.md
-rg -F 'amber assets check' docs/v2/getting-started/index.md
+rg -F 'amber assets check' "$first_app"
 install_page=docs/v2/getting-started/installation.md
-rg -F 'brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli' "$install_page"
+rg -F 'brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli' "$first_app"
 for tool in amber_cli minecart crystal_alpha; do
   variable="${tool}_version"
   rg -F "{{release:$tool}}" "$install_page"

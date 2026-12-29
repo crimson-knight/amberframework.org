@@ -4,6 +4,7 @@ require "open3"
 require "yaml"
 
 module InstallPage
+  FIRST_APP = "docs/v2/getting-started/index.md"
   PAGE = "docs/v2/getting-started/installation.md"
   GUIDES = %w[index beta-support getting-started/index getting-started/installation
               cli/index cli/new migration-guide/index guides/web-template/index
@@ -18,6 +19,11 @@ module InstallPage
     "brew tap amberframework/amber_cli",
     "brew trust --formula #{FORMULAS.values.join(' ')}",
     "brew install #{FORMULAS.fetch('amber_cli')}"
+  ]
+  FIRST_STEPS = [
+    INSTALL,
+    ["amber new my_app --type web -y", "cd my_app", "amber assets check", "amber watch"],
+    ["crystal-alpha spec", "crystal-alpha build src/my_app.cr -o bin/my_app"]
   ]
   RECOVERY = [
     'git -C "$(brew --repo crimson-knight/agent-crystal)" checkout main',
@@ -55,15 +61,18 @@ module InstallPage
     blocks = text.scan(/^```(?:bash|sh)\n(.*?)^```/m).flatten.map { |body| body.lines.map(&:strip).reject(&:empty?) }
     install_command = /brew\s+install\b.*(?:amber|crystal-alpha|shards-alpha|minecart|agent-crystal)/
     installs = blocks.select { |block| block.any? { |line| line.match?(install_command) } }
-    if path == PAGE || text.match?(install_command)
+    if path == FIRST_APP || text.match?(install_command)
       unless installs.size == 1 && installs.first.take(INSTALL.size) == INSTALL
         raise "#{path}: expected both taps, formula trust and the released CLI install in order"
       end
     end
-    return unless path == PAGE
-
-    raise "#{path}: restore both taps to main before upgrading" unless blocks.include?(RECOVERY)
-    raise "#{path}: unexpected install commands" unless installs.first == INSTALL
+    if path == FIRST_APP
+      raise "#{path}: unexpected install commands" unless installs.first == INSTALL
+      raise "#{path}: expected the first app commands in order" unless blocks.take(FIRST_STEPS.size) == FIRST_STEPS
+    elsif path == PAGE
+      raise "#{path}: keep installation steps on Getting Started" unless installs.empty?
+      raise "#{path}: restore both taps to main before upgrading" unless blocks.include?(RECOVERY)
+    end
   end
 
   def self.check_guide(path, page, cli, pins)

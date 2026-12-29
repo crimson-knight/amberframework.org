@@ -7,24 +7,34 @@ rescue RuntimeError => error
   raise unless error.message == message
 end
 
-path = InstallPage::PAGE
+first = InstallPage::FIRST_APP
+guide = File.read(first)
+InstallPage.check_page(first, guide)
 block = "```bash\n#{InstallPage::INSTALL.join("\n")}\n```\n"
-page = block + "\n```bash\n#{InstallPage::RECOVERY.join("\n")}\n```\n"
-InstallPage.check_page(path, page)
 InstallPage.check_page("docs/v2/index.md", block)
 refuses("blog/post.md: expected both taps, formula trust and the released CLI install in order") do
   InstallPage.check_page("blog/post.md", "brew install shards-alpha")
 end
 InstallPage.check_page("docs/v2/index.md", "commit: #{'a' * 40}")
-["", page.sub("brew trust", "brew skip"), page.sub("amber_cli/minecart ", ""),
- page.sub("brew install", "brew install --HEAD"), page + block].each do |invalid|
-  refuses("#{path}: expected both taps, formula trust and the released CLI install in order") do
-    InstallPage.check_page(path, invalid)
+["", guide.sub("brew trust", "brew skip"), guide.sub("amber_cli/minecart ", ""),
+ guide.sub("brew install", "brew install --HEAD"), guide + block].each do |invalid|
+  refuses("#{first}: expected both taps, formula trust and the released CLI install in order") do
+    InstallPage.check_page(first, invalid)
   end
 end
-refuses("#{path}: unexpected install commands") do
-  InstallPage.check_page(path, page.sub("```\n", "brew update\n```\n"))
+refuses("#{first}: unexpected install commands") do
+  InstallPage.check_page(first, guide.sub("```\n", "brew update\n```\n"))
 end
+InstallPage::FIRST_STEPS.drop(1).flatten.each do |command|
+  refuses("#{first}: expected the first app commands in order") do
+    InstallPage.check_page(first, guide.sub(command, "changed"))
+  end
+end
+
+path = InstallPage::PAGE
+page = File.read(path)
+InstallPage.check_page(path, page)
+refuses("#{path}: keep installation steps on Getting Started") { InstallPage.check_page(path, page + block) }
 InstallPage::RECOVERY.each do |line|
   refuses("#{path}: restore both taps to main before upgrading") { InstallPage.check_page(path, page.sub(line, "")) }
 end
@@ -87,4 +97,4 @@ end
 refuses("guide: expected asset_pipeline commit: #{'2' * 40} # v1.0.2") do
   InstallPage.check_guide("guide", guide.sub("# v1.0.2", "# v1.0.3"), "2.0.30", pins)
 end
-puts "Install, recovery, formula, version, checksum and starter pin tests passed"
+puts "Install, first app, recovery, formula, version, checksum and starter pin tests passed"

@@ -12,7 +12,7 @@ own dependency lock.
 
 ## Local development
 
-Install the [released tools](docs/v2/getting-started/installation.md), then run
+Install the [released tools](docs/v2/getting-started/index.md#1-install-the-tools), then run
 these commands from the site checkout.
 
 ```sh

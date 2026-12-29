@@ -196,10 +196,12 @@ The second command reads all three public formulas and the released CLI's
 then compare the generated app with the updated examples.
 Use release tokens for the versions readers should expect.
 
-The Install page workflow runs the audit daily and on changes. On a relevant
-pull request it also runs the guide's first four steps on Linux, checks the
-installed formulas, compares the generated pins and checksum, and requests
-`/pets/new`. Manual and release runs include macOS (see RELEASING.md).
+The Install page workflow runs the audit daily and on changes.
+On a relevant pull request it runs the numbered steps in
+[Getting Started](docs/v2/getting-started/index.md) and [Installation](docs/v2/getting-started/installation.md) on Linux.
+It requests `/` before the tests and `/pets/new` after the migrations.
+It also checks the installed formulas, the generated pins and the checksum.
+Manual and release runs include macOS (see RELEASING.md).
 
 ### Reviewer checklist for every pull request that touches content
 
