@@ -11,8 +11,8 @@
   <div class="site-container page-hero-grid">
     <div>
       <p class="eyebrow">Release notes · synchronized from GitHub</p>
-      <h1>Know what shipped.<br><em>And what beta means.</em></h1>
-      <p>Compare the V2 web beta and standalone CLI, then read the release notes from GitHub. Dates are in UTC.</p>
+      <h1>Know what shipped.<br><em>And what that means.</em></h1>
+      <p>Compare the V2 release candidate and standalone CLI, then read the release notes from GitHub. Dates are in UTC.</p>
     </div>
     <div class="release-sync-card">
       <span>Last synchronized</span>
@@ -41,7 +41,7 @@
         <% end %>
         <% if release = beta_release %>
           <article class="release-choice-card release-choice-beta">
-            <span class="release-status">V2 web beta</span>
+            <span class="release-status">V2 release candidate</span>
             <h3><%= release.tag_name %></h3>
             <time datetime="<%= release.published_at %>"><%= release.published_on %></time>
             <p>The current V2 framework tag and release-gated ECR web path. It is a prerelease, but it is not a promise of a difficult rewrite before stable.</p>
@@ -65,7 +65,7 @@
   <section class="section beta-explainer-section">
     <div class="site-container beta-explainer-grid">
       <div>
-        <p class="eyebrow">The word “beta,” unpacked</p>
+        <p class="eyebrow">“Release candidate,” unpacked</p>
         <h2>The web path is coherent.<br><em>The frontier stays named.</em></h2>
       </div>
       <div class="beta-explainer-copy">

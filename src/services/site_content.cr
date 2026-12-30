@@ -54,7 +54,7 @@ module SiteContent
     },
     "releases" => {
       title:       "Amber releases",
-      description: "Dated Amber Framework and Amber CLI releases synchronized from GitHub, with the V2 web beta boundary explained in plain language.",
+      description: "Dated Amber Framework and Amber CLI releases synchronized from GitHub, with the V2 release candidate boundary explained in plain language.",
       sections:    [
         "## Current choices\nAmber Framework 1.5.0 is the final 1.x release and 1.x is hard deprecated, the newest V2 framework release is Amber Framework {{release:amber}}, and the newest standalone application generator is Amber CLI {{release:amber_cli}}.",
         "## What beta means\nThe V2 tag is a prerelease while its web path is tested in public. The release-gated path includes Grant, SQL migrations, SQLite, and fingerprinted authored assets; attachments, generated auth/API resources, and native output keep separate preview labels.",
