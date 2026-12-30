@@ -54,22 +54,30 @@ module SiteReleases
     "https://github.com/#{ARCHIVES.fetch(key).first}/releases/download/v#{version}"
   end
 
-  # GitHub records the SHA-256 of every release file. Ask only for the releases
-  # the page does not name yet.
+  # Use the authenticated GitHub response the publisher just verified. A second
+  # request from a hosted runner can hit the shared anonymous API limit.
   def self.archive_checksums(page, versions)
     changed = ARCHIVES.reject { |key, _| page.match?(/=#{Regexp.escape(archive_url(key, versions.fetch(key)))}$/) }
+    return {} if changed.empty?
+
+    repositories = JSON.parse(File.read("public/release-tracker/current/snapshot.json")).fetch("repositories")
     changed.to_h do |key, (repository, file)|
-      url = "https://api.github.com/repos/#{repository}/releases/tags/v#{versions.fetch(key)}"
-      body, status = Open3.capture2("curl", "-fsSL", "--retry", "3", url)
-      raise "Cannot read #{url}" unless status.success?
-      asset = JSON.parse(body).fetch("assets").find { |entry| entry.fetch("name") == file }
-      [key, asset ? asset["digest"].to_s.delete_prefix("sha256:") : ""]
+      version = versions.fetch(key)
+      repo = repositories.find { |item| item.fetch("repository") == repository }
+      release = repo&.fetch("list_of_releases")&.find { |item| item.fetch("tag_name") == "v#{version}" }
+      asset = release&.fetch("list_of_assets")&.find { |item| item.fetch("asset_title") == file }
+      digest = asset&.fetch("github_reported_digest", nil)
+      unless asset && asset["download_url"] == "#{archive_url(key, version)}/#{file}" && /\Asha256:[0-9a-f]{64}\z/.match?(digest.to_s)
+        raise "Invalid #{file} checksum"
+      end
+      [key, digest.delete_prefix("sha256:")]
     end
   end
 
   def self.update_archives(text, versions, checksums)
+    variables = {"crystal_alpha" => "compiler", "minecart" => "minecart", "amber_cli" => "cli"}
     ARCHIVES.each do |key, (repository, file)|
-      address = %r{(=https://github\.com/#{repository}/releases/download/v)(.+)$}
+      address = %r{^(  #{variables.fetch(key)}=https://github\.com/#{repository}/releases/download/v)(\S+)$}
       sum = /^[0-9a-f]{64}(  #{Regexp.escape(file)})$/
       raise "#{InstallPage::PAGE}: expected one #{file} download and checksum" unless text.scan(address).size == 1 && text.scan(sum).size == 1
       version = versions.fetch(key)
@@ -77,7 +85,11 @@ module SiteReleases
       raise "Invalid #{file} checksum" unless /\A[0-9a-f]{64}\z/.match?(checksums[key].to_s)
       text = text.sub(address) { "#{$1}#{version}" }.sub(sum) { "#{checksums[key]}#{$1}" }
     end
-    text.gsub(%r{(\$HOME/agent-crystal/)[^/"\n]+}) { "#{$1}#{versions.fetch('crystal_alpha')}" }
+    folder = %r{^((?:  prefix|export PATH)="\$HOME/agent-crystal/)[^/"\n]+}
+    unless text.scan(folder).flatten.sort == ['  prefix="$HOME/agent-crystal/', 'export PATH="$HOME/agent-crystal/']
+      raise "#{InstallPage::PAGE}: expected compiler prefix and PATH"
+    end
+    text.gsub(folder) { "#{$1}#{versions.fetch('crystal_alpha')}" }
   end
 
   def self.update_guide(path, text, versions, pins, checksums, today)

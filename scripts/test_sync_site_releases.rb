@@ -104,3 +104,86 @@ Dir.mktmpdir do |dir|
   end
 end
 puts "Two release refreshes, all starter guides, history, malformed pins and unchanged rerun passed"
+
+# The scheduled workflow already collected these files with its GitHub token.
+page = File.read(InstallPage::PAGE)
+current = YAML.safe_load(page[/^written_for: .+$/]).fetch("written_for")
+file = "amber_cli-darwin-arm64.tar.gz"
+["  wrong=", "  # cli="].each do |replacement|
+  refuses("#{InstallPage::PAGE}: expected one #{file} download and checksum") do
+    SiteReleases.update_archives(page.sub("  cli=", replacement), current, {})
+  end
+end
+["  prefix=", "export PATH="].each do |prefix|
+  refuses("#{InstallPage::PAGE}: expected compiler prefix and PATH") do
+    SiteReleases.update_archives(page.sub(prefix, "other="), current, {})
+  end
+end
+Dir.mktmpdir do |dir|
+  Dir.chdir(dir) do
+    versions = current.merge("amber_cli" => "2.9.99")
+    url = SiteReleases.archive_url("amber_cli", versions["amber_cli"])
+    asset = {"asset_title" => file, "download_url" => "#{url}/#{file}", "github_reported_digest" => "sha256:#{'a' * 64}"}
+    release = {"tag_name" => "v2.9.99", "list_of_assets" => [asset]}
+    repo = {"repository" => "amberframework/amber_cli", "list_of_releases" => [release]}
+    path = "public/release-tracker/current/snapshot.json"
+    FileUtils.mkdir_p(File.dirname(path))
+    [asset, asset.merge("download_url" => "wrong"), asset.merge("github_reported_digest" => "a" * 64),
+     asset.merge("github_reported_digest" => nil), asset.merge("github_reported_digest" => "sha256:#{'a' * 63}")].each do |candidate|
+      release["list_of_assets"] = [candidate]
+      File.write(path, JSON.generate("repositories" => [repo]))
+      if candidate == asset
+        raise "Wrong snapshot checksum" unless SiteReleases.archive_checksums(page, versions) == {"amber_cli" => "a" * 64}
+      else
+        refuses("Invalid #{file} checksum") { SiteReleases.archive_checksums(page, versions) }
+      end
+    end
+  end
+end
+# Each tool changes independently. A repeated rejection leaves the original page intact.
+started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+page = File.read(InstallPage::PAGE)
+keys = SiteReleases::ARCHIVES.keys
+current = YAML.safe_load(page[/^written_for: .+$/]).fetch("written_for")
+future = {"crystal_alpha" => "1.22.4-incremental-101", "minecart" => "2027.01.01.1", "amber_cli" => "2.1.100"}
+states = [false, true].product([:valid, :missing, :cut], [:complete, :address, :checksum])
+cases = successes = 0
+states.repeated_permutation(3) do |combination|
+  cases += 1
+  text = page.dup
+  versions = {}
+  digests = {}
+  expected = page.dup
+  error = nil
+  keys.zip(combination).each_with_index do |(key, (moved, digest, section)), index|
+    _, file = SiteReleases::ARCHIVES.fetch(key)
+    url = SiteReleases.archive_url(key, current.fetch(key))
+    sum = page.lines.find { |line| line.end_with?("  #{file}\n") } or raise file
+    version = versions[key] = (moved ? future : current).fetch(key)
+    hex = (index + 1).to_s * 64
+    digests[key] = digest == :cut ? hex.chop : hex unless digest == :missing
+    text.sub!(url, "") if section == :address
+    text.sub!(sum, "") if section == :checksum
+    error ||= "#{InstallPage::PAGE}: expected one #{file} download and checksum" unless section == :complete
+    next unless moved
+    error ||= "Invalid #{file} checksum" unless digest == :valid
+    expected.sub!(url, SiteReleases.archive_url(key, version))
+    expected.sub!(sum, "#{hex}  #{file}\n")
+    expected.gsub!("$HOME/agent-crystal/#{current[key]}", "$HOME/agent-crystal/#{version}") if key == "crystal_alpha"
+  end
+  original = text.dup
+  2.times do |run|
+    begin
+      result = SiteReleases.update_archives(text.freeze, versions, run == 1 && !error ? {} : digests)
+    rescue RuntimeError => exception
+      raise unless exception.message == error && text == original
+      next
+    end
+    raise "Accepted #{combination}: #{error}" if error
+    raise "Wrong page for #{combination}, run #{run + 1}" unless result == expected
+    text = result
+  end
+  successes += 1 unless error
+end
+raise "Incomplete walk" unless cases == 5832 && successes == 64
+puts "%d cases twice, %d valid, %d refused, %.3f seconds" % [cases, successes, cases - successes, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started]

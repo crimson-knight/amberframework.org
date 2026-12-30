@@ -108,6 +108,30 @@ async function runCase({width, root, resizeTo, before, start}) {
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced !== (motion === 'reduced')) problems.push(`page sees prefers-reduced-motion ${reduced}`);
 
+  if (width === 390 && !before && !start) {
+    // On this page the header's button presses Start; elsewhere it opens /start.
+    const header = doc.querySelector('[data-start-link]');
+    const shop = doc.querySelector('[data-start-shop]');
+    const button = shop.querySelector('.go9');
+    if (!shop.classList.contains('night')) problems.push('shop should wait for Start');
+    button.focus();
+    if (doc.activeElement !== button) problems.push('Start cannot take keyboard focus');
+    for (const control of reduced ? [header, button] : [header]) {
+      shop.classList.remove('open');
+      const press = new win.MouseEvent('click', {bubbles: true, cancelable: true});
+      control.dispatchEvent(press);
+      if (control === header && !press.defaultPrevented) problems.push('header left the page instead of pressing Start');
+      if (!reduced) await delay(9000);
+      if (!shop.classList.contains('open')) problems.push(`shop failed to open from ${control === header ? 'the header' : 'Start'}`);
+    }
+    if (reduced && shop.querySelector('.mv')) problems.push('film played during reduced motion');
+    const copied = [];
+    Object.defineProperty(win.navigator, 'clipboard', {value: {writeText: text => copied.push(text)}});
+    for (const copy of doc.querySelectorAll('#start [data-copy]')) copy.click();
+    if (copied.length !== 3 || copied[1] !== expected.join('\n') ||
+        copied[2] !== 'amber new home_garage\ncd home_garage\namber watch') problems.push('copied the wrong commands');
+  }
+
   const replayButton = doc.querySelector('[data-terminal-replay]');
   const automatic = start === 'scroll the demo into view without clicking';
   if (automatic) {

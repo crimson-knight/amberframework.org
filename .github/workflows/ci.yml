@@ -44,7 +44,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:3212/ >/dev/null; then break; fi
             sleep 1
           done
-          for path in / /start /start.md /pioneers /pioneers.md /pioneers.json /roadmap /research /release-tracker /release-tracker.json /docs/v2/knowledge.md; do
+          for path in / /start /start.md /start.json /pioneers /pioneers.md /pioneers.json /roadmap /research /release-tracker /release-tracker.json /docs/v2/knowledge.md; do
             curl --fail --silent --show-error "http://127.0.0.1:3212$path" >/dev/null
           done
           curl --fail --silent http://127.0.0.1:3212/pioneers | grep -F 'amber-pioneers-crystal-trail-v1-'

@@ -28,12 +28,17 @@ describe HomeController do
       positions = positions_of(html,
         "<h1>Push to start.</h1>",
         "<h2>This is what you get.</h2>",
+        "Amber LSP plugin setup complete.",
+        "Amber agent loop installed.",
+        "Successfully created home_garage!",
         "<h2>It all came with the button.</h2>",
         "<h2>Meet your crew.</h2>",
         "<h2>Your turn.</h2>",
         "<h2 class=\"hero-title\">Build the business.<br>",
       )
       positions.should eq(positions.sort)
+      html.should contain(%(<a href="/docs/v2/getting-started">Exact guide</a>))
+      html.should contain(%(<b>Gemma</b><em>Your files</em>))
       html.should contain("<title>Amber 2 — Build the business, not the boilerplate</title>")
       html.should contain(%(<link rel="canonical" href="https://amberframework.org/">))
     end

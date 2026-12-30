@@ -63,6 +63,9 @@
   font: 600 17px var(--sans);
   cursor: pointer;
 }
+.push-to-start:not(.ready) button {
+  visibility: hidden;
+}
 .push-to-start button:focus-visible {
   outline: 3px solid var(--acc);
   outline-offset: 3px;

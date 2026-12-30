@@ -205,6 +205,7 @@
     });
   }
 
+  part.classList.add('ready');
   wrapWords();
   colorLines();
   new ResizeObserver(colorLines).observe(document.body);
