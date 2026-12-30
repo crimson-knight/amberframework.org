@@ -4,6 +4,7 @@ require "open3"
 require "yaml"
 
 module InstallPage
+  FIRST_APP = "docs/v2/getting-started/index.md"
   PAGE = "docs/v2/getting-started/installation.md"
   GUIDES = %w[index beta-support getting-started/index getting-started/installation
               cli/index cli/new migration-guide/index guides/web-template/index
@@ -18,6 +19,22 @@ module InstallPage
     "brew tap amberframework/amber_cli",
     "brew trust --formula #{FORMULAS.values.join(' ')}",
     "brew install #{FORMULAS.fetch('amber_cli')}"
+  ]
+  FIRST_STEPS = [
+    INSTALL,
+    ["amber new my_app --type web -y", "cd my_app", "amber assets check", "amber watch"],
+    ["crystal-alpha spec", "crystal-alpha build src/my_app.cr -o bin/my_app"],
+    ["git add -- .", "git status", 'git commit -m "New Amber app" -- .'],
+    ["minecart install --frozen"],
+    ["amber generate scaffold Pet name:string:required species:string:required adopted:bool",
+     "amber database migrate", "AMBER_ENV=test amber database migrate", "crystal-alpha spec", "amber watch"]
+  ]
+  TOOL_CHECKS = [
+    ["amber --version", "amber-lsp --version", "minecart --version", "brew list --versions agent-crystal"],
+    ["amber doctor"],
+    ["amber-lsp context"],
+    ["amber-lsp --check src/controllers/home_controller.cr"],
+    ["amber-lsp lookup 'Grant::Base.where'", "amber-lsp lookup 'String#split'"]
   ]
   RECOVERY = [
     'git -C "$(brew --repo crimson-knight/agent-crystal)" checkout main',
@@ -41,6 +58,15 @@ module InstallPage
     archive
   end
 
+  # Match the numbered Bash sections the workflow actually runs.
+  def self.numbered_steps(text)
+    sections = text.split(/^## /).drop(1).grep(/\A[1-4]\. /)
+    sections.each_with_index.flat_map do |section, index|
+      return [] unless section.start_with?("#{index + 1}. ")
+      section.scan(/^```bash\n(.*?)^```$/m).flatten.map { |body| body.lines.map(&:chomp).reject(&:empty?) }
+    end
+  end
+
   def self.check_page(path, text)
     text.each_line.with_index(1) do |line, number|
       if line.match?(/\b(?:checkout|switch|reset|restore|fetch)\b.*\b[0-9a-f]{7,40}\b|(?:\btaps?\b|_tap|homebrew-|brew --repo|amberframework\/amber_cli@|crimson-knight\/agent-crystal@)[^\n]*\b[0-9a-f]{7,40}\b/i)
@@ -55,21 +81,30 @@ module InstallPage
     blocks = text.scan(/^```(?:bash|sh)\n(.*?)^```/m).flatten.map { |body| body.lines.map(&:strip).reject(&:empty?) }
     install_command = /brew\s+install\b.*(?:amber|crystal-alpha|shards-alpha|minecart|agent-crystal)/
     installs = blocks.select { |block| block.any? { |line| line.match?(install_command) } }
-    if path == PAGE || text.match?(install_command)
+    if path == FIRST_APP || text.match?(install_command)
       unless installs.size == 1 && installs.first.take(INSTALL.size) == INSTALL
         raise "#{path}: expected both taps, formula trust and the released CLI install in order"
       end
     end
-    return unless path == PAGE
-
-    raise "#{path}: restore both taps to main before upgrading" unless blocks.include?(RECOVERY)
-    raise "#{path}: unexpected install commands" unless installs.first == INSTALL
+    if path == FIRST_APP
+      raise "#{path}: unexpected install commands" unless installs.first == INSTALL
+      raise "#{path}: expected the first app commands in order" unless numbered_steps(text) == FIRST_STEPS
+    elsif path == PAGE
+      raise "#{path}: keep installation steps on Getting Started" unless installs.empty?
+      raise "#{path}: expected the installed tool checks in order" unless numbered_steps(text) == TOOL_CHECKS
+      raise "#{path}: restore both taps to main before upgrading" unless blocks.include?(RECOVERY)
+    end
   end
 
   def self.check_guide(path, page, cli, pins)
     written = YAML.safe_load(page[/^written_for: .+$/] || "{}").fetch("written_for", {})
     raise "#{path}: expected amber_cli #{cli}" unless written["amber_cli"] == cli
-    %w[amber grant asset_pipeline].each do |key|
+    keys = %w[amber grant asset_pipeline]
+    if pins.key?("gemma") && path.end_with?("/guides/web-template/index.md")
+      raise "#{path}: expected Gemma dependency" unless page.include?("  gemma:\n    github: crimson-knight/gemma\n    commit: ")
+      keys << "gemma"
+    end
+    keys.each do |key|
       pin = pins.fetch(key)
       version = pin.fetch("version")
       next unless key == "amber" || written.key?(key) || page.include?("  #{key}:\n")

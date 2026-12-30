@@ -17,14 +17,18 @@ module SiteReleases
     TOOLS.transform_values { |project| newest.fetch(project) }
   end
 
+  PIN_VERSION = /\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+(?:\.\d+)?)?/
+
   def self.validate(versions, formulas, pins)
     versions.each do |key, version|
       raise "#{key}: catalog #{version}, formula #{formulas.fetch(key)}" unless version == formulas.fetch(key)
     end
-    %w[amber grant asset_pipeline mica beryl mysql].each do |key|
+    keys = %w[amber grant asset_pipeline mica beryl mysql]
+    keys << "gemma" if pins.key?("gemma")
+    keys.each do |key|
       pin = pins.fetch(key)
       raise "Invalid #{key} commit" unless /\A[0-9a-f]{40}\z/.match?(pin.fetch("commit"))
-      raise "Invalid #{key} version" unless /\A\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?\z/.match?(pin.fetch("version"))
+      raise "Invalid #{key} version" unless /\A#{PIN_VERSION}\z/.match?(pin.fetch("version"))
       raise "Invalid #{key} checksum" unless /\Asha256-v2:[0-9a-f]{64}\z/.match?(pin.fetch("checksum"))
     end
   end
@@ -44,6 +48,11 @@ module SiteReleases
     updated = text.sub(/^written_for: .+$/) do |line|
       line.gsub(/(\w+): ([\d.]+(?:-[\w.-]+)?)/) { "#{$1}: #{targets.fetch($1)}" }
     end
+    # The CLI started bundling Gemma with its own compiler requirement.
+    if pins.key?("gemma") && path.end_with?("/guides/web-template/index.md") && !updated.include?("  gemma:\n")
+      updated.sub!(/^written_for: (.+)\}$/) { "written_for: #{$1}, gemma: #{targets.fetch('gemma')}}" }
+      updated.sub!(/^  asset_pipeline:$/) { "  gemma:\n    github: crimson-knight/gemma\n    commit: #{pins['gemma']['commit']} # v#{targets['gemma']}\n  asset_pipeline:" }
+    end
     # Only the direct upgrade and starter sections follow today's CLI.
     # Earlier migration instructions belong to the release they describe.
     start = path.end_with?("/migration-guide/index.md") ? updated.index("## From Amber 1.x to 2.0") : updated.index("\n# ")
@@ -52,11 +61,17 @@ module SiteReleases
     cli = versions.fetch("amber_cli")
     body.gsub!(/(CLI `?|amber_cli\/blob\/v|docs\/releases\/)2\.\d+\.\d+/) { "#{$1}#{cli}" }
     {"Amber" => "amber", "Grant" => "grant", "asset_pipeline" => "asset_pipeline", "Asset Pipeline" => "asset_pipeline"}.each do |label, key|
-      body.gsub!(/(#{label} `)\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?`/) { "#{$1}#{targets[key]}`" }
+      body.gsub!(/(#{label} `)#{PIN_VERSION}`/) { "#{$1}#{targets[key]}`" }
     end
-    body.gsub!(/(for \(`)2\.0\.0-beta\.\d+(` in this example\))/) { "#{$1}#{targets['amber']}#{$2}" }
+    body.gsub!(/(for \(`)#{PIN_VERSION}(` in this example\))/) { "#{$1}#{targets['amber']}#{$2}" }
     body.gsub!(%r{grant/blob/v\d+\.\d+\.\d+/}) { "grant/blob/v#{targets['grant']}/" }
-    body.gsub!(/^(  (amber|grant|asset_pipeline):\n    github: .+\n    commit: ).+$/) do
+    if pins.key?("gemma")
+      floors = %w[amber grant gemma asset_pipeline].map { |key| pins.fetch(key)["minimum_crystal"] }.compact
+      raise "Invalid Crystal minimum" unless pins["gemma"]["minimum_crystal"] && floors.all? { |v| /\A\d+\.\d+\.\d+\z/.match?(v) }
+      minimum = floors.max_by { |v| v.split(".").map(&:to_i) }
+      body.gsub!(/>= \d+\.\d+\.\d+, < 2\.0/, ">= #{minimum}, < 2.0")
+    end
+    body.gsub!(/^(  (amber|grant|gemma|asset_pipeline):\n    github: .+\n    commit: ).+$/) do
       "#{$1}#{pins.fetch($2).fetch('commit')} # v#{targets.fetch($2)}"
     end
     updated = updated[0...start] + body

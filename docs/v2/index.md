@@ -4,7 +4,7 @@ section: ""
 order: 10
 is_section: true
 description: "Install, verify, and evaluate Amber V2; the newest release is {{release:amber}}"
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33}
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34}
 written_on: 2026-12-26
 ---
 
@@ -42,11 +42,9 @@ amber watch
 Web is the default application type. `amber new my_app --type web` is the
 explicit equivalent. Native generation is a separate preview surface.
 
-Start with [Installation](getting-started/installation/) for the platform
-matrix, checksums, and troubleshooting, then follow the
-[web-app walkthrough](getting-started/). The
-[web template reference](guides/web-template/) explains every generated layer
-and its release boundary.
+[Build your first web app](getting-started/) from installation through the first page in your browser.
+See [Installation](getting-started/installation/) for tool versions and upgrades.
+The [web template reference](guides/web-template/) explains each generated file.
 
 ## What is in the framework beta
 
