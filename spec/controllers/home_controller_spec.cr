@@ -31,7 +31,7 @@ describe HomeController do
         "<h2>It all came with the button.</h2>",
         "<h2>Meet your crew.</h2>",
         "<h2>Your turn.</h2>",
-        "<h1>Build the business.<br>",
+        "<h2 class=\"hero-title\">Build the business.<br>",
       )
       positions.should eq(positions.sort)
       html.should contain("<title>Amber 2 — Build the business, not the boilerplate</title>")
@@ -63,7 +63,7 @@ describe HomeController do
       html = rendered_front_page("/start")
 
       html.should contain("<h1>Push to start.</h1>")
-      html.should contain("<h1>Build the business.<br>")
+      html.should contain("<h2 class=\"hero-title\">Build the business.<br>")
       html.should contain("<title>Push to start — Amber Framework</title>")
       html.should match(/<meta property="og:image" content="https:\/\/amberframework\.org\/assets\/start\/push-to-start-1200x630[^"]*\.jpg">/)
       html.should contain(%(<link rel="canonical" href="https://amberframework.org/">))
