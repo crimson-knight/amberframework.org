@@ -26,6 +26,7 @@ end
 feed << feed.first.merge("tag_name" => "v2.0.27", "published_at" => "2026-12-13T00:00:00Z")
 raise unless SiteReleases.catalog_versions(feed.reverse) == tools
 pins = lock("2.0.0-beta.22", 1)
+sums = {"crystal_alpha" => "a" * 64, "minecart" => "b" * 64, "amber_cli" => "c" * 64}
 paths = InstallPage::GUIDES + [SiteReleases::DECLARATIONS]
 migration = "docs/v2/migration-guide/index.md"
 history = File.read(migration)[/^## From beta.*?(?=^## From Amber 1.x)/m] or raise "Missing upgrade history"
@@ -52,19 +53,25 @@ Dir.mktmpdir do |dir|
   Dir.chdir(dir) do
     before = paths.map { |path| File.read(path) }
     refuses("amber_cli: catalog 2.0.28, formula 2.0.27") do
-      SiteReleases.refresh(tools, tools.merge("amber_cli" => "2.0.27"), pins)
+      SiteReleases.refresh(tools, tools.merge("amber_cli" => "2.0.27"), pins, sums)
     end
     %w[commit checksum].each do |field|
       refuses("Invalid grant #{field}") do
-        SiteReleases.refresh(tools, tools, pins.merge("grant" => pins["grant"].merge(field => pins["grant"][field].chop)))
+        SiteReleases.refresh(tools, tools, pins.merge("grant" => pins["grant"].merge(field => pins["grant"][field].chop)), sums)
+      end
+    end
+    # GitHub gave no digest, or a cut one, for a release the page must name.
+    ["", "c" * 63].each do |checksum|
+      refuses("Invalid amber_cli-darwin-arm64.tar.gz checksum") do
+        SiteReleases.refresh(tools, tools, pins, sums.merge("amber_cli" => checksum))
       end
     end
     raise "Rejected input changed the guides" unless paths.map { |path| File.read(path) } == before
-    SiteReleases.refresh(tools, tools, pins)
+    SiteReleases.refresh(tools, tools, pins, sums)
     tools["amber_cli"] = "2.0.29"
     pins = lock("2.0.0-beta.23", 7)
     pins["mica"]["version"] = "0.10.5"
-    updated = SiteReleases.refresh(tools, tools, pins, today: "2026-12-22")
+    updated = SiteReleases.refresh(tools, tools, pins, {"amber_cli" => "d" * 64}, today: "2026-12-22")
     raise "Missed #{paths - updated}" unless paths == updated
     paths.each do |path|
       text = File.read(path)
@@ -75,9 +82,15 @@ Dir.mktmpdir do |dir|
     page = File.read(InstallPage::PAGE)
     raise unless page.include?("| Mica | XML request bodies |") && page.include?("| Mica | `0.10.5`") && page.include?("cites: [0.10.5,")
     raise unless page.include?("v2.0.29/scripts/pinned_releases.lock.yml") && page.include?(pins["amber"]["checksum"])
+    SiteReleases::ARCHIVES.each do |key, (repository, file)|
+      raise "Stale #{key} archive" unless page.include?("=https://github.com/#{repository}/releases/download/v#{tools[key]}\n") &&
+                                          page.include?("#{sums.merge('amber_cli' => 'd' * 64)[key]}  #{file}\n")
+    end
+    raise "Stale compiler folder" unless page.scan(%r{\$HOME/agent-crystal/([^/"\n]+)}).flatten == [tools["crystal_alpha"]] * 2
+    raise "Asked for archives the page already names" unless SiteReleases.archive_checksums(page, tools).empty?
     raise unless File.read(migration).include?(history)
     raise unless File.read("docs/v2/cli/new.md").include?("`2.0.0-beta.23` in this example")
-    raise "Second run changed files" unless SiteReleases.refresh(tools, tools, pins, today: "2026-12-23").empty?
+    raise "Second run changed files" unless SiteReleases.refresh(tools, tools, pins, {}, today: "2026-12-23").empty?
   end
 end
 puts "Two release refreshes, all starter guides, history, malformed pins and unchanged rerun passed"

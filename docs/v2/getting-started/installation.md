@@ -142,7 +142,7 @@ On Apple silicon, the [Homebrew commands](/docs/v2/getting-started#1-install-the
 work on macOS 15. Homebrew builds Crystal Alpha, Minecart and Amber CLI from
 source there. That took about 15 minutes in our run.
 
-For a faster first install, use the three prebuilt archives we tested together.
+For a faster first install, use the three prebuilt release archives.
 You'll need Git, the Xcode Command Line Tools and an administrator account.
 This checks all three downloads before unpacking them. It installs the compiler
 and Minecart in your home folder and the CLI and language server in `/usr/local`.

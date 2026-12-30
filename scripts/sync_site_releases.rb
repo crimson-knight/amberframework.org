@@ -10,6 +10,13 @@ module SiteReleases
   TOOLS = {"amber_cli" => "Amber CLI", "minecart" => "Minecart", "crystal_alpha" => "Crystal Alpha"}
   COMPANIONS = {"Mica" => "mica", "Beryl" => "beryl", "`mysql` (crimson-knight/crystal-mysql)" => "mysql"}
 
+  # The three downloads of "Release archives for macOS 15" on the install page.
+  ARCHIVES = {
+    "crystal_alpha" => ["crimson-knight/crystal", "crystal-alpha-darwin-arm64.tar.gz"],
+    "minecart" => ["crimson-knight/shards", "minecart-darwin-arm64.tar.gz"],
+    "amber_cli" => ["amberframework/amber_cli", "amber_cli-darwin-arm64.tar.gz"]
+  }
+
   def self.catalog_versions(releases)
     newest = releases.group_by { |entry| entry.fetch("project") }.transform_values do |entries|
       entries.max_by { |entry| entry.fetch("published_at") }.fetch("tag_name").delete_prefix("v")
@@ -39,7 +46,37 @@ module SiteReleases
     text.sub(/^(grep -A3 '\^  amber:' shard.lock +# checksum: ).+$/) { "#{$1}#{pins['amber']['checksum']}" }
   end
 
-  def self.update_guide(path, text, versions, pins, today)
+  def self.archive_url(key, version)
+    "https://github.com/#{ARCHIVES.fetch(key).first}/releases/download/v#{version}"
+  end
+
+  # GitHub records the SHA-256 of every release file. Ask only for the releases
+  # the page does not name yet.
+  def self.archive_checksums(page, versions)
+    changed = ARCHIVES.reject { |key, _| page.match?(/=#{Regexp.escape(archive_url(key, versions.fetch(key)))}$/) }
+    changed.to_h do |key, (repository, file)|
+      url = "https://api.github.com/repos/#{repository}/releases/tags/v#{versions.fetch(key)}"
+      body, status = Open3.capture2("curl", "-fsSL", "--retry", "3", url)
+      raise "Cannot read #{url}" unless status.success?
+      asset = JSON.parse(body).fetch("assets").find { |entry| entry.fetch("name") == file }
+      [key, asset ? asset["digest"].to_s.delete_prefix("sha256:") : ""]
+    end
+  end
+
+  def self.update_archives(text, versions, checksums)
+    ARCHIVES.each do |key, (repository, file)|
+      address = %r{(=https://github\.com/#{repository}/releases/download/v)(.+)$}
+      sum = /^[0-9a-f]{64}(  #{Regexp.escape(file)})$/
+      raise "#{InstallPage::PAGE}: expected one #{file} download and checksum" unless text.scan(address).size == 1 && text.scan(sum).size == 1
+      version = versions.fetch(key)
+      next if text[address, 2] == version
+      raise "Invalid #{file} checksum" unless /\A[0-9a-f]{64}\z/.match?(checksums[key].to_s)
+      text = text.sub(address) { "#{$1}#{version}" }.sub(sum) { "#{checksums[key]}#{$1}" }
+    end
+    text.gsub(%r{(\$HOME/agent-crystal/)[^/"\n]+}) { "#{$1}#{versions.fetch('crystal_alpha')}" }
+  end
+
+  def self.update_guide(path, text, versions, pins, checksums, today)
     targets = pins.transform_values { |pin| pin.fetch("version") }.merge(versions)
     updated = text.sub(/^written_for: .+$/) do |line|
       line.gsub(/(\w+): ([\d.]+(?:-[\w.-]+)?)/) { "#{$1}: #{targets.fetch($1)}" }
@@ -60,18 +97,20 @@ module SiteReleases
       "#{$1}#{pins.fetch($2).fetch('commit')} # v#{targets.fetch($2)}"
     end
     updated = updated[0...start] + body
-    updated = update_installation(updated, pins) if path == InstallPage::PAGE
+    if path == InstallPage::PAGE
+      updated = update_archives(update_installation(updated, pins), versions, checksums)
+    end
     updated.sub!(/^written_on: .+$/, "written_on: #{today}") if updated != text
     InstallPage.check_guide(path, updated, cli, pins)
     updated
   end
 
-  def self.refresh(versions, formulas, pins, today: Time.now.utc.to_date)
+  def self.refresh(versions, formulas, pins, checksums, today: Time.now.utc.to_date)
     validate(versions, formulas, pins)
     changes = {}
     InstallPage::GUIDES.each do |path|
       text = File.read(path)
-      updated = update_guide(path, text, versions, pins, today)
+      updated = update_guide(path, text, versions, pins, checksums, today)
       InstallPage.check_page(path, updated)
       if path == InstallPage::PAGE
         InstallPage.check_versions(updated, versions)
@@ -96,7 +135,8 @@ module SiteReleases
     versions = catalog_versions(JSON.parse(File.read("config/github_releases.json")).fetch("releases"))
     formulas = InstallPage.released_versions
     pins = InstallPage.starter_pins(formulas.fetch("amber_cli"))
-    changes = refresh(versions, formulas, pins)
+    checksums = archive_checksums(File.read(InstallPage::PAGE), versions)
+    changes = refresh(versions, formulas, pins, checksums)
     puts "Updated #{changes.size} guide and declaration files"
     InstallPage.verify
     system("crystal-alpha", "run", "scripts/check_version_references.cr", exception: true) unless guides_only
