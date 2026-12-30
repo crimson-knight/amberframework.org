@@ -136,6 +136,60 @@ end
 - Amber V2 is a beta. See [Beta Support](../beta-support/) for which
   generators are release-gated and which are previews.
 
+## Release archives for macOS 15
+
+On Apple silicon, the [Homebrew commands](/docs/v2/getting-started#1-install-the-tools)
+work on macOS 15. Homebrew builds Crystal Alpha, Minecart and Amber CLI from
+source there. That took about 15 minutes in our run.
+
+For a faster first install, use the three prebuilt archives we tested together.
+You'll need Git, the Xcode Command Line Tools and an administrator account.
+This checks all three downloads before unpacking them. It installs the compiler
+and Minecart in your home folder and the CLI and language server in `/usr/local`.
+
+```bash
+(
+  set -e
+  work=$(mktemp -d)
+  cd "$work"
+  compiler=https://github.com/crimson-knight/crystal/releases/download/v1.22.3-incremental-12
+  minecart=https://github.com/crimson-knight/shards/releases/download/v2025.11.25.15
+  cli=https://github.com/amberframework/amber_cli/releases/download/v2.0.34
+  curl -fsSLO "$compiler/crystal-alpha-darwin-arm64.tar.gz"
+  curl -fsSLO "$minecart/minecart-darwin-arm64.tar.gz"
+  curl -fsSLO "$cli/amber_cli-darwin-arm64.tar.gz"
+  shasum -a 256 -c - <<'SUMS'
+823b4904057da677415b4a15b3693a0999d657d2a0df2f411ff20551d8b01359  crystal-alpha-darwin-arm64.tar.gz
+1189c150d9e6f51ab15dec1e3b01a3202c88406155b1cb34a268f29f7453aea4  minecart-darwin-arm64.tar.gz
+62288caf12f12950a0fd65d4c32245b4af836e430961ff99cdd6ea99a30d6ccd  amber_cli-darwin-arm64.tar.gz
+SUMS
+
+  prefix="$HOME/agent-crystal/1.22.3-incremental-12"
+  mkdir -p "$prefix"
+  tar xzf crystal-alpha-darwin-arm64.tar.gz -C "$prefix"
+  tar xzf minecart-darwin-arm64.tar.gz -C "$prefix/bin"
+  tar xzf amber_cli-darwin-arm64.tar.gz
+  sudo mkdir -p /usr/local/bin /usr/local/share/amber_cli/api
+  sudo install -m 0755 amber amber-lsp /usr/local/bin/
+  sudo install -m 0644 share/amber_cli/api/crystal.yml /usr/local/share/amber_cli/api/
+  sudo install -m 0644 checksums.txt /usr/local/share/amber_cli/
+)
+```
+
+After all three checks print `OK` and the install finishes, run these lines
+in your terminal. Save the two exports in `~/.zshrc` for future sessions.
+
+```bash
+export PATH="$HOME/agent-crystal/1.22.3-incremental-12/bin:/usr/local/bin:$PATH"
+export CRYSTAL=crystal-alpha
+crystal-alpha --version
+minecart --version
+amber --version
+amber-lsp --version
+```
+
+Continue with [Run your first app](/docs/v2/getting-started#2-run-your-first-app).
+
 ## Update the tools
 
 If an earlier guide left your taps at fixed commits, run all four commands.

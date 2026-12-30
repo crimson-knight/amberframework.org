@@ -21,6 +21,15 @@ describe DocsController do
       html.should match(/<h2 id="[a-z0-9-]+">.*?<a class="heading-anchor" href="#/)
     end
 
+    it "takes macOS 15 readers to the three release archives" do
+      html = rendered_docs_page("/docs/v2/getting-started/installation")
+
+      html.should contain(%(<h2 id="release-archives-for-macos-15">))
+      html.should contain("crystal-alpha-darwin-arm64.tar.gz")
+      html.should contain("minecart-darwin-arm64.tar.gz")
+      html.should contain("amber_cli-darwin-arm64.tar.gz")
+    end
+
     it "describes an inherited page that has no front-matter description" do
       html = rendered_docs_page("/docs/v1.5/guides/controllers")
 

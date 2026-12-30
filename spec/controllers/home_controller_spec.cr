@@ -38,6 +38,18 @@ describe HomeController do
       html.should contain(%(<link rel="canonical" href="https://amberframework.org/">))
     end
 
+    it "offers the faster macOS 15 install between Homebrew and the first app" do
+      html = rendered_front_page("/")
+      positions = positions_of(html,
+        "brew install amberframework/amber_cli/amber_cli",
+        "macOS 15? Same command.",
+        "Homebrew builds everything first (about 15 minutes in our run).",
+        %(<a href="/docs/v2/getting-started/installation#release-archives-for-macos-15">),
+        "Then push start.",
+      )
+      positions.should eq(positions.sort)
+    end
+
     it "copies the same commands that it shows" do
       html = rendered_front_page("/")
       install_part = html[html.index!(%(<section id="install-amber">))..html.index!("Your app is at localhost:3000.")]

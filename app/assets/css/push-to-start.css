@@ -505,6 +505,13 @@
 .push-to-start .gap9 {
   margin-top: 40px;
 }
+.push-to-start #install-amber .fine0 {
+  margin-top: 14px;
+}
+.push-to-start #install-amber .fine0 a {
+  color: var(--acc);
+  text-underline-offset: .18em;
+}
 .push-to-start #your-new-app,
 .push-to-start #install-amber {
   scroll-margin-top: 0;
