@@ -1,0 +1,69 @@
+<%= stylesheet_link_tag("css/push-to-start.css") %>
+<div class="push-to-start" id="start">
+<div class="shop" role="region" aria-label="Push to start" data-start-shop>
+<div class="stage9" data-film="<%= asset_path("start/go.webp") %>"><img class="lit" src="<%= asset_path("start/go-z.webp") %>" width="1920" height="1072" alt="A small shop with an orange striped awning lights up in a dark garage. Amber laughs with her hand on a glowing button, and Grant, Mica, Beryl and Gemma stand around her."><img class="dim" src="<%= asset_path("start/go-a.webp") %>" width="1920" height="1072" alt="The same shop at night, dark and empty. Amber grins with one hand raised above a glowing button."><button type="button" class="hot" data-start aria-label="Press Amber’s button"></button></div>
+<div class="say9"><div class="two"><div class="before"><h1>Push to start.</h1><p class="read big">Three lines, and your web app is running. It comes ready for your coding agent.</p></div>
+<div class="after" aria-live="polite"><p class="shop-headline">You’re open.</p>
+<p class="read big">This is the real first page of your new app.</p></div></div>
+<div class="two act"><div class="before"><button type="button" class="go9" data-start aria-label="Start"><svg viewBox="0 0 640 640" aria-hidden="true">
+<defs><linearGradient id="start-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8A7566"/><stop offset=".5" stop-color="#3D302A"/><stop offset="1" stop-color="#171311"/></linearGradient>
+<linearGradient id="start-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3D302A"/><stop offset="1" stop-color="#1B1512"/></linearGradient>
+<radialGradient id="start-halo"><stop offset=".6" stop-color="#F47A16" stop-opacity=".5"/><stop offset="1" stop-color="#F47A16" stop-opacity="0"/></radialGradient></defs>
+<circle class="halo" cx="320" cy="320" r="320" fill="url(#start-halo)"/>
+<circle cx="320" cy="320" r="256" fill="url(#start-rim)"/><circle cx="320" cy="320" r="232" fill="#120E0C"/>
+<circle cx="320" cy="320" r="216" fill="none" stroke="#F47A16" stroke-width="16"/><circle cx="320" cy="320" r="216" fill="none" stroke="#FFC777" stroke-width="5"/>
+<circle cx="320" cy="320" r="194" fill="url(#start-face)" stroke="#4B3B32" stroke-width="3"/>
+<text x="320" y="338" text-anchor="middle" font-family="Manrope Local, sans-serif" font-weight="800" font-size="92" letter-spacing="5" fill="#FFF7ED">START</text>
+<text x="320" y="400" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-weight="500" font-size="44" fill="#FFBD74">amber new</text></svg></button></div>
+<div class="after"><a href="#your-new-app" class="peek" data-scroll aria-label="See your new app"><div class="brow"><div class="addr"><i></i><i></i><i></i><span>localhost:3000</span></div><img src="<%= asset_path("start/first-page.webp") %>" width="1440" height="900" alt="The real first page of a new Amber app: Your new idea starts here."></div></a></div></div>
+<div class="cmd"><code><span>$</span> amber new home_garage</code><button type="button" class="copy" data-copy="amber new home_garage">Copy</button></div></div></div>
+<div class="start-sections">
+<section id="your-new-app">
+<h2>This is what you get.</h2><p class="read big">A real app on your own computer. Change a file, and the page rebuilds.</p>
+<div class="term wide" tabindex="0"><b><span>$</span> amber new home_garage</b>
+Creating new Amber V2 application: home_garage
+Installing dependencies with Minecart...
+Successfully created home_garage!
+Amber LSP plugin setup complete.
+Amber agent loop installed.
+
+<b><span>$</span> cd home_garage</b>
+<b><span>$</span> amber watch</b>
+Amber <%= HTML.escape(current_release("amber").version.lchop('v')) %> serving application "Home_garage" at http://127.0.0.1:3000</div>
+<p class="fine0">Shortened. Every line comes from a real run.</p>
+<div class="brow full"><div class="addr"><i></i><i></i><i></i><span>localhost:3000</span></div><img src="<%= asset_path("start/first-page.webp") %>" width="1440" height="900" loading="lazy" alt="The real first page of a new Amber app: Your new idea starts here."></div></section>
+<section>
+<h2>It all came with the button.</h2>
+<ul class="dash folks">
+<li tabindex="0" class="t0 k-ag"><div class="pic" data-film="<%= asset_path("start/job-ag.webp") %>"><img class="z" src="<%= asset_path("start/job-ag-z.webp") %>" width="960" height="536" loading="lazy" alt="Amber plugs a cable into her robot and it wakes up with both arms in the air"><img class="a" src="<%= asset_path("start/job-ag-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Your coding agent, plugged in</b><p class="read">Claude Code and Codex know your project once you trust it. Codex needs it in Git first.</p></li>
+<li tabindex="0" class="t1 k-cd"><div class="pic" data-film="<%= asset_path("start/job-cd.webp") %>"><img class="z" src="<%= asset_path("start/job-cd-z.webp") %>" width="960" height="536" loading="lazy" alt="Amber, in round glasses, stamps a green check mark on a screen of code"><img class="a" src="<%= asset_path("start/job-cd-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>A second pair of eyes</b><p class="read">Your agent changes a Crystal file. Amber checks it before the next step.</p></li>
+<li tabindex="0" class="t2 k-db"><div class="pic" data-film="<%= asset_path("start/job-db.webp") %>"><img class="z" src="<%= asset_path("start/job-db-z.webp") %>" width="960" height="536" loading="lazy" alt="Amber hugs a tall glass jar glowing with warm light, a record card floating inside"><img class="a" src="<%= asset_path("start/job-db-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>A database, ready to go</b><p class="read">It lives in your project folder, ready for your first record.</p></li>
+<li tabindex="0" class="t0 k-ck"><div class="pic" data-film="<%= asset_path("start/job-ck.webp") %>"><img class="z" src="<%= asset_path("start/job-ck-z.webp") %>" width="960" height="536" loading="lazy" alt="Amber blocks a grumpy scribbled note with her shield while a checked letter gets in"><img class="a" src="<%= asset_path("start/job-ck-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Someone at the door</b><p class="read">A form that didn’t come from your own site bounces off.</p></li>
+</ul></section>
+<section>
+<h2>Meet your crew.</h2><p class="read big">Each one is good at one job.</p>
+<ul class="dash folks">
+<li tabindex="0" class="t0 k-gr"><div class="pic" data-film="<%= asset_path("start/job-gr.webp") %>"><img class="z" src="<%= asset_path("start/job-gr-z.webp") %>" width="960" height="536" loading="lazy" alt="Grant gives a thumbs up beside a cabinet with a glowing green cube in its open drawer"><img class="a" src="<%= asset_path("start/job-gr-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Grant</b><em>Your database</em><p class="read">Every record goes in its own drawer, ready when you ask.</p><small>In every new web app</small></li>
+<li tabindex="0" class="t1 k-mi"><div class="pic" data-film="<%= asset_path("start/job-mi.webp") %>"><img class="z" src="<%= asset_path("start/job-mi-z.webp") %>" width="960" height="536" loading="lazy" alt="Mica reads glowing letters above her open book and marks the one that is wrong"><img class="a" src="<%= asset_path("start/job-mi-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Mica</b><em>Your pages</em><p class="read">She reads your pages and packs them small for the trip.</p><small>In every new web app</small></li>
+<li tabindex="0" class="t2 k-be"><div class="pic" data-film="<%= asset_path("start/job-be.webp") %>"><img class="z" src="<%= asset_path("start/job-be-z.webp") %>" width="960" height="536" loading="lazy" alt="Beryl stands in front of a round vault door with her black cat Mo, who holds the key"><img class="a" src="<%= asset_path("start/job-be-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Beryl</b><em>Your lock</em><p class="read">She signs each visitor’s session cookie. A forged one is turned away. Mo, her cat, holds the key.</p><small>In every new web app</small></li>
+<li tabindex="0" class="t0 k-gm"><div class="pic" data-film="<%= asset_path("start/job-gm.webp") %>"><img class="z" src="<%= asset_path("start/job-gm-z.webp") %>" width="960" height="536" loading="lazy" alt="Gemma lifts a purple box full of files high above her head"><img class="a" src="<%= asset_path("start/job-gm-a.webp") %>" width="960" height="536" loading="lazy" alt=""></div><b>Gemma</b><em>Your files</em><p class="read">Photos, papers, big boxes: she carries them all.</p><small>Add her when you need her</small></li>
+</ul></section>
+<section id="install-amber">
+<h2>Your turn.</h2><p class="read big">Install Amber with Homebrew, on a Mac with Apple silicon and macOS 26, or on Linux. You do this once.</p>
+<div class="cmdbox"><div class="term wide" tabindex="0"><b><span>$</span> brew tap crimson-knight/agent-crystal</b>
+<b><span>$</span> brew tap amberframework/amber_cli</b>
+<b><span>$</span> brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli</b>
+<b><span>$</span> brew install amberframework/amber_cli/amber_cli</b></div><button type="button" class="copy" data-copy="brew tap crimson-knight/agent-crystal
+brew tap amberframework/amber_cli
+brew trust --formula crimson-knight/agent-crystal/agent-crystal amberframework/amber_cli/minecart amberframework/amber_cli/amber_cli
+brew install amberframework/amber_cli/amber_cli">Copy</button></div>
+<p class="read big gap9">Then push start.</p>
+<div class="cmdbox"><div class="term wide" tabindex="0"><b><span>$</span> amber new home_garage</b>
+<b><span>$</span> cd home_garage</b>
+<b><span>$</span> amber watch</b></div><button type="button" class="copy" data-copy="amber new home_garage
+cd home_garage
+amber watch">Copy</button></div>
+<p class="read">Your app is at localhost:3000.</p></section>
+</div>
+</div>
+<script src="<%= asset_path("js/push-to-start.js") %>"></script>

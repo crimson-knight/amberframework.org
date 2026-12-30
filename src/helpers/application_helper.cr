@@ -6,6 +6,9 @@ module ApplicationHelper
   # Open Graph type; a blog post sets "article" and its ISO publication date.
   @og_type = "website"
   @published_on : String? = nil
+  # The page search engines keep when two addresses show the same content; nil
+  # means the requested address itself.
+  @canonical_path : String? = nil
   @development : Bool? = Amber.env.development?
 
   # The current release of a tracked project (a `CurrentReleases::TRACKED_PROJECTS`

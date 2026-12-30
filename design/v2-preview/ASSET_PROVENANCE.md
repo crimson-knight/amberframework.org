@@ -154,6 +154,14 @@ The Higgsfield source PNG exports were converted to the checked-in WebP files
 and removed after visual and natural-dimension checks. The WebP comparison files
 remain locally available and retain their reproducible Higgsfield job references.
 
+## Push to start
+
+The pictures and films in `app/assets/start/` show the same crew characters. They
+were made for the front page in December 2026 with Higgsfield image and video
+generation from the character art above, then converted to WebP. `first-page.webp`
+is a screenshot of the first page that a new Amber app serves, and
+`push-to-start-1200x630.jpg` is the picture shown when `/start` is shared.
+
 ## Fonts
 
 Fraunces and Manrope are copied from the official `google/fonts` repository and

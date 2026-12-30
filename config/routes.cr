@@ -31,6 +31,7 @@ Amber::Server.configure do |app|
     get "/release-tracker.md", Publication::ServePublicPageController, :release_tracker
     websocket "/ws", SiteSocket
     get "/index.md", HomeController, :page_markdown
+    get "/start.md", HomeController, :start
     get "/media.md", HomeController, :page_markdown
     get "/characters.md", HomeController, :page_markdown
     get "/showcase.md", HomeController, :page_markdown
@@ -50,6 +51,7 @@ Amber::Server.configure do |app|
     # explicitly because beta.3 does not yet include it as a responder type.
     get "/", HomeController, :index
     get "/index", HomeController, :index
+    get "/start", HomeController, :start
     get "/media", HomeController, :media
     get "/characters", HomeController, :characters
     get "/characters/:id", HomeController, :character

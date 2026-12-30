@@ -8,7 +8,73 @@ private def rendered_showcase_page(path : String) : String
   HomeController.new(context).showcase.to_s
 end
 
+private def rendered_front_page(path : String) : String
+  response = HTTP::Server::Response.new(IO::Memory.new)
+  context = HTTP::Server::Context.new(HTTP::Request.new("GET", path), response)
+  controller = HomeController.new(context)
+  (path.starts_with?("/start") ? controller.start : controller.index).to_s
+end
+
+# Where each phrase starts in *html*.
+private def positions_of(html : String, *phrases : String) : Array(Int32)
+  phrases.map { |phrase| html.index(phrase) || fail "the page has no #{phrase}" }.to_a
+end
+
 describe HomeController do
+  describe "#index" do
+    it "opens with Push to start, then today's front page" do
+      html = rendered_front_page("/")
+
+      positions = positions_of(html,
+        "<h1>Push to start.</h1>",
+        "<h2>This is what you get.</h2>",
+        "<h2>It all came with the button.</h2>",
+        "<h2>Meet your crew.</h2>",
+        "<h2>Your turn.</h2>",
+        "<h1>Build the business.<br>",
+      )
+      positions.should eq(positions.sort)
+      html.should contain("<title>Amber 2 — Build the business, not the boilerplate</title>")
+      html.should contain(%(<link rel="canonical" href="https://amberframework.org/">))
+    end
+
+    it "copies the same commands that it shows" do
+      html = rendered_front_page("/")
+      install_part = html[html.index!(%(<section id="install-amber">))..html.index!("Your app is at localhost:3000.")]
+
+      list_of_shown_commands = install_part.scan(/<span>\$<\/span> ([^<]+)<\/b>/).map(&.[1])
+      list_of_copied_commands = install_part.scan(/data-copy="([^"]+)"/).flat_map(&.[1].lines)
+      list_of_copied_commands.should eq(list_of_shown_commands)
+      list_of_shown_commands.size.should eq(7)
+    end
+
+    it "serves every picture and film of the part from this site" do
+      html = rendered_front_page("/")
+      part = html[html.index!(%(<div class="push-to-start"))..html.index!("release-strip")]
+
+      list_of_addresses = part.scan(/(?:<img[^>]* src|data-film)="([^"]+)"/).map(&.[1])
+      list_of_addresses.size.should eq(29)
+      list_of_addresses.reject(&.starts_with?("/assets/start/")).should be_empty
+    end
+  end
+
+  describe "#start" do
+    it "shows the front page with its own title and share picture, and names the front page as its address" do
+      html = rendered_front_page("/start")
+
+      html.should contain("<h1>Push to start.</h1>")
+      html.should contain("<h1>Build the business.<br>")
+      html.should contain("<title>Push to start — Amber Framework</title>")
+      html.should match(/<meta property="og:image" content="https:\/\/amberframework\.org\/assets\/start\/push-to-start-1200x630[^"]*\.jpg">/)
+      html.should contain(%(<link rel="canonical" href="https://amberframework.org/">))
+    end
+
+    it "answers Markdown and JSON readers with the front page's content" do
+      rendered_front_page("/start.md").should eq(rendered_front_page("/index.md"))
+      rendered_front_page("/start.json").should eq(rendered_front_page("/index.json"))
+    end
+  end
+
   describe "#showcase" do
     it "shows Deck Designer as a live Amber V2 application with its evidence" do
       html = rendered_showcase_page("/showcase")

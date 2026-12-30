@@ -18,7 +18,7 @@
     <meta name="twitter:title" content="<%= HTML.escape(@title) %>">
     <meta name="twitter:description" content="<%= HTML.escape(@meta) %>">
     <title><%= HTML.escape(@title) %></title>
-    <link rel="canonical" href="https://amberframework.org<%= context.request.path %>">
+    <link rel="canonical" href="https://amberframework.org<%= @canonical_path || context.request.path %>">
     <link rel="alternate" type="application/rss+xml" title="Amber Framework blog" href="https://amberframework.org/blog/feed.xml">
     <%= stylesheet_link_tag("css/amber-brand.css") %>
     <link rel="apple-touch-icon" href="<%= asset_path("brand/amber-crystal.svg") %>">
