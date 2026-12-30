@@ -4,7 +4,7 @@ section: "guides"
 order: 10
 is_section: true
 description: "The generated ECR web app, its database, and its runtime requirements"
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-26
 ---
 
@@ -90,7 +90,7 @@ working inside the project.
 ## Exact dependency contract
 
 **Generated output** from `shard.yml` in a web app generated with
-Amber CLI `2.0.33`. Commit `shard.lock` with the manifest to preserve the checksums.
+Amber CLI `2.0.34`. Commit `shard.lock` with the manifest to preserve the checksums.
 
 ```yaml
 crystal: ">= 1.22.0, < 2.0"

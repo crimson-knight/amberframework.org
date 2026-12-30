@@ -4,7 +4,7 @@ section: ""
 order: 20
 is_section: true
 description: "Install the tools, run your first Amber V2 web app, then test and build it."
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, grant: 0.32.5, asset_pipeline: 0.44.3}
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-29
 cites: [amber_cli:2.0.35]
 ---
