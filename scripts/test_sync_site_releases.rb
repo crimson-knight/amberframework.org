@@ -27,6 +27,8 @@ feed << feed.first.merge("tag_name" => "v2.0.27", "published_at" => "2026-12-13T
 raise unless SiteReleases.catalog_versions(feed.reverse) == tools
 pins = lock("2.0.0-beta.22", 1)
 paths = InstallPage::GUIDES + [SiteReleases::DECLARATIONS]
+pins["amber"]["version"] += ".1"
+pins["gemma"] = {"version" => "0.8.0", "commit" => "e" * 40, "checksum" => "sha256-v2:#{"e" * 64}", "minimum_crystal" => "1.22.3"}
 migration = "docs/v2/migration-guide/index.md"
 history = File.read(migration)[/^## From beta.*?(?=^## From Amber 1.x)/m] or raise "Missing upgrade history"
 # A beta.22 app can pin crystal-db directly alongside the CLI's shards.
@@ -54,6 +56,9 @@ Dir.mktmpdir do |dir|
     refuses("amber_cli: catalog 2.0.28, formula 2.0.27") do
       SiteReleases.refresh(tools, tools.merge("amber_cli" => "2.0.27"), pins)
     end
+    %w[2.0.0-beta.22. 2.0.0-beta.22.1.2].each do |version|
+      refuses("Invalid amber version") { SiteReleases.validate(tools, tools, lock(version, 1)) }
+    end
     %w[commit checksum].each do |field|
       refuses("Invalid grant #{field}") do
         SiteReleases.refresh(tools, tools, pins.merge("grant" => pins["grant"].merge(field => pins["grant"][field].chop)))
@@ -62,7 +67,11 @@ Dir.mktmpdir do |dir|
     raise "Rejected input changed the guides" unless paths.map { |path| File.read(path) } == before
     SiteReleases.refresh(tools, tools, pins)
     tools["amber_cli"] = "2.0.29"
-    pins = lock("2.0.0-beta.23", 7)
+    template = File.read("docs/v2/guides/web-template/index.md")
+    raise "Missing Gemma pin" unless template.include?("commit: #{'e' * 40} # v0.8.0")
+    raise "Stale Crystal floor" unless template.include?('crystal: ">= 1.22.3, < 2.0"')
+    raise "Missing patch version" unless File.read("docs/v2/cli/new.md").include?("2.0.0-beta.22.1` in this example")
+    pins = lock("2.0.0-beta.23", 7).merge("gemma" => pins.fetch("gemma").merge("commit" => "f" * 40))
     pins["mica"]["version"] = "0.10.5"
     updated = SiteReleases.refresh(tools, tools, pins, today: "2026-12-22")
     raise "Missed #{paths - updated}" unless paths == updated
@@ -72,6 +81,7 @@ Dir.mktmpdir do |dir|
       raise "Stale CLI in #{path}" if text.include?("2.0.28")
       raise "Stale framework in #{path}" if text.include?("2.0.0-beta.22") && ![migration, InstallPage::PAGE].include?(path)
     end
+    raise "Stale Gemma pin" unless File.read("docs/v2/guides/web-template/index.md").include?("commit: #{'f' * 40} # v0.8.0")
     page = File.read(InstallPage::PAGE)
     raise unless page.include?("| Mica | XML request bodies |") && page.include?("| Mica | `0.10.5`") && page.include?("cites: [0.10.5,")
     raise unless page.include?("v2.0.29/scripts/pinned_releases.lock.yml") && page.include?(pins["amber"]["checksum"])
