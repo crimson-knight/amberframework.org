@@ -204,6 +204,7 @@ pre {
   font-size: 0.84rem;
   font-weight: 670;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
@@ -3434,12 +3435,15 @@ pre {
   .character-callout { right: 1%; bottom: 4%; }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1260px) {
+  .brand-version { display: none; }
+}
+
+@media (max-width: 1160px) {
   .nav-inner { min-height: 67px; }
   .brand-lockup { font-size: 1.06rem; }
   .brand-lockup img { width: 24px; height: 32px; }
   .brand-lockup .brand-character-mark { width: 33px; height: 42px; }
-  .brand-version { display: none; }
   .menu-button { display: inline-flex; }
 
   .site-menu {
