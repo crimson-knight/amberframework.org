@@ -19,6 +19,11 @@ end
 DOCS_PAGE_HEADER = "---\ntitle: Example\nwritten_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}\ncites: [2.0.0-beta.6]\n---\n"
 
 describe VersionReferenceAudit do
+  it "distinguishes an Amber patch prerelease from its parent" do
+    page = "#{DOCS_PAGE_HEADER}Written against Amber 2.0.0-beta.10 and v2.0.0-beta.10.1.\n"
+    audit_site({"docs/v2/example.md" => page}).map(&.subject).should eq([%(version literal "v2.0.0-beta.10.1")])
+  end
+
   it "catches a planted literal and names the file, line, literal and fix" do
     list_of_findings = audit_site({"docs/v2/example.md" => "#{DOCS_PAGE_HEADER}# Example\n\nInstall Amber 2.0.0-beta.18 today.\n"})
 
@@ -94,18 +99,12 @@ describe VersionReferenceAudit do
   end
 
   it "checks a tracked version shape even when an untracked name stands before it" do
-    body = "Amber with SQLite 2.0.0-beta.19 is the latest.
-" \
-           "Amber on Mica 2.0.0-beta.19 is current.
-" \
-           "See Crystal 1.22.4-incremental-10, the latest compiler.
-" \
-           "Install the Amber CLI for Crystal 2.0.22.
-" \
-           "Amber beta 19 is out.
-" \
-           "As checked then, crystal-pg 0.26.0 and Mica 0.2.0 were used.
-"
+    body = "Amber with SQLite 2.0.0-beta.19 is the latest.\n" \
+           "Amber on Mica 2.0.0-beta.19 is current.\n" \
+           "See Crystal 1.22.4-incremental-10, the latest compiler.\n" \
+           "Install the Amber CLI for Crystal 2.0.22.\n" \
+           "Amber beta 19 is out.\n" \
+           "As checked then, crystal-pg 0.26.0 and Mica 0.2.0 were used.\n"
     list_of_subjects = audit_site({"docs/v2/example.md" => DOCS_PAGE_HEADER + body}).map(&.subject)
 
     list_of_subjects.should eq([

@@ -12,7 +12,7 @@ module SiteContent
       description: "A productive, type-safe web framework for Crystal with server-rendered ECR, local browser assets, WebSockets, jobs, and an explicit application structure.",
       sections:    [
         "## Current releases\nThe latest framework release is Amber {{release:amber}}. The latest CLI release is Amber CLI {{release:amber_cli}}.",
-        "## Start with the supported web path\nFollow the [installation guide](/docs/v2/getting-started/installation), run `amber new my_app`, generate a Pet scaffold, apply its migration, run `crystal-alpha spec`, and start `amber watch`.",
+        "## Start with the supported web path\nFollow [Getting Started](/docs/v2/getting-started) to install the tools, run your first app, test and build it, then add the Pet pages.",
         "## A complete first-party baseline\nRoutes, controllers, ECR views, typed configuration, schemas, Grant models, SQL migrations, SQLite, local CSS, browser-native ES modules, WebSockets, and background jobs fit one inspectable application shape.",
         "## Measured performance\nOn July 17, 2026, the current JSON path sustained a 21,795 req/s hosted median on a DigitalOcean Basic one-vCPU, 512 MB-class target across a mixed 1,000-route workload.",
         "## The website under load\nOn August 11, 2026, this release candidate's complete homepage sustained a 5,907 req/s median on the smallest target. It held 1,000 joined WebSocket clients with zero connection errors while the rendered JSON path sustained an 8,058 req/s median in that stage. The published evidence records the noisy sequential-stage boundary.",
@@ -54,11 +54,11 @@ module SiteContent
     },
     "releases" => {
       title:       "Amber releases",
-      description: "Dated Amber Framework and Amber CLI releases synchronized from GitHub, with the V2 web beta boundary explained in plain language.",
+      description: "Dated Amber Framework and Amber CLI releases synchronized from GitHub, with the V2 release candidate boundary explained in plain language.",
       sections:    [
         "## Current choices\nAmber Framework 1.5.0 is the final 1.x release and 1.x is hard deprecated, the newest V2 framework release is Amber Framework {{release:amber}}, and the newest standalone application generator is Amber CLI {{release:amber_cli}}.",
-        "## What beta means\nThe V2 tag is a prerelease while its web path is tested in public. The release-gated path includes Grant, SQL migrations, SQLite, and fingerprinted authored assets; attachments, generated auth/API resources, and native output keep separate preview labels.",
-        "## Source of truth\nGitHub Releases remains the source of truth. The human page is refreshed from the Amber Framework and Amber CLI repositories every six hours and links every entry back to its original release.",
+        "## What a release candidate means\nThe V2 tag is a prerelease while its web path is tested in public. The release-gated path includes Grant, SQL migrations, SQLite, and fingerprinted authored assets; attachments, generated auth/API resources, and native output keep separate preview labels.",
+        "## Source of truth\nGitHub Releases remains the source of truth. The hourly check collects releases for review. Each published entry links back to its original release.",
       ],
     },
     "performance" => {
@@ -99,7 +99,7 @@ module SiteContent
     "gemma" => {
       title:       "Gemma — files",
       description: "Gemma personifies attachment validation, storage, metadata, and delivery.",
-      sections:    ["## Release boundary\nGemma is an optional ecosystem preview, not a dependency of the supported clean web template."],
+      sections:    ["## Release boundary\nNew web apps include Gemma for files. Attachment features have their own support boundary."],
     },
   } of String => Page
 

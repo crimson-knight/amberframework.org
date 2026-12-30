@@ -3,7 +3,7 @@
     <a class="brand-lockup" href="/" aria-label="Amber Framework home">
       <%= image_tag("characters/amber-chibi-hero-mark-v2.webp", class: "brand-character-mark", width: "48", height: "48", alt: "") %>
       <span>Amber Framework</span>
-      <span class="brand-version">V2 web beta</span>
+      <span class="brand-version" title="V2 release candidate">V2 RC</span>
     </a>
 
     <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" data-menu-button>Menu</button>
@@ -18,7 +18,7 @@
       <a href="/blog"<%= " aria-current=\"page\"" if context.request.path.starts_with?("/blog") %>>Blog</a>
       <a href="/amber-way"<%= " aria-current=\"page\"" if context.request.path == "/amber-way" %>>Amber's Way</a>
       <a href="https://github.com/amberframework/amber" target="_blank" rel="noopener">GitHub</a>
-      <a class="button button-primary" href="/docs/v2/getting-started/installation">Test V2 beta</a>
+      <a class="button button-primary" href="/start" data-start-link>Push to start</a>
     </div>
   </div>
 </nav>

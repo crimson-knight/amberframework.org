@@ -81,6 +81,20 @@ class HomeController < ApplicationController
     return machine_page("index", "/", markdown: true) if request.path.ends_with?(".md")
     return redirect_to(location: "/", status: 301) if request.path == "/index"
 
+    @title = "Amber 2 — Build the business, not the boilerplate"
+    @meta = "Try the Amber 2 release candidate, an opinionated Crystal web framework with a complete web path, self-documenting schemas, and a cross-platform native frontier."
+    render("index.ecr")
+  end
+
+  # The front page under the address that people share, with its own title and picture.
+  def start
+    return machine_page("index", "/", markdown: false) if request.path.ends_with?(".json")
+    return machine_page("index", "/", markdown: true) if request.path.ends_with?(".md")
+
+    @title = "Push to start — Amber Framework"
+    @meta = "Three lines, and your web app is running. It comes ready for your coding agent."
+    @image = "start/push-to-start-1200x630.jpg"
+    @canonical_path = "/"
     render("index.ecr")
   end
 

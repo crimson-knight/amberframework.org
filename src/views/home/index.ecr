@@ -1,11 +1,10 @@
-<% @title = "Amber 2 — Build the business, not the boilerplate" %>
-<% @meta = "Beta test Amber 2, an opinionated Crystal web framework with a complete web path, self-documenting schemas, and a cross-platform native frontier." %>
-
 <% amber_release = current_release("amber") %>
 <% cli_release = current_release("amber_cli") %>
+<%= render(partial: "_push_to_start.ecr") %>
+
 <div class="release-strip preview-strip">
   <div class="site-container">
-    <span class="release-pill">V2 web beta</span>
+    <span class="release-pill">V2 release candidate</span>
     <span>Framework <a href="<%= HTML.escape(amber_release.url) %>"><%= HTML.escape(amber_release.version) %></a> · <%= amber_release.published_time.to_s("%b %-d, %Y") %> · CLI <a href="<%= HTML.escape(cli_release.url) %>"><%= HTML.escape(cli_release.version) %></a> · <%= cli_release.published_time.to_s("%b %-d, %Y") %></span>
     <a href="/releases">What shipped →</a>
   </div>
@@ -24,10 +23,10 @@
   <div class="site-container hero-grid">
     <div class="hero-copy reveal">
       <p class="eyebrow">Amber 2 · A Crystal web framework</p>
-      <h1>Build the business.<br><em>Not the boilerplate.</em></h1>
+      <h2 class="hero-title">Build the business.<br><em>Not the boilerplate.</em></h2>
       <p class="hero-lead">Amber gives one developer a verified path from installation to a running Crystal web application—with routes, controllers, ECR views, typed configuration, Grant models, SQL migrations, and local assets working together.</p>
       <div class="hero-actions">
-        <a class="button button-primary" href="/docs/v2/getting-started/installation">Start the web path</a>
+        <a class="button button-primary" href="/docs/v2/getting-started">Start the web path</a>
         <a class="button button-secondary" href="#application-types">Compare application types</a>
       </div>
       <div class="hero-proof-row" aria-label="Preview support summary">
@@ -78,7 +77,7 @@
             <span class="terminal-title">amber-v2 — zsh</span>
             <div class="terminal-controls">
               <button type="button" data-terminal-replay>Replay</button>
-              <a href="/docs/v2/getting-started/installation">Exact guide</a>
+              <a href="/docs/v2/getting-started">Exact guide</a>
             </div>
           </div>
           <div class="terminal-screen" aria-live="polite" tabindex="0" data-terminal-screen>
@@ -109,7 +108,7 @@
             <div class="amber-starter">
               <header class="starter-nav">
                 <span class="starter-brand"><span class="starter-crystal" aria-hidden="true"></span><span>my_app</span></span>
-                <span class="starter-status"><span aria-hidden="true"></span> Amber V2 beta</span>
+                <span class="starter-status"><span aria-hidden="true"></span> Amber V2 release candidate</span>
               </header>
               <main class="starter-main">
                 <section class="starter-hero">
@@ -167,7 +166,7 @@
 
       <div class="app-type-grid">
         <article class="app-type-card app-type-default reveal" data-application-choice="web">
-          <div class="app-type-heading"><span class="app-type-icon">&lt;/&gt;</span><span class="status-badge">Default · release-gated beta</span></div>
+          <div class="app-type-heading"><span class="app-type-icon">&lt;/&gt;</span><span class="status-badge">Default · release-gated</span></div>
           <h3>Web application</h3>
           <p>HTTP server, routes, controllers, ECR views, locally served CSS and JavaScript, configuration, and the complete first-run path.</p>
           <pre><code>amber new my_app

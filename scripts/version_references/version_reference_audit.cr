@@ -20,10 +20,10 @@ module VersionReferenceAudit
   # type: "2.0.0-beta.19", "v2.0.0-BETA.19", "2.0.0.beta.19", "2.0.0-beta19",
   # "Beta.19". Boundaries are checked in code so the pattern stays free of
   # lookaround (the Mica regex engine has none).
-  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+/i
+  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+(?:\.\d+)?|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+(?:\.\d+)?/i
 
-  PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+)\z/
-  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+\z/
+  PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+(?:\.\d+)?)\z/
+  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+(?:\.\d+)?\z/
 
   ZERO_SHAPE = /\A0\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/
 
@@ -33,7 +33,7 @@ module VersionReferenceAudit
   # shape fails CI instead of passing this check silently. Crystal's own 1.x
   # releases and Amber 1.x are not tracked by the catalog and are not checked.
   SHAPE_BY_PROJECT = {
-    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+\z/,
+    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+(?:\.\d+)?\z/,
     "amber_cli"      => /\A2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/,
     "crystal_alpha"  => /\A\d+\.\d+\.\d+-incremental-\d+\z/,
     "minecart"       => /\A20\d\d\.\d+\.\d+\.\d+\z/,
@@ -253,7 +253,7 @@ module VersionReferenceAudit
   # "v0.30.0" => "0.30.0".
   def canonical_version(literal : String) : String
     version = literal.downcase.lchop('v')
-    return "2.0.0-#{version.sub(/[. ]?(\d+)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
+    return "2.0.0-#{version.sub(/[. ]?(\d+(?:\.\d+)?)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
 
     version.sub(PRERELEASE_SUFFIX) { |_, suffix_match| "-#{suffix_match[1]}.#{suffix_match[2]}" }
   end
@@ -362,14 +362,8 @@ module VersionReferenceAudit
     list_of_lines.each_with_index do |line, line_index|
       line_number = line_index + 1
       if line_index < skip_declarations_until
-        if DECLARATION_KEY.matches?(line)
-          inside_declaration = true
-          next
-        end
-        if inside_declaration && (line.starts_with?(' ') || line.starts_with?('-'))
-          next
-        end
-        inside_declaration = false
+        inside_declaration = declaration_line?(line, inside_declaration)
+        next if inside_declaration
       end
 
       audit_tokens(relative_path, line_number, line, index, list_of_findings)
@@ -389,15 +383,26 @@ module VersionReferenceAudit
 
         sentence = line.starts_with?("description:") ? line : prose.sentence_at(line_index, found[:begin])
         opening = (scope.opening_paragraph && prose.opening?(line_index)) || line.starts_with?("description:")
-        claim = PRESENT_CLAIM.match(sentence)
-        next if HISTORY_MARKER.matches?(sentence)
-        next unless claim || opening
+        reason = history_required_reason(sentence, opening)
+        next unless reason
 
-        reason = claim ? %(claims "#{claim[1]}") : "opens the page"
         list_of_findings << Finding.new(relative_path, line_number, %(declared version "#{literal}" is in a sentence that #{reason} without saying when),
           "Write it as history (\"These steps were verified with Amber CLI 2.0.10\", \"As of beta.10, ...\"), " \
           "or use {{release:KEY}} if the sentence is true of whatever the newest release is.")
       end
+    end
+  end
+
+  private def declaration_line?(line : String, inside_declaration : Bool) : Bool
+    DECLARATION_KEY.matches?(line) || (inside_declaration && (line.starts_with?(' ') || line.starts_with?('-')))
+  end
+
+  private def history_required_reason(sentence : String, opening : Bool) : String?
+    return if HISTORY_MARKER.matches?(sentence)
+    if claim = PRESENT_CLAIM.match(sentence)
+      %(claims "#{claim[1]}")
+    elsif opening
+      "opens the page"
     end
   end
 
@@ -576,7 +581,7 @@ module VersionReferenceAudit
           next
         end
 
-        if stripped.empty? || stripped.starts_with?('#') || line_index < first_body_line
+        if paragraph_break?(stripped) || line_index < first_body_line
           if paragraph_open
             @list_of_paragraphs << current.to_s
             current = String::Builder.new
@@ -600,6 +605,10 @@ module VersionReferenceAudit
       @list_of_paragraphs << current.to_s if paragraph_open
     end
 
+    private def paragraph_break?(stripped : String) : Bool
+      stripped.empty? || stripped.starts_with?('#')
+    end
+
     def code?(line_index : Int32) : Bool
       @code_lines.includes?(line_index)
     end
@@ -619,7 +628,7 @@ module VersionReferenceAudit
       position = (@line_offset[line_index] + column).clamp(0, list_of_chars.size)
       sentence_begin = 0
       sentence_end = list_of_chars.size
-      list_of_chars.each_with_index do |char, char_index|
+      list_of_chars.each_index do |char_index|
         next unless sentence_edge?(list_of_chars, char_index)
 
         if char_index < position

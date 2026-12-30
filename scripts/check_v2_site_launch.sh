@@ -58,7 +58,7 @@ grep -F 'Installed amber and amber-lsp' src/views/home/index.ecr
 grep -F 'amber new my_app' src/views/home/index.ecr
 grep -F 'the web app starts with Grant, SQLite, ECR' src/views/home/index.ecr
 grep -F 'Request-aware work stealing is available since beta.3 and remains disabled by default.' src/controllers/home_controller.cr
-grep -F 'Test V2 beta' src/views/layouts/_nav.ecr
+grep -F 'href="/start" data-start-link>Push to start<' src/views/layouts/_nav.ecr
 grep -F "menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');" app/assets/js/amber-site.js
 grep -F 'data-version-select' src/views/docs/_version_selector.ecr
 grep -F 'inherits_from: v1.4.1' docs/versions.yml
