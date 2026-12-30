@@ -82,7 +82,7 @@ class HomeController < ApplicationController
     return redirect_to(location: "/", status: 301) if request.path == "/index"
 
     @title = "Amber 2 — Build the business, not the boilerplate"
-    @meta = "Beta test Amber 2, an opinionated Crystal web framework with a complete web path, self-documenting schemas, and a cross-platform native frontier."
+    @meta = "Try the Amber 2 release candidate, an opinionated Crystal web framework with a complete web path, self-documenting schemas, and a cross-platform native frontier."
     render("index.ecr")
   end
 
