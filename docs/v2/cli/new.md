@@ -5,6 +5,7 @@ order: 10
 description: "Create the supported Amber V2 beta web application"
 written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-26
+cites: [amber_cli:2.0.35]
 ---
 
 # `amber new`
@@ -60,7 +61,8 @@ The web app generated with CLI `2.0.34` contained these dependencies and files.
 - typed development, test, and production YAML
 - web, API, and static pipelines plus routes
 - homepage request spec and `bin/` build directory
-- no attachment shard, personal Amber fork, moving framework branch, or
+- Gemma for file attachments starting with CLI version `2.0.35`
+- no personal Amber fork, moving framework branch, or
   unselected database driver
 
 The database option installs a complete persistence choice. SQLite is the

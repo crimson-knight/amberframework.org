@@ -97,4 +97,40 @@ end
 refuses("guide: expected asset_pipeline commit: #{'2' * 40} # v1.0.2") do
   InstallPage.check_guide("guide", guide.sub("# v1.0.2", "# v1.0.3"), "2.0.30", pins)
 end
+
+# A missing later block must fail even if an earlier block ran the same command.
+[["git add -- .", ""], ["amber database migrate\nAMBER_ENV", "AMBER_ENV"],
+ ["crystal-alpha spec\namber watch", "amber watch"], ["## 4.", "## 5."], ["## 2.", "## 3."]].each do |line, replacement|
+  refuses("#{first}: expected the first app commands in order") do
+    InstallPage.check_page(first, File.read(first).sub(line, replacement))
+  end
+end
+["amber-lsp context", "amber-lsp lookup 'String#split'", "minecart --version"].each do |command|
+  refuses("#{path}: expected the installed tool checks in order") do
+    InstallPage.check_page(path, page.sub(command, ""))
+  end
+end
+
+# Exercise the same readiness check as the guide runner with a second app on
+# the port. Both applications answer HTTP 200, but only one has the Pet form.
+runner = File.read("scripts/install_page/run_install_page_steps.sh")
+watch = runner[/^stop_watch\(\).*?^export -f start_watch stop_watch$/m] or raise "Missing watcher"
+[["/", "Your new idea", true], ["/pets/new", '<form action="/pets" method="POST">', true],
+ ["/", "other app", false], ["/pets/new", "Your new idea", false]].each do |route, body, ready|
+  script = watch + "\n" + <<~'BASH'
+    export server_log="$(mktemp)"
+    curl() {
+      while [ "$1" != --output ]; do shift; done
+      printf '%s' "$response" > "$2"
+      printf 200
+    }
+    response=$2
+    trap 'stop_watch; rm -f "$server_log" "$server_log.html"' EXIT
+    start_watch "$1" sleep 10
+  BASH
+  output, status = Open3.capture2e("bash", "-c", script, "watch", route, body)
+  raise "Wrong refusal: #{output}" unless ready || output.include?("Unexpected page at #{route}")
+  raise "Unexpected readiness for #{route}: #{output}" unless status.success? == ready && output.include?("GET #{route} answered 200")
+end
+
 puts "Install, first app, recovery, formula, version, checksum and starter pin tests passed"

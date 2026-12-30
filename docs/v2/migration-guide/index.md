@@ -6,7 +6,7 @@ is_section: true
 description: "Update an Amber V2 app or migrate an existing 1.x application to the web-framework core"
 written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, grant: 0.32.5, asset_pipeline: 0.44.3}
 written_on: 2026-12-29
-cites: [amber:2.0.0-beta.26, amber_cli:2.0.33, grant:0.32.5, asset_pipeline:0.44.3, amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
+cites: [amber_cli:2.0.35, amber:2.0.0-beta.26, amber_cli:2.0.33, grant:0.32.5, asset_pipeline:0.44.3, amber_cli:2.0.19, amber_cli:2.0.30, amber_cli:2.0.31, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber_cli:2.0.29, amber:2.0.0-beta.24, amber:2.0.0-beta.25, grant:0.32.2, grant:0.32.4, grant:0.27.0, 0.10.6, 0.2.10, 0.22.0, 0.15.0]
 ---
 
 # Migration Guide
@@ -215,7 +215,7 @@ rebuilt.
 | Sessions | Redis-oriented configuration | Built-in memory adapter or an explicitly registered external adapter |
 | WebSocket pub/sub | Redis-oriented configuration | Built-in in-process adapter or an explicitly registered external adapter |
 | Request validation | Controller-specific parsing | Optional typed Schema API |
-| File attachments | Application-specific integration | No bundled attachment library; Gemma is an ecosystem preview |
+| File attachments | Application-specific integration | Gemma handles attachments in new web apps starting with CLI version `2.0.35` |
 
 ## Before changing dependencies in a production application
 

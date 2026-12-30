@@ -10,6 +10,7 @@ set -euo pipefail
 page_path="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 first_app="$(dirname "$page_path")/index.md"
 work_folder="$(mktemp -d)"
+trap 'rm -rf -- "$work_folder"' EXIT
 export server_log="$work_folder/server.log"
 
 stop_watch() {
@@ -28,12 +29,15 @@ start_watch() {
   watch_pid=$!
   for _ in $(seq 1 300); do
     kill -0 "$watch_pid" 2>/dev/null || break
-    status="$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:3000$route" || true)"
+    status="$(curl --silent --max-time 3 --output "$server_log.html" --write-out '%{http_code}' "http://127.0.0.1:3000$route" || true)"
     [ "$status" = 200 ] && break
     sleep 1
   done
   echo "GET $route answered $status"
-  [ "$status" = 200 ]
+  [ "$status" = 200 ] || return 1
+  local expected='Your new idea'
+  if [ "$route" = /pets/new ]; then expected='action="/pets"'; fi
+  grep -Fq "$expected" "$server_log.html" || { echo "Unexpected page at $route" >&2; return 1; }
 }
 export -f start_watch stop_watch
 
@@ -50,7 +54,7 @@ export -f start_watch stop_watch
     inside && $0 == "amber watch" { print "start_watch", route, $0; watching = 1; next }
     inside && $0 == "git add -- ." { print "test -d .git" }
     inside && $0 == "minecart install --frozen" {
-      print "git clone --quiet . ../clone"
+      print "git clone --quiet --no-local . ../clone"
       print "(cd ../clone && " $0 ")"
       next
     }
