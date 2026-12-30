@@ -3,7 +3,7 @@ title: "Installation"
 section: "getting-started"
 order: 10
 description: "Check Amber V2 tool versions, update the tools and upgrade an existing app."
-written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.33, minecart: 2025.11.25.14, grant: 0.32.5, asset_pipeline: 0.44.3, crystal_alpha: 1.22.3-incremental-12}
+written_for: {amber: 2.0.0-beta.26, amber_cli: 2.0.34, minecart: 2025.11.25.15, grant: 0.32.5, asset_pipeline: 0.44.3, crystal_alpha: 1.22.3-incremental-12}
 written_on: 2026-12-29
 cites: [0.10.6, 0.2.10, 0.22.0, amber:2.0.0-beta.15, amber:2.0.0-beta.22, amber:2.0.0-beta.23, amber:2.0.0-beta.24, amber:2.0.0-beta.25]
 ---
@@ -157,7 +157,7 @@ and use the Grant release below wherever they name an older one.
 Read [the migration guide](../migration-guide/) for the redirect, sign-in
 and configuration changes.
 
-The following pins come from [Amber CLI 2.0.33](https://github.com/amberframework/amber_cli/blob/v2.0.33/scripts/pinned_releases.lock.yml).
+The following pins come from [Amber CLI 2.0.34](https://github.com/amberframework/amber_cli/blob/v2.0.34/scripts/pinned_releases.lock.yml).
 Read the upgrade steps [from beta.24 or beta.25](/docs/v2/migration-guide#from-beta24-or-beta25-to-beta26)
 or [from beta.22 or beta.23](/docs/v2/migration-guide#from-beta22-or-beta23-to-beta24) first. Check each later release for additional changes.
 Update the entries below together and keep the rest of your dependencies.
@@ -192,7 +192,7 @@ minecart update amber grant asset_pipeline mica
 
 Compare the Amber checksum on macOS or Linux with the one
 below. Stop if it differs or is absent. Check the other changed entries against
-[the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.33/docs/releases/2.0.33.md#pinned-versions).
+[the CLI's pinned releases](https://github.com/amberframework/amber_cli/blob/v2.0.34/scripts/pinned_releases.lock.yml).
 
 ```bash
 grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
