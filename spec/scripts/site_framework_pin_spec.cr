@@ -31,6 +31,7 @@ describe SiteFrameworkPin do
   refusal = {1_u8, "The site requires a reviewed Amber commit and its matching lock.\n"}
   original = {"github" => "amberframework/amber", "commit" => "d291e0930dd22b14a2d10f75a9de063abb0e64e4"}
   upgrade = {"github" => "amberframework/amber", "commit" => "0ebea9c8314bcfc6a166840e43715888d6c68099", "version" => "2.0.0-beta.26"}
+  candidate = {"github" => "amberframework/amber", "commit" => "a946d294d17d771972dc0da7dd67af58824d6748", "version" => "2.0.0-rc.1"}
   previous = {
     "git"      => "https://github.com/amberframework/amber.git",
     "version"  => "2.0.0-beta.10+git.commit.d291e0930dd22b14a2d10f75a9de063abb0e64e4",
@@ -41,6 +42,11 @@ describe SiteFrameworkPin do
     "version"  => "2.0.0-beta.26+git.commit.0ebea9c8314bcfc6a166840e43715888d6c68099",
     "checksum" => "sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4",
   }
+  candidate_lock = {
+    "git"      => "https://github.com/amberframework/amber.git",
+    "version"  => "2.0.0-rc.1+git.commit.a946d294d17d771972dc0da7dd67af58824d6748",
+    "checksum" => "sha256-v2:b8b2a313696e8dd1c81262dadac9eee9be600aabcec67a7d7ecc11b376499b03",
+  }
 
   it "accepts each reviewed selection only with its matching lock" do
     SiteFrameworkPin.reviewed?(site_manifest(original), site_lock(previous)).should be_true
@@ -49,8 +55,14 @@ describe SiteFrameworkPin do
     SiteFrameworkPin.reviewed?(site_manifest(upgrade), site_lock(previous)).should be_false
   end
 
+  it "accepts the release candidate only with its own lock" do
+    SiteFrameworkPin.reviewed?(site_manifest(candidate), site_lock(candidate_lock)).should be_true
+    SiteFrameworkPin.reviewed?(site_manifest(candidate), site_lock(proposed)).should be_false
+    SiteFrameworkPin.reviewed?(site_manifest(upgrade), site_lock(candidate_lock)).should be_false
+  end
+
   it "requires every field of each reviewed selection exactly" do
-    { {original, previous}, {upgrade, proposed} }.each do |declared, locked|
+    { {original, previous}, {upgrade, proposed}, {candidate, candidate_lock} }.each do |declared, locked|
       declared.each do |key, value|
         changed = declared.dup
         changed.delete(key)

@@ -19,6 +19,11 @@ end
 DOCS_PAGE_HEADER = "---\ntitle: Example\nwritten_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}\ncites: [2.0.0-beta.6]\n---\n"
 
 describe VersionReferenceAudit do
+  it "distinguishes an Amber patch prerelease from its parent" do
+    page = "#{DOCS_PAGE_HEADER}Written against Amber 2.0.0-beta.10 and v2.0.0-beta.10.1.\n"
+    audit_site({"docs/v2/example.md" => page}).map(&.subject).should eq([%(version literal "v2.0.0-beta.10.1")])
+  end
+
   it "catches a planted literal and names the file, line, literal and fix" do
     list_of_findings = audit_site({"docs/v2/example.md" => "#{DOCS_PAGE_HEADER}# Example\n\nInstall Amber 2.0.0-beta.18 today.\n"})
 
@@ -159,6 +164,17 @@ describe VersionReferenceAudit do
       {"README.md", 1, %(version literal "2.0.0-beta.6")},
       {"site_content/pioneers.html", 1, %(version literal "2.0.0-beta.19")},
       {"site_content/roadmap.md", 2, %(version literal "Beta.19")},
+    ])
+  end
+
+  it "covers a declared patch prerelease in each spelling and leaves its neighbors undeclared" do
+    page = "---\nwritten_for: {amber: 2.0.0-beta.10.1}\n---\n" \
+           "As of then, Amber v2.0.0-beta.10.1, 2.0.0.beta.10.1 and beta.10.1 were used.\n" \
+           "Before, beta.10, beta.10.2 and 2.0.0-rc.1 were used.\n"
+    audit_site({"docs/v2/example.md" => page}).map(&.subject).should eq([
+      %(version literal "beta.10"),
+      %(version literal "beta.10.2"),
+      %(version literal "2.0.0-rc.1"),
     ])
   end
 
