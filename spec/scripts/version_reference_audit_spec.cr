@@ -178,6 +178,28 @@ describe VersionReferenceAudit do
     ])
   end
 
+  it "gives every spelling of an Amber prerelease one tracked version, patch number included" do
+    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
+    list_of_versions = [] of String
+    {"alpha", "beta", "rc", "pre", "dev"}.each do |stage|
+      {"0", "26", "26.0", "26.1", "26.12"}.each do |number|
+        version = "2.0.0-#{stage}.#{number}"
+        list_of_spellings = [version, "v#{version}", version.upcase, "2.0.0.#{stage}.#{number}", "2.0.0-#{stage}#{number}"]
+        list_of_spellings.concat(["#{stage}.#{number}", "#{stage} #{number}"]) unless stage.in?("pre", "dev")
+        list_of_spellings.each do |spelling|
+          VersionReferenceAudit.literals_in("Amber #{spelling}, then").should eq([{literal: spelling, begin: 6, project_key: "amber"}])
+          VersionReferenceAudit.canonical_version(spelling).should eq(version)
+        end
+        shape.matches?(version).should be_true
+        list_of_versions << version
+      end
+      {"2.0.0-#{stage}", "2.0.0-#{stage}.", "2.0.0-#{stage}.26.", "2.0.0-#{stage}.26.1.2", "2.0.1-#{stage}.26.1"}.each do |unknown|
+        shape.matches?(unknown).should be_false
+      end
+    end
+    list_of_versions.uniq.size.should eq(25)
+  end
+
   it "flags a release token written with spaces" do
     list_of_subjects = audit_site({"docs/v2/example.md" => "#{DOCS_PAGE_HEADER}Install {{ release:amber }} today.\n"}).map(&.subject)
     list_of_subjects.should eq(["malformed release token {{ release:amber }}"])
