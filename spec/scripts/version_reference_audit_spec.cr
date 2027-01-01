@@ -302,6 +302,9 @@ describe VersionReferenceAudit do
       "2.0.0.rc..1"               => [{"2.0.0", 0, nil}],
       "2.0.0-rc.26.rc1"           => [{"2.0.0-rc.26", 0, nil}],
       "alpha  2.0.34"             => [{"2.0.34", 7, nil}],
+      "Amber CLI betax1, 2.0.34"  => [{"2.0.34", 18, "amber_cli"}],
+      "2.0.0-rc.1.123.1234"       => [{"2.0.0-rc.1.123.1234", 0, nil}],
+      "2099.19.29.9"              => [{"2099.19.29.9", 0, nil}],
       "2.0.0_pre1Grant 0.33.0"    => [{"0.33.0", 16, nil}],
       "rc_1Grant 0.33.0"          => [{"0.33.0", 10, nil}],
       "rc_1Crystal 0.33.0"        => [{"0.33.0", 12, nil}],
@@ -312,10 +315,11 @@ describe VersionReferenceAudit do
       found.should eq(list_of_expected), text
     end
     "vv2.0.28"[VersionReferenceAudit::CANDIDATE].should eq("v2.0.28")
+    "2.0.28xbeta1"[VersionReferenceAudit::CANDIDATE].should eq("2.0.28")
   end
 
   it "repairs only the spellings of a version, and leaves other text as it is" do
-    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 xbeta26 beta26x beta_26 beta..26 gamma26].each do |text|
+    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 2.0.0-betax26 rcx1 xbeta26 beta26x beta_26 beta..26 gamma26].each do |text|
       VersionReferenceAudit.canonical_version(text).should eq(text)
     end
   end
@@ -352,6 +356,10 @@ describe VersionReferenceAudit do
     VersionReferenceAudit.declared?(cited, "amber", "2.0.0-rc.1").should be_true
     VersionReferenceAudit.declared?(cited, "amber_cli", "2.0.28-rc.2").should be_true
     VersionReferenceAudit.declared?(cited, nil, "2.0.0-rc.1").should be_true
+    {"pre", "dev"}.each do |stage|
+      declaration = VersionDeclaration.new({"amber" => "#{stage}1"}, nil, [] of String)
+      VersionReferenceAudit.declared?(declaration, "amber", "2.0.0-#{stage}.1").should be_false, stage
+    end
     {"2.0.0-rc. 1", "2.0.0.rc  1", "2.0.0-rc .1"}.each do |spelling|
       declaration = VersionDeclaration.new({"amber" => spelling}, nil, [spelling])
       VersionReferenceAudit.declared?(declaration, "amber", "2.0.0-rc.1").should be_false, spelling

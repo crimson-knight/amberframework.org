@@ -21,6 +21,11 @@ HISTORY_WORDS = [
   "written against", "released in", "arrived in", "introduced in", "shipped in", "since", "until", "before", "then", "used",
 ]
 
+# What may stand right beside a claim or history word. Any letter there makes it
+# another word, except "was of", which holds the word "was".
+LETTERS     = ('a'..'z').to_a + ['A', 'Z']
+OTHER_SIGNS = ['0', '9', '_', '-', '(']
+
 def project_keys_in(text : String) : Array(String?)
   VersionReferenceAudit.literals_in(text).map(&.[:project_key])
 end
@@ -95,11 +100,25 @@ describe "VersionReferenceAudit words" do
       end
     end
 
+    it "reads a claim or history word between any signs, and never beside a letter" do
+      {CLAIM_WORDS => "Amber CLI 2.0.10 is %s here.", HISTORY_WORDS => "The latest Amber CLI 2.0.10 %s here."}.each do |list_of_words, sentence|
+        list_of_words.each do |word|
+          list_of_other_words = LETTERS.flat_map { |letter| ["#{letter}#{word}", "#{word}#{letter}"] } - ["was of"]
+          list_of_same_words = OTHER_SIGNS.flat_map { |sign| ["#{sign}#{word}", "#{word}#{sign}"] }
+          list_of_claims, list_of_others = list_of_words == CLAIM_WORDS ? {list_of_same_words, list_of_other_words} : {list_of_other_words, list_of_same_words}
+          expected = list_of_claims.map_with_index { |_, index| {6 + 2 * index, claims(list_of_words == CLAIM_WORDS ? word : "latest")} }
+          page_findings(DOCS_PAGE_HEADER + list_of_claims.map { |spelling| sentence % spelling }.join("\n\n")).should eq(expected), word
+          page_findings(DOCS_PAGE_HEADER + list_of_others.map { |spelling| sentence % spelling }.join("\n\n")).should be_empty, word
+        end
+      end
+    end
+
     it "reports each token the site would publish as written, once" do
-      {"{{release :amber}}", "{{ release:}}", "{{Release:amber}}", "{{release: amber}}", "{{ release:amber }}"}.each do |token|
+      {"{{release :amber}}", "{{ release:}}", "{{Release:amber}}", "{{release: amber}}", "{{ release:amber }}", "{{  release  :  amber_cli  }}", "{{\t  release\t  :  xamber}}"}.each do |token|
         page_findings("#{DOCS_PAGE_HEADER}Install #{token}.\n").should eq([{6, "malformed release token #{token}"}])
       end
       page_findings("#{DOCS_PAGE_HEADER}Install {{release:amber}}.\n").should be_empty
+      page_findings("#{DOCS_PAGE_HEADER}Read {{ releases }}.\n").should be_empty
     end
   end
 
@@ -116,6 +135,7 @@ describe "VersionReferenceAudit words" do
              "  text: After beta.10\n" \
              "---\n"
       page_findings(page).should eq([{2, undeclared("beta.3")}, {7, undeclared("beta.9")}, {9, undeclared("beta.10")}])
+      page_findings("---\nwritten_on: 2027-01-01 # after beta.3\nwritten_format: After beta.4\nsummary: \"cites: After beta.5\"\n---\n").should eq([{3, undeclared("beta.4")}, {4, undeclared("beta.5")}])
       page_findings("---\n title: After beta.3\n---\n").should eq([{2, undeclared("beta.3")}])
     end
   end
