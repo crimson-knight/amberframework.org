@@ -74,6 +74,15 @@ describe "VersionReferenceAudit rules" do
       end
     end
 
+    it "reads past the word version in any case, and keeps the versions that are ours" do
+      {"version", "Version", "VERSION", "VerSion"}.each do |word|
+        project_keys_in("Crystal #{word} 0.26.0").should eq([] of String?), word
+        project_keys_in("Grant #{word} 0.26.0").should eq(["grant"]), word
+        project_keys_in("Crystal #{word} 2.0.22").should eq(["amber_cli"]), word
+        project_keys_in("Crystal and #{word} 0.26.0").should eq([nil]), word
+      end
+    end
+
     it "reads a name only as a whole word" do
       {
         "xgrant 0.33.0", "immigrant 0.33.0", "grants 0.33.0", "grant_x 0.33.0",
