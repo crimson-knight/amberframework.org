@@ -76,8 +76,8 @@ module VersionReferenceAudit
   ANY_ENDING = "(?:[-.](?:#{STAGES})\\.?#{NUMBERS}|-incremental-#{NUMBERS})?"
   CANDIDATE  = /(?:v?\d+\.|(?:#{SHORTHAND_STAGES})[. ]?)#{NUMBERS}#{ANY_ENDING}/i
 
-  PRERELEASE_SUFFIX = /[-.](#{STAGES})\.?(#{NUMBERS})\z/
-  SHORTHAND         = /\A(#{SHORTHAND_STAGES})[. ]?(#{NUMBERS})\z/
+  PRERELEASE_SUFFIX = /[-.](#{STAGES})[. ]?(#{NUMBERS})\z/
+  SHORTHAND         = /\A(?:#{SHORTHAND_STAGES})[. ]?#{NUMBERS}\z/
 
   # Project names that tie a version to a project: the last name before a
   # version on its line (after any earlier version) says whose version it is.
@@ -295,7 +295,7 @@ module VersionReferenceAudit
   # "v2.0.0-BETA.10", "2.0.0.beta.10" and "beta.10" => "2.0.0-beta.10";
   # "v0.30.0" => "0.30.0".
   def canonical_version(literal : String) : String
-    literal.downcase.lchop('v').sub(SHORTHAND, "2.0.0-\\1.\\2").sub(PRERELEASE_SUFFIX, "-\\1.\\2")
+    literal.downcase.lchop('v').sub(SHORTHAND, "2.0.0-\\0").sub(PRERELEASE_SUFFIX, "-\\1.\\2")
   end
 
   # The project whose version shape is unambiguous; nil for 0.x.y, which
