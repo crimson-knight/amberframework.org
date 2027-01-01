@@ -74,7 +74,7 @@ Dir.mktmpdir do |dir|
     end
     page = File.read(InstallPage::PAGE)
     raise unless page.include?("| Mica | XML request bodies |") && page.include?("| Mica | `0.10.5`") && page.include?("cites: [0.10.5,")
-    raise unless page.include?("v2.0.29/docs/releases/2.0.29.md") && page.include?(pins["amber"]["checksum"])
+    raise unless page.scan("amber_cli/blob/v2.0.29/scripts/pinned_releases.lock.yml").size == 2 && page.include?(pins["amber"]["checksum"])
     raise unless File.read(migration).include?(history)
     raise unless File.read("docs/v2/cli/new.md").include?("`2.0.0-beta.23` in this example")
     raise "Second run changed files" unless SiteReleases.refresh(tools, tools, pins, today: "2026-12-23").empty?
