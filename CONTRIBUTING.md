@@ -161,12 +161,15 @@ into `public/` are not checked; their sources are. Blog posts skip the
 history-sentence rule: a post is dated history by nature.
 
 Tracked version shapes are Amber `2.0.0-beta.N` (and `beta.N`), Amber CLI
-`2.x.y`, Grant / Asset Pipeline / Micrate / Gemma `0.x.y`, each with an
-optional `-alpha.N`, `-beta.N`, `-rc.N`, `-pre.N` or `-dev.N` suffix, Crystal
-Alpha `1.x.y-incremental-N`, and Minecart's date versions. A spec checks every
-tag in the catalog against its project's shape, so a new tag shape fails CI
-instead of passing unseen. Crystal's own `1.x` releases and Amber `1.x` are not
-tracked.
+`2.x.y`, Grant / Asset Pipeline / Micrate / Gemma `0.x.y`, Crystal Alpha
+`1.x.y-incremental-N`, and Minecart's date versions. Amber always has an
+`-alpha`, `-beta`, `-rc`, `-pre` or `-dev` suffix; for the CLI and the `0.x.y`
+projects it is optional. The suffix may carry several numbers (`-beta.26.1`),
+and all of them belong to the version. The table `VERSION_FORM_BY_PROJECT` in
+`scripts/version_references/version_reference_audit.cr` holds these shapes. A
+spec checks every tag in the catalog against its project's shape, so a new tag
+shape fails CI instead of passing unseen. Crystal's own `1.x` releases and
+Amber `1.x` are not tracked.
 
 **What the check cannot judge.** The history-sentence rule reads words, not
 meaning. A present-tense claim with none of its trigger words in the middle of

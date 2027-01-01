@@ -65,4 +65,10 @@ patch = release("2.0.28-beta.26.1", 90_000)
 expect(page("2.0.28-beta.26.1"), [patch], 0, ok)
 expect(page("2.0.28-beta.26"), [patch], 1, "STALE Amber CLI: live 2.0.28-beta.26 (2026-12-21), GitHub 2.0.28-beta.26.1 (2026-12-22T11:00:00Z).")
 expect(page("2.0.28-beta.26.1"), [release("2.0.28-beta.26.1.2", 90_000), patch], 1, "STALE Amber CLI: live 2.0.28-beta.26.1 (2026-12-21), GitHub 2.0.28-beta.26.1.2 (2026-12-22T11:00:00Z).")
+# The same version shape is read from the page and from the release feed.
+accepted = ["2.10.12"] + %w[alpha beta rc pre dev].flat_map { |stage| ["2.0.28-#{stage}.10", "2.0.28-#{stage}.1.12"] }
+accepted.each { |version| expect(page(version), [release(version, 90_000)], 0, ok) }
+%w[3.0.28 2x0.28 2.0x28 2.x.28 2.0.x 2.0.28_beta.1 2.0.28-beta 2.0.28-betax1 2.0.28-beta.x 2.0.28-beta.1x2 2.0.28-beta.1. 2.0.28-gamma.1].each do |version|
+  expect(page("2.0.28"), [release(version, 90_000)], 1, "ERROR: no published Amber CLI releases.")
+end
 puts "Live versions, publication dates, grace period, feed filters and unavailable evidence passed"

@@ -16,6 +16,43 @@ ensure
   FileUtils.rm_rf(root) if root
 end
 
+# Walks the audit's own table: every project, with one-digit and two-digit
+# numbers, and every ending its row allows.
+def each_listed_version(& : String, VersionReferenceAudit::VersionForm, String, String ->) : Nil
+  list_of_runs = {"0", "26", "26.1", "26.12", "26.1.2"}
+  VersionReferenceAudit::VERSION_FORM_BY_PROJECT.each do |project_key, form|
+    list_of_endings = form.ending.plain? || form.ending.optional_stage? ? [""] : [] of String
+    list_of_runs.each do |run|
+      list_of_endings << "-incremental-#{run}" if form.ending.incremental?
+      {"alpha", "beta", "rc", "pre", "dev"}.each { |stage| list_of_endings << "-#{stage}.#{run}" } if form.ending.stage? || form.ending.optional_stage?
+    end
+    { {"7", "2"}, {"26", "6"} }.map { |number, digit| form.leading.gsub('N', number).gsub('D', digit) }.to_a.uniq.each do |leading|
+      list_of_endings.each { |ending| yield project_key, form, leading, ending }
+    end
+  end
+end
+
+def spellings_of(leading : String, ending : String, has_a_shorthand : Bool) : Array(String)
+  version = leading + ending
+  list_of_spellings = [version, "v#{version}", version.upcase]
+  return list_of_spellings if ending.empty? || ending.starts_with?("-incremental")
+
+  stage, _, run = ending.lchop('-').partition('.')
+  list_of_spellings.concat(["#{leading}.#{stage}.#{run}", "#{leading}-#{stage}#{run}"])
+  list_of_spellings.concat(["#{stage}.#{run}", "#{stage} #{run}", "#{stage}#{run}"]) if has_a_shorthand && !stage.in?("pre", "dev")
+  list_of_spellings.uniq
+end
+
+# The version with one thing wrong: text at either end, a number missing or
+# added, or another character at the place of one dot.
+def near_misses_of(form : VersionReferenceAudit::VersionForm, leading : String, ending : String) : Array(String)
+  version = leading + ending
+  list_of_near_misses = ["x#{version}", "#{version}x", "#{version}.", leading.rpartition('.').first + ending, "#{leading}.1#{ending}"]
+  list_of_near_misses << "1#{version}" unless form.leading.starts_with?('N')
+  version.each_char_with_index { |char, index| list_of_near_misses << version.sub(index, 'x') if char == '.' }
+  list_of_near_misses
+end
+
 DOCS_PAGE_HEADER = "---\ntitle: Example\nwritten_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}\ncites: [2.0.0-beta.6]\n---\n"
 
 describe VersionReferenceAudit do
@@ -180,7 +217,8 @@ describe VersionReferenceAudit do
 
   it "reports a prerelease with any count of numbers whole, for every project" do
     body = "Grant 0.33.0-beta.1.1 is out.\nAmber CLI 2.0.28-rc.1.1 and Amber 2.0.0-beta.26.1.2.\n" \
-           "Crystal Alpha 1.22.4-incremental-10.1, beta.26.1.2 and Gemma 0.7.0.beta1.2.3.\n"
+           "Crystal Alpha 1.22.4-incremental-10.1, beta.26.1.2 and Gemma 0.7.0.beta1.2.3.\n" \
+           "Micrate v0.16.0-rc.2.1, Amber CLI 2.0.35-rc.1.1, Amber 2.1.0-beta.1.1 and Amber 2.0.1-beta.26.1.\n"
     audit_site({"docs/v2/example.md" => DOCS_PAGE_HEADER + body}).map(&.subject).should eq([
       %(version literal "0.33.0-beta.1.1"),
       %(version literal "2.0.28-rc.1.1"),
@@ -188,6 +226,10 @@ describe VersionReferenceAudit do
       %(version literal "1.22.4-incremental-10.1"),
       %(version literal "beta.26.1.2"),
       %(version literal "0.7.0.beta1.2.3"),
+      %(version literal "v0.16.0-rc.2.1"),
+      %(version literal "2.0.35-rc.1.1"),
+      %(version literal "2.1.0-beta.1.1"),
+      %(version literal "2.0.1-beta.26.1"),
     ])
   end
 
@@ -202,7 +244,7 @@ describe VersionReferenceAudit do
        %w[2.0.0 2.0.1-beta.1 2.1.0-beta.1 12.0.0-beta.1 2.0-beta.1 2.0.0-beta 2.0.0-beta. 2.0.0-beta.1. 2.0.0-gamma.1 0.11.3]},
       {"amber_cli", "Amber CLI", "amber_cli",
        %w[2.0.28 2.10.0 2.0.28-alpha.1 2.0.28-beta.1 2.0.28-rc.1 2.0.28-pre.1 2.0.28-dev.1 2.0.28-rc.1.1],
-       %w[1.0.0 12.0.28 2.0 2.0.28.1 2.0.28-gamma.1 2.0.28-incremental-1 0.33.0]},
+       %w[1.0.0 12.0.28 2.0 2..28 2.0. 2.0.28.1 2.0.28-gamma.1 2.0.28-incremental-1 0.33.0]},
       {"crystal_alpha", "Crystal Alpha", "crystal_alpha",
        %w[1.22.4-incremental-10 11.22.14-incremental-1 1.22.4-incremental-10.1],
        %w[1.22.4 1.22-incremental-1 1.22.4.1-incremental-1 1.22.4-beta.1 1.22.4-incremental]},
@@ -252,9 +294,22 @@ describe VersionReferenceAudit do
       "Mica 2.0.0-beta.19.1"        => ["amber"],
       "Mica 1.22.4-incremental-1.1" => ["crystal_alpha"],
       "Mica beta.19"                => ["amber"],
+      "Grant beta.19"               => ["amber"],
+      "Grant Beta.19"               => ["amber"],
       "Crystal 1.21.0"              => [] of String?,
     }.each do |text, list_of_keys|
       VersionReferenceAudit.literals_in(text).map(&.[:project_key]).should eq(list_of_keys), text
+    end
+  end
+
+  it "keeps two versions apart when another character joins them" do
+    VersionReferenceAudit.literals_in("Builds 12/2.0.28").map(&.[:literal]).should eq(["2.0.28"])
+    VersionReferenceAudit.literals_in("From 1.0.0-beta/2.0.28").map(&.[:literal]).should eq(["2.0.28"])
+  end
+
+  it "repairs only the spellings of a version, and leaves other text as it is" do
+    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 xbeta26 beta26x beta_26 gamma26].each do |text|
+      VersionReferenceAudit.canonical_version(text).should eq(text)
     end
   end
 
@@ -276,31 +331,42 @@ describe VersionReferenceAudit do
       {"micrate", "0.16.0-beta.1.1", true},
       {"micrate", "0.16.0-beta.1", false},
       {"grant", "0.16.0-beta.1.1", false},
+      {"unknown", "0.30.0", false},
     }.each do |project_key, version, covered|
       VersionReferenceAudit.declared?(declaration, project_key, version).should eq(covered), "#{project_key} #{version}"
     end
   end
 
-  it "gives every spelling of an Amber prerelease one tracked version, patch number included" do
-    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
-    list_of_versions = [] of String
-    {"alpha", "beta", "rc", "pre", "dev"}.each do |stage|
-      {"0", "26", "26.0", "26.1", "26.12"}.each do |number|
-        version = "2.0.0-#{stage}.#{number}"
-        list_of_spellings = [version, "v#{version}", version.upcase, "2.0.0.#{stage}.#{number}", "2.0.0-#{stage}#{number}"]
-        list_of_spellings.concat(["#{stage}.#{number}", "#{stage} #{number}"]) unless stage.in?("pre", "dev")
-        list_of_spellings.each do |spelling|
-          VersionReferenceAudit.literals_in("Amber #{spelling}, then").should eq([{literal: spelling, begin: 6, project_key: "amber"}])
-          VersionReferenceAudit.canonical_version(spelling).should eq(version)
+  it "finds every version of the table whole, in each spelling and place, and refuses its near misses" do
+    list_of_wrong_answers = [] of String
+    version_count = place_count = near_miss_count = 0
+    each_listed_version do |project_key, form, leading, ending|
+      version = leading + ending
+      version_count += 1
+      shape = VersionReferenceAudit::SHAPE_BY_PROJECT[project_key]
+      list_of_wrong_answers << "#{project_key} refuses #{version}" unless shape.matches?(version)
+
+      spellings_of(leading, ending, form.ending.stage?).each do |spelling|
+        list_of_wrong_answers << "#{spelling} is not #{version}" unless VersionReferenceAudit.canonical_version(spelling) == version
+        {"" => "", "then " => " then", "then  " => ".", "`" => "`", "(" => ")"}.each do |before, after|
+          place_count += 1
+          found = VersionReferenceAudit.literals_in(before + spelling + after)
+          shorthand_key = "amber" unless spelling.lchop('v').lchop('V')[0].ascii_number?
+          list_of_wrong_answers << "#{before}#{spelling}#{after}" unless found == [{literal: spelling, begin: before.size, project_key: shorthand_key}]
         end
-        shape.matches?(version).should be_true
-        list_of_versions << version
+        { {"x", ""}, {"_", ""}, {".", ""}, {"-", ""}, {"", "x"}, {"", "_"}, {"", "-"} }.each do |before, after|
+          place_count += 1
+          list_of_wrong_answers << "#{before}#{spelling}#{after}" unless VersionReferenceAudit.literals_in(before + spelling + after).empty?
+        end
       end
-      {"2.0.0-#{stage}", "2.0.0-#{stage}.", "2.0.0-#{stage}.26.", "2.0.1-#{stage}.26.1"}.each do |unknown|
-        shape.matches?(unknown).should be_false
+
+      near_misses_of(form, leading, ending).each do |near_miss|
+        near_miss_count += 1
+        list_of_wrong_answers << "#{project_key} accepts #{near_miss}" if shape.matches?(near_miss)
       end
     end
-    list_of_versions.uniq.size.should eq(25)
+    list_of_wrong_answers.should be_empty
+    {version_count, place_count, near_miss_count}.should eq({297, 17_832, 2_871})
   end
 
   it "flags a release token written with spaces" do

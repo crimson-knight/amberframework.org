@@ -163,7 +163,7 @@ describe SiteFrameworkPin do
     lock = site_lock(previous)
     comment = "# commit: d291e0930dd22b14a2d10f75a9de063abb0e64e4 # v2.0.0-beta.10\n"
     SiteFrameworkPin.reviewed?(comment + manifest, lock).should be_true
-    {"", "[]", "dependencies: [", comment, manifest + manifest,
+    {"", "---\n", "[]", "dependencies: [", comment, manifest + manifest,
      manifest.sub("amber:", "other:"), manifest.sub("amber:", "amber: {}\n  amber:"),
      manifest.sub("dependencies:", "dependencies: {}\ndependencies:"),
      manifest.sub("commit:", "commit: bad\n    commit:"), manifest.sub("commit:", "commit: !unverified"),
@@ -171,7 +171,7 @@ describe SiteFrameworkPin do
      manifest.sub("github: amberframework/amber", "github: [amberframework/amber]")}.each do |invalid|
       SiteFrameworkPin.reviewed?(invalid, lock).should be_false
     end
-    {"", "shards: [", lock + lock, lock.sub("amber:", "other:"),
+    {"", "---\n", "shards: [", lock + lock, lock.sub("amber:", "other:"),
      lock.sub("checksum:", "checksum: unknown\n    checksum:")}.each do |invalid|
       SiteFrameworkPin.reviewed?(manifest, invalid).should be_false
     end
