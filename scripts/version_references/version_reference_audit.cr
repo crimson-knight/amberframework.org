@@ -20,10 +20,10 @@ module VersionReferenceAudit
   # type: "2.0.0-beta.19", "v2.0.0-BETA.19", "2.0.0.beta.19", "2.0.0-beta19",
   # "Beta.19". Boundaries are checked in code so the pattern stays free of
   # lookaround (the Mica regex engine has none).
-  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+/i
+  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+(?:\.\d+)?|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+(?:\.\d+)?/i
 
-  PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+)\z/
-  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+\z/
+  PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+(?:\.\d+)?)\z/
+  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+(?:\.\d+)?\z/
 
   ZERO_SHAPE = /\A0\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/
 
@@ -33,7 +33,7 @@ module VersionReferenceAudit
   # shape fails CI instead of passing this check silently. Crystal's own 1.x
   # releases and Amber 1.x are not tracked by the catalog and are not checked.
   SHAPE_BY_PROJECT = {
-    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+\z/,
+    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+(?:\.\d+)?\z/,
     "amber_cli"      => /\A2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/,
     "crystal_alpha"  => /\A\d+\.\d+\.\d+-incremental-\d+\z/,
     "minecart"       => /\A20\d\d\.\d+\.\d+\.\d+\z/,
@@ -253,7 +253,7 @@ module VersionReferenceAudit
   # "v0.30.0" => "0.30.0".
   def canonical_version(literal : String) : String
     version = literal.downcase.lchop('v')
-    return "2.0.0-#{version.sub(/[. ]?(\d+)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
+    return "2.0.0-#{version.sub(/[. ]?(\d+(?:\.\d+)?)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
 
     version.sub(PRERELEASE_SUFFIX) { |_, suffix_match| "-#{suffix_match[1]}.#{suffix_match[2]}" }
   end
