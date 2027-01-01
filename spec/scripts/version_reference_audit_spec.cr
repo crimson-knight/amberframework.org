@@ -227,7 +227,7 @@ describe VersionReferenceAudit do
        %w[2.0.0 2.0.1-beta.1 2.1.0-beta.1 12.0.0-beta.1 2.0-beta.1 2.0.0-beta 2.0.0-beta. 2.0.0-beta.1. 2.0.0-gamma.1 0.11.3]},
       {"amber_cli", "Amber CLI", "amber_cli",
        %w[2.0.28 2.10.0 2.0.28-alpha.1 2.0.28-beta.1 2.0.28-rc.1 2.0.28-pre.1 2.0.28-dev.1 2.0.28-rc.1.1],
-       %w[1.0.0 12.0.28 2.0 2..28 2.0. 2.0.28.1 2.0.28-gamma.1 2.0.28-incremental-1 0.33.0]},
+       %w[1.0.0 12.0.28 2.0 2..28 2.0. 2.0.28.1 2.0.28-gamma.1 2.0.28-incremental-1 2.0.28-rc.1-rc.2 0.33.0]},
       {"crystal_alpha", "Crystal Alpha", "crystal_alpha",
        %w[1.22.4-incremental-10 11.22.14-incremental-1 1.22.4-incremental-10.1],
        %w[1.22.4 1.22-incremental-1 1.22.4.1-incremental-1 1.22.4-beta.1 1.22.4-incremental]},
@@ -290,8 +290,32 @@ describe VersionReferenceAudit do
     VersionReferenceAudit.literals_in("From 1.0.0-beta/2.0.28").map(&.[:literal]).should eq(["2.0.28"])
   end
 
+  # Each text holds something close to a version. The list says which versions
+  # the audit finds in it, where, and whose they are.
+  it "finds no version in text that is only close to one, and reads on behind it" do
+    {
+      "pre1"                      => [] of {String, Int32, String?},
+      "pre.1"                     => [] of {String, Int32, String?},
+      "dev1"                      => [] of {String, Int32, String?},
+      "dev.1"                     => [] of {String, Int32, String?},
+      " vbeta.2."                 => [] of {String, Int32, String?},
+      "2.0.0.rc..1"               => [{"2.0.0", 0, nil}],
+      "2.0.0-rc.26.rc1"           => [{"2.0.0-rc.26", 0, nil}],
+      "alpha  2.0.34"             => [{"2.0.34", 7, nil}],
+      "2.0.0_pre1Grant 0.33.0"    => [{"0.33.0", 16, nil}],
+      "rc_1Grant 0.33.0"          => [{"0.33.0", 10, nil}],
+      "rc_1Crystal 0.33.0"        => [{"0.33.0", 12, nil}],
+      "Grant pre.2_ the v0.33.0." => [{"v0.33.0", 17, "grant"}],
+      "Mica/2.0.28Gemma v2.0.34)" => [{"v2.0.34", 17, "gemma"}],
+    }.each do |text, list_of_expected|
+      found = VersionReferenceAudit.literals_in(text).map { |version| {version[:literal], version[:begin], version[:project_key]} }
+      found.should eq(list_of_expected), text
+    end
+    "vv2.0.28"[VersionReferenceAudit::CANDIDATE].should eq("v2.0.28")
+  end
+
   it "repairs only the spellings of a version, and leaves other text as it is" do
-    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 xbeta26 beta26x beta_26 gamma26].each do |text|
+    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 xbeta26 beta26x beta_26 beta..26 gamma26].each do |text|
       VersionReferenceAudit.canonical_version(text).should eq(text)
     end
   end
@@ -317,6 +341,21 @@ describe VersionReferenceAudit do
       {"unknown", "0.30.0", false},
     }.each do |project_key, version, covered|
       VersionReferenceAudit.declared?(declaration, project_key, version).should eq(covered), "#{project_key} #{version}"
+    end
+  end
+
+  it "covers a version by a declared shorthand, and by no declaration with a space too many" do
+    shorthand = VersionDeclaration.from_yaml("written_for: {amber: rc1}\ncites: [v2.0.34]\n")
+    VersionReferenceAudit.declared?(shorthand, "amber", "2.0.0-rc.1").should be_true
+    VersionReferenceAudit.declared?(shorthand, "amber_cli", "2.0.34").should be_true
+    cited = VersionDeclaration.from_yaml("cites: [rc1, \"amber_cli:2.0.28-RC2\"]\n")
+    VersionReferenceAudit.declared?(cited, "amber", "2.0.0-rc.1").should be_true
+    VersionReferenceAudit.declared?(cited, "amber_cli", "2.0.28-rc.2").should be_true
+    VersionReferenceAudit.declared?(cited, nil, "2.0.0-rc.1").should be_true
+    {"2.0.0-rc. 1", "2.0.0.rc  1", "2.0.0-rc .1"}.each do |spelling|
+      declaration = VersionDeclaration.new({"amber" => spelling}, nil, [spelling])
+      VersionReferenceAudit.declared?(declaration, "amber", "2.0.0-rc.1").should be_false, spelling
+      VersionReferenceAudit.declared?(declaration, nil, "2.0.0-rc.1").should be_false, spelling
     end
   end
 
