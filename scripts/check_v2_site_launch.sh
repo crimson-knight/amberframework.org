@@ -24,6 +24,8 @@ test -s src/views/home/sponsors.ecr
 
 # Check the site's own framework pin separately from the published catalog.
 crystal-alpha run --no-debug -Dwithout_mt scripts/check_site_framework_pin.cr
+# The SBOM and the vulnerability audit read each library's version label.
+crystal-alpha run --no-debug -Dwithout_mt scripts/check_library_labels.cr
 # The install guide names the current framework release from the catalog and
 # declares the release it was written for.
 eval "$(crystal-alpha run scripts/version_references/print_current_releases.cr)"
