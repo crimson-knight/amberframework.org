@@ -6,6 +6,7 @@ module SiteFrameworkPin
   private REVIEWED = {
     {"2.0.0-beta.10", "d291e0930dd22b14a2d10f75a9de063abb0e64e4", "git-tree:fb4574c6b15b60357abd43ed0a1a8d7a0957e574", false},
     {"2.0.0-beta.26", "0ebea9c8314bcfc6a166840e43715888d6c68099", "sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4", true},
+    {"2.0.0-rc.1", "a946d294d17d771972dc0da7dd67af58824d6748", "sha256-v2:b8b2a313696e8dd1c81262dadac9eee9be600aabcec67a7d7ecc11b376499b03", true},
   }
 
   # Returns zero for a reviewed pair in *root*. Otherwise writes one diagnostic
