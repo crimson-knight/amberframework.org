@@ -81,6 +81,38 @@ module InstallPage
     end
   end
 
+  # Every link to a file or a release of a GitHub project opens, and the
+  # heading it names stands in that file. `read` returns a file's text by
+  # owner/repository/tag/path; a release is read through its shard.yml.
+  def self.check_links(path, page, read = method(:download))
+    page.scan(%r{https://github\.com/[^)\s]+}) do |link|
+      address, heading = link.split("#", 2)
+      project, file = address.delete_prefix("https://github.com/").split("/blob/", 2)
+      project, tag = project.split("/releases/tag/", 2) unless file
+      next unless file || tag
+      begin
+        text = read.call("#{project}/#{file || "#{tag}/shard.yml"}")
+      rescue RuntimeError
+        raise "#{path}: cannot open #{link}"
+      end
+      next unless heading
+      titles = text.lines.select { |line| line.start_with?("#") }
+      headings = titles.map { |title| title.downcase.gsub(/[^\w\- ]/, "").strip.tr(" ", "-") }
+      raise "#{path}: no such heading: #{link}" unless headings.include?(heading)
+    end
+  end
+
+  # The Crystal versions a guide names are those the CLI's starter asks for.
+  def self.check_crystal(path, page, range)
+    page.scan(/Crystal `([^`]+)`/).flatten.each do |named|
+      raise "#{path}: expected Crystal #{range}" unless named == range
+    end
+  end
+
+  def self.crystal_range(starter)
+    YAML.safe_load(starter[/^crystal:.+/]).fetch("crystal")
+  end
+
   def self.check_versions(page, versions)
     written = YAML.safe_load(page[/^written_for: .+$/] || "{}").fetch("written_for", {})
     versions.each do |key, version|
@@ -142,8 +174,13 @@ module InstallPage
     check_versions(page, versions)
     pins = starter_pins(versions.fetch("amber_cli"))
     check_starter(page, pins)
+    crystal = crystal_range(download("amberframework/amber_cli/v#{versions.fetch("amber_cli")}/src/amber_cli/templates/app/shard.yml.ecr"))
+    read = Hash.new { |files, file| files[file] = download(file) }
     GUIDES.each do |path|
-      check_guide(path, File.read(path), versions.fetch("amber_cli"), pins)
+      guide = File.read(path)
+      check_guide(path, guide, versions.fetch("amber_cli"), pins)
+      check_crystal(path, guide, crystal)
+      check_links(path, guide, read.method(:[]))
     end
     puts "Install page matches released formulas: #{versions.values.join(', ')}"
   end

@@ -228,7 +228,7 @@ minecart update amber grant asset_pipeline mica
 
 Compare the Amber checksum on macOS or Linux with the one
 below. Stop if it differs or is absent. Check the other changed entries against
-[the CLI release notes](https://github.com/amberframework/amber_cli/blob/v2.0.34/docs/releases/2.0.34.md#pinned-versions).
+[the CLI's pinned releases](https://github.com/amberframework/amber_cli/blob/v2.0.34/scripts/pinned_releases.lock.yml).
 
 ```bash
 grep -A3 '^  amber:' shard.lock   # checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
