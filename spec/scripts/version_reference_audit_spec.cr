@@ -1,20 +1,5 @@
-require "file_utils"
 require "../spec_helper"
-require "../../scripts/version_references/version_reference_audit"
-
-# Writes a small site tree under a temporary folder, runs the audit on it, and
-# removes the folder afterwards.
-def audit_site(files : Hash(String, String)) : Array(VersionReferenceAudit::Finding)
-  root = File.join(Dir.tempdir, "version-audit-#{Random::Secure.hex(6)}")
-  files.each do |relative_path, text|
-    full_path = File.join(root, relative_path)
-    Dir.mkdir_p(File.dirname(full_path))
-    File.write(full_path, text)
-  end
-  VersionReferenceAudit.audit(root, spec_release_index)
-ensure
-  FileUtils.rm_rf(root) if root
-end
+require "../support_version_audit"
 
 # Walks the audit's own table: every project, with one-digit and two-digit
 # numbers, and every ending its row allows.
@@ -52,8 +37,6 @@ def near_misses_of(form : VersionReferenceAudit::VersionForm, leading : String, 
   version.each_char_with_index { |char, index| list_of_near_misses << version.sub(index, 'x') if char == '.' }
   list_of_near_misses
 end
-
-DOCS_PAGE_HEADER = "---\ntitle: Example\nwritten_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}\ncites: [2.0.0-beta.6]\n---\n"
 
 describe VersionReferenceAudit do
   it "distinguishes an Amber patch prerelease from its parent" do
