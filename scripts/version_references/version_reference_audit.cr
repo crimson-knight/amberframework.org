@@ -512,7 +512,7 @@ module VersionReferenceAudit
 
   private def untracked_name_right_before?(text_before : String) : Bool
     trimmed_text = text_before.rstrip.rchop("v").rstrip
-    trimmed_text = trimmed_text.rchop("version").rstrip if trimmed_text.downcase.ends_with?("version")
+    trimmed_text = trimmed_text[0, trimmed_text.size - "version".size].rstrip if trimmed_text.downcase.ends_with?("version")
     last_name = nil
     trimmed_text.scan(PROJECT_NAME) do |name_match|
       next unless name_standalone?(trimmed_text, name_match.begin, name_match.end)
