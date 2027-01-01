@@ -60,4 +60,9 @@ expect(nil, [old], 1, "ERROR: cannot read https://amberframework.org/.")
 expect(page("2.0.28"), [], 1, "ERROR: no published Amber CLI releases.")
 expect(page("2.0.30"), [late], 0, ok)
 expect(page("2.0.28").gsub("beta.24", "beta.23"), [old], 1, "STALE Amber: live 2.0.0-beta.23 (2026-12-22), GitHub 2.0.0-beta.24 (2026-12-22T11:00:00Z).")
+# A prerelease may carry more than one number after its stage.
+patch = release("2.0.28-beta.26.1", 90_000)
+expect(page("2.0.28-beta.26.1"), [patch], 0, ok)
+expect(page("2.0.28-beta.26"), [patch], 1, "STALE Amber CLI: live 2.0.28-beta.26 (2026-12-21), GitHub 2.0.28-beta.26.1 (2026-12-22T11:00:00Z).")
+expect(page("2.0.28-beta.26.1"), [release("2.0.28-beta.26.1.2", 90_000), patch], 1, "STALE Amber CLI: live 2.0.28-beta.26.1 (2026-12-21), GitHub 2.0.28-beta.26.1.2 (2026-12-22T11:00:00Z).")
 puts "Live versions, publication dates, grace period, feed filters and unavailable evidence passed"
