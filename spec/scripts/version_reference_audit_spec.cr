@@ -198,6 +198,23 @@ describe VersionReferenceAudit do
     list_of_neighbors.each { |version| shape.matches?(version).should be_false, version }
   end
 
+  # Each row is the only example that notices one change of Amber's pattern.
+  {
+    {"2.0.0-rc.10000.1", true, "a first number of five digits"},
+    {"2.0.0-rc.1.10000", true, "a second number of five digits"},
+    {"2.0.0-beta.0.1", true, "zero as the first number"},
+    {"2.0.0-beta.1.0", true, "zero as the second number"},
+    {"2.0.0-.26.1", false, "a missing stage"},
+    {"2.0.0-rc.2.A", false, "a capital letter as the second number"},
+    {"2.0.0-rc.3_1", false, "an underscore between the numbers"},
+    {"2.0.0-rc.3.-1", false, "a sign before the second number"},
+    {"2.0.0-rc.1.2_3", false, "an underscore inside the second number"},
+  }.each do |version, known, what|
+    it "#{known ? "knows" : "refuses"} an Amber release with #{what}: #{version}" do
+      VersionReferenceAudit::SHAPE_BY_PROJECT["amber"].matches?(version).should eq(known)
+    end
+  end
+
   it "passes the repository as committed" do
     list_of_findings = VersionReferenceAudit.audit(".")
     list_of_findings.should be_empty, list_of_findings.join("\n")
