@@ -290,11 +290,19 @@ describe MarkdownPreprocessor do
       html.should contain(%(<h3 id="inside-a-hint">))
     end
 
-    it "can leave headings plain when several renders share one page" do
-      html = MarkdownPreprocessor.render("## Changes", preprocess: false, add_heading_anchors: false)
+    # The lines are from the upgrade notes of Amber 2.0.0-beta.26.1.
+    it "leads a release note's link to the section in the same note" do
+      note = "3. Change their lines too, as the\n   [next section](#apps-with-grant-or-asset_pipeline) shows.\n\n### Apps with Grant or asset_pipeline\n"
+      html = MarkdownPreprocessor.render(note, preprocess: false, safe: true, heading_id_prefix: "amber/v2.0.0-beta.26.1/")
 
-      html.should contain("<h2>Changes</h2>")
-      html.should_not contain("heading-anchor")
+      html.should contain(%(<a href="#amber/v2.0.0-beta.26.1/apps-with-grant-or-asset_pipeline">next section</a>))
+      html.should contain(%(<h3 id="amber/v2.0.0-beta.26.1/apps-with-grant-or-asset_pipeline">))
+    end
+
+    it "keeps links to other pages as they are beside a prefix" do
+      html = MarkdownPreprocessor.render("[Notes](https://example.com/notes#changes)", preprocess: false, safe: true, heading_id_prefix: "amber/v1/")
+
+      html.should contain(%(<a href="https://example.com/notes#changes">Notes</a>))
     end
 
     it "anchors every heading of a real V2 guide with unique ids" do
