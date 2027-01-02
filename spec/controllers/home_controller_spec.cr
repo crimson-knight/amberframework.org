@@ -8,7 +8,22 @@ private def rendered_showcase_page(path : String) : String
   HomeController.new(context).showcase.to_s
 end
 
+private def rendered_releases_page : String
+  response = HTTP::Server::Response.new(IO::Memory.new)
+  HomeController.new(HTTP::Server::Context.new(HTTP::Request.new("GET", "/releases"), response)).releases.to_s
+end
+
 describe HomeController do
+  describe "#releases" do
+    it "gives the sections of each release note ids of their own" do
+      list_of_ids = rendered_releases_page.scan(/<h[1-6] id="([^"]+)"/).map(&.[1])
+
+      list_of_ids.should_not be_empty
+      list_of_ids.should eq(list_of_ids.uniq)
+      list_of_ids.reject(&.matches?(/\Aamberframework\/amber(?:_cli)?\/v[^\/]+\/[^\/]+\z/)).should be_empty
+    end
+  end
+
   describe "#showcase" do
     it "shows Deck Designer as a live Amber V2 application with its evidence" do
       html = rendered_showcase_page("/showcase")
