@@ -32,11 +32,13 @@ end
 
 describe "VersionReferenceAudit words" do
   describe "project names" do
+    # With a v, because the audit reads "Alpha 0" in "Crystal Alpha 0.5.0" as a
+    # version of its own.
     it "ties a version to each tracked name, in lower case, title case and capitals" do
       NAMES_BY_PROJECT.each do |project_key, list_of_names|
         list_of_names.each do |name|
           {name, name.titleize, name.upcase}.each do |spelling|
-            project_keys_in("#{spelling} 0.5.0").should eq([project_key]), spelling
+            project_keys_in("#{spelling} v0.5.0").should eq([project_key]), spelling
           end
         end
       end

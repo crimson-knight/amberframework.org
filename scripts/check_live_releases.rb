@@ -8,7 +8,7 @@ module LiveReleases
   HOME = "https://amberframework.org/"
   MAX_PAGES = 10
   PROJECTS = {"amber" => "Amber", "amber_cli" => "Amber CLI"}
-  VERSION = /2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+(?:\.\d+)*)?/
+  VERSION = /2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?/
 
   def self.read(url)
     args = ["curl", "--fail", "--silent", "--max-time", "30", "--retry", "2"]
