@@ -59,7 +59,7 @@ describe "VersionReferenceAudit words" do
         project_keys_in("Grant #{word} 0.26.0").should eq(["grant"]), word
         project_keys_in("Crystal #{word} 2.0.22").should eq(["amber_cli"]), word
         project_keys_in("Crystal and #{word} 0.26.0").should eq([nil]), word
-        project_keys_in("#{word} 0.26.0").should eq([nil]), word
+        project_keys_in("Crystal-#{word} 0.26.0").should eq([nil]), word
       end
     end
 
