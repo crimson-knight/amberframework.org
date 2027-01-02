@@ -177,6 +177,44 @@ describe VersionReferenceAudit do
     end
   end
 
+  it "knows an Amber release with a second number after its stage, such as v2.0.0-beta.26.1" do
+    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
+    %w[alpha beta rc pre dev].each do |stage|
+      {"1", "26", "26.1", "2026.1234", "30.10"}.each do |numbers|
+        shape.matches?(VersionReferenceAudit.canonical_version("v2.0.0-#{stage}.#{numbers}")).should be_true, "#{stage}.#{numbers}"
+      end
+    end
+  end
+
+  it "still refuses the near neighbors of such a release" do
+    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
+    list_of_neighbors = %w[
+      2.0.0-beta.26.1.2 2.0.0-beta.26. 2.0.0-beta.26..1 2.0.0-beta.26-1 2.0.0-beta.26x1 2.0.0-beta.26.x 2.0.0-beta.26.1x
+      2.0.0-beta.26.a 2.0.0-beta.a.1 2.0.0-beta..1 2.0.0-beta26.1 2.0.0-beta-26.1 2.0.0-betax26.1 2.0.0-gamma.26.1
+      2.0.0.beta.26.1 2.0.0beta.26.1 2.0.1-beta.26.1 2.1.0-beta.26.1 1.0.0-beta.26.1 3.0.0-beta.26.1 12.0.0-beta.26.1
+      20.0-beta.26.1 2.00-beta.26.1 2..0-beta.26.1 2.0.-beta.26.1 2..0.0-beta.26.1 2.0..0-beta.26.1 2-0.0-beta.26.1
+      2.0-0-beta.26.1 2x0.0-beta.26.1 2.0x0-beta.26.1 2.0.0
+    ] + ["2.0.0-beta.26.1\n", "2.0.0-beta.26.1\nx", "x\n2.0.0-beta.26.1"]
+    list_of_neighbors.each { |version| shape.matches?(version).should be_false, version }
+  end
+
+  # Each row is the only example that notices one change of Amber's pattern.
+  {
+    {"2.0.0-rc.10000.1", true, "a first number of five digits"},
+    {"2.0.0-rc.1.10000", true, "a second number of five digits"},
+    {"2.0.0-beta.0.1", true, "zero as the first number"},
+    {"2.0.0-beta.1.0", true, "zero as the second number"},
+    {"2.0.0-.26.1", false, "a missing stage"},
+    {"2.0.0-rc.2.A", false, "a capital letter as the second number"},
+    {"2.0.0-rc.3_1", false, "an underscore between the numbers"},
+    {"2.0.0-rc.3.-1", false, "a sign before the second number"},
+    {"2.0.0-rc.1.2_3", false, "an underscore inside the second number"},
+  }.each do |version, known, what|
+    it "#{known ? "knows" : "refuses"} an Amber release with #{what}: #{version}" do
+      VersionReferenceAudit::SHAPE_BY_PROJECT["amber"].matches?(version).should eq(known)
+    end
+  end
+
   it "passes the repository as committed" do
     list_of_findings = VersionReferenceAudit.audit(".")
     list_of_findings.should be_empty, list_of_findings.join("\n")

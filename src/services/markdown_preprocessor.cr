@@ -28,21 +28,22 @@ module MarkdownPreprocessor
   # Render site Markdown with GitHub Flavored Markdown enabled so the tables
   # used throughout the versioned guides become semantic HTML tables.
   #
-  # Pass `add_heading_anchors: false` when several renders share one page
-  # (the release notes list), because heading ids are unique per render only.
-  def render(content : String, *, preprocess : Bool = true, safe : Bool = false, version_id : String? = nil, page_path : String? = nil, add_heading_anchors : Bool = true) : String
+  # Heading ids are unique per render only. When several renders share one page
+  # (the release notes list), pass each its own `heading_id_prefix`. It goes in
+  # front of the heading ids and of the links that point to them.
+  def render(content : String, *, preprocess : Bool = true, safe : Bool = false, version_id : String? = nil, page_path : String? = nil, heading_id_prefix : String = "") : String
     source = preprocess ? process(content, version_id: version_id, page_path: page_path) : ReleaseTokens.resolve(content)
     options = Markd::Options.new(gfm: true, safe: safe)
-    enhance_html(Markd.to_html(source, options), add_heading_anchors: add_heading_anchors)
+    enhance_html(Markd.to_html(source, options), heading_id_prefix: heading_id_prefix)
   end
 
   # Add presentation wrappers after Markdown has been rendered. The wrapper
   # keeps table semantics intact while providing an overflow region, gives
   # headings linkable ids, and gives code samples a local editor or terminal
   # component based on what the sample actually represents.
-  def enhance_html(html : String, *, add_heading_anchors : Bool = true) : String
-    result = wrap_tables(html)
-    result = anchor_headings(result) if add_heading_anchors
+  def enhance_html(html : String, *, heading_id_prefix : String = "") : String
+    result = wrap_tables(html).gsub(%(href="#), %(href="##{heading_id_prefix}))
+    result = anchor_headings(result, heading_id_prefix)
     wrap_code_windows(result)
   end
 
@@ -61,7 +62,7 @@ module MarkdownPreprocessor
   # Gives every heading without attributes a stable, page-unique id and a
   # self-link, so a reader can link to one section. A repeated slug gets "-1",
   # "-2", ... as on GitHub. A heading written with its own id keeps it.
-  private def anchor_headings(html : String) : String
+  private def anchor_headings(html : String, heading_id_prefix : String) : String
     list_of_taken_ids = Set(String).new
     html.scan(/\sid="([^"]*)"/) { |id_match| list_of_taken_ids << id_match[1] }
 
@@ -77,7 +78,7 @@ module MarkdownPreprocessor
       level = group_index.to_s
       inner_html = heading_match[group_index]
       heading_text = HTML.unescape(inner_html.gsub(/<[^>]*>/, "")).strip
-      heading_id = unique_heading_id(heading_slug(heading_text), list_of_taken_ids)
+      heading_id = unique_heading_id(heading_id_prefix + heading_slug(heading_text), list_of_taken_ids)
 
       %(<h#{level} id="#{heading_id}">#{inner_html}<a class="heading-anchor" href="##{heading_id}" aria-label="Link to the section #{HTML.escape(heading_text)}">#</a></h#{level}>)
     end

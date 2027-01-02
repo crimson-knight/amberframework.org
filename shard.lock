@@ -2,18 +2,18 @@ version: 2.0
 shards:
   amber:
     git: https://github.com/amberframework/amber.git
-    version: 2.0.0-beta.26+git.commit.0ebea9c8314bcfc6a166840e43715888d6c68099
-    checksum: sha256-v2:03479f99679d7ba717e1ddedea386fdc7b82f8fe870c7aec8621b63caed0a4b4
+    version: 2.0.0-rc.1+git.commit.a946d294d17d771972dc0da7dd67af58824d6748
+    checksum: sha256-v2:b8b2a313696e8dd1c81262dadac9eee9be600aabcec67a7d7ecc11b376499b03
 
   asset_pipeline:
     git: https://github.com/amberframework/asset_pipeline.git
-    version: 0.44.3+git.commit.8cf6749bfc6df133d0fcc646a37216141e97906d
-    checksum: sha256-v2:b1a8a42f52a0c13ab4dc0b2818be37726a70c1273221f900a851e2c0b121ca0a
+    version: 0.45.0+git.commit.f585e791b462632c8d71d28c6afc1273b2b0d1ba
+    checksum: sha256-v2:4eeca3dc5c99a2094f5f33b1d4545c87a847401f0b9994932f03f547d6a876f0
 
   beryl:
     git: https://github.com/amberframework/beryl.git
-    version: 0.2.10
-    checksum: sha256-v2:f7edf663b1b7dc537e60662ff7aa039b1186d636ae974696dd90523a435b11ad
+    version: 0.2.14
+    checksum: sha256-v2:3a8f5e5f371e3b407eb89e41dea8ebdc6aeeae0c48af4a550aa4fcc85e2492e2
 
   markd:
     git: https://github.com/crimson-knight/markd.git

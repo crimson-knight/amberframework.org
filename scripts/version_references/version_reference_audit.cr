@@ -33,7 +33,7 @@ module VersionReferenceAudit
   # shape fails CI instead of passing this check silently. Crystal's own 1.x
   # releases and Amber 1.x are not tracked by the catalog and are not checked.
   SHAPE_BY_PROJECT = {
-    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+\z/,
+    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+(?:\.\d+)?\z/,
     "amber_cli"      => /\A2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/,
     "crystal_alpha"  => /\A\d+\.\d+\.\d+-incremental-\d+\z/,
     "minecart"       => /\A20\d\d\.\d+\.\d+\.\d+\z/,

@@ -2859,7 +2859,7 @@ pre {
 
 /* Section self-links: the target heading clears the sticky site nav, and the
    link shows on hover or keyboard focus (always, faintly, on touch screens). */
-:is(.docs-content, .post-article) :is(h2, h3, h4, h5, h6)[id] { scroll-margin-top: 96px; }
+:is(.docs-content, .post-article, .release-note-body) :is(h2, h3, h4, h5, h6)[id] { scroll-margin-top: 96px; }
 .heading-anchor {
   margin-left: 0.35em;
   color: var(--amber-700);
