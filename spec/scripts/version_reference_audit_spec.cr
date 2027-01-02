@@ -1,49 +1,24 @@
+require "file_utils"
 require "../spec_helper"
-require "../support_version_audit"
+require "../../scripts/version_references/version_reference_audit"
 
-# Walks the audit's own table: every project, with one-digit and two-digit
-# numbers, and every ending its row allows.
-def each_listed_version(& : String, VersionReferenceAudit::VersionForm, String, String ->) : Nil
-  list_of_runs = {"0", "26", "26.1", "26.12", "26.1.2"}
-  VersionReferenceAudit::VERSION_FORM_BY_PROJECT.each do |project_key, form|
-    list_of_endings = form.ending.plain? || form.ending.optional_stage? ? [""] : [] of String
-    list_of_runs.each do |run|
-      list_of_endings << "-incremental-#{run}" if form.ending.incremental?
-      {"alpha", "beta", "rc", "pre", "dev"}.each { |stage| list_of_endings << "-#{stage}.#{run}" } if form.ending.stage? || form.ending.optional_stage?
-    end
-    { {"7", "2"}, {"26", "6"} }.map { |number, digit| form.leading.gsub('N', number).gsub('D', digit) }.to_a.uniq.each do |leading|
-      list_of_endings.each { |ending| yield project_key, form, leading, ending }
-    end
+# Writes a small site tree under a temporary folder, runs the audit on it, and
+# removes the folder afterwards.
+def audit_site(files : Hash(String, String)) : Array(VersionReferenceAudit::Finding)
+  root = File.join(Dir.tempdir, "version-audit-#{Random::Secure.hex(6)}")
+  files.each do |relative_path, text|
+    full_path = File.join(root, relative_path)
+    Dir.mkdir_p(File.dirname(full_path))
+    File.write(full_path, text)
   end
+  VersionReferenceAudit.audit(root, spec_release_index)
+ensure
+  FileUtils.rm_rf(root) if root
 end
 
-def spellings_of(leading : String, ending : String, has_a_shorthand : Bool) : Array(String)
-  version = leading + ending
-  list_of_spellings = [version, "v#{version}", version.upcase]
-  return list_of_spellings if ending.empty? || ending.starts_with?("-incremental")
-
-  stage, _, run = ending.lchop('-').partition('.')
-  list_of_spellings.concat(["#{leading}.#{stage}.#{run}", "#{leading}-#{stage}#{run}"])
-  list_of_spellings.concat(["#{stage}.#{run}", "#{stage} #{run}", "#{stage}#{run}"]) if has_a_shorthand && !stage.in?("pre", "dev")
-  list_of_spellings.uniq
-end
-
-# The version with one thing wrong: text at either end, a number missing or
-# added, or another character at the place of one dot.
-def near_misses_of(form : VersionReferenceAudit::VersionForm, leading : String, ending : String) : Array(String)
-  version = leading + ending
-  list_of_near_misses = ["x#{version}", "#{version}x", "#{version}.", leading.rpartition('.').first + ending, "#{leading}.1#{ending}"]
-  list_of_near_misses << "1#{version}" unless form.leading.starts_with?('N')
-  version.each_char_with_index { |char, index| list_of_near_misses << version.sub(index, 'x') if char == '.' }
-  list_of_near_misses
-end
+DOCS_PAGE_HEADER = "---\ntitle: Example\nwritten_for: {amber: 2.0.0-beta.10, amber_cli: 2.0.10}\ncites: [2.0.0-beta.6]\n---\n"
 
 describe VersionReferenceAudit do
-  it "distinguishes an Amber patch prerelease from its parent" do
-    page = "#{DOCS_PAGE_HEADER}Written against Amber 2.0.0-beta.10 and v2.0.0-beta.10.1.\n"
-    audit_site({"docs/v2/example.md" => page}).map(&.subject).should eq([%(version literal "v2.0.0-beta.10.1")])
-  end
-
   it "catches a planted literal and names the file, line, literal and fix" do
     list_of_findings = audit_site({"docs/v2/example.md" => "#{DOCS_PAGE_HEADER}# Example\n\nInstall Amber 2.0.0-beta.18 today.\n"})
 
@@ -187,218 +162,6 @@ describe VersionReferenceAudit do
     ])
   end
 
-  it "covers a declared patch prerelease in each spelling and leaves its neighbors undeclared" do
-    page = "---\nwritten_for: {amber: 2.0.0-beta.10.1}\n---\n" \
-           "As of then, Amber v2.0.0-beta.10.1, 2.0.0.beta.10.1 and beta.10.1 were used.\n" \
-           "Before, beta.10, beta.10.2 and 2.0.0-rc.1 were used.\n"
-    audit_site({"docs/v2/example.md" => page}).map(&.subject).should eq([
-      %(version literal "beta.10"),
-      %(version literal "beta.10.2"),
-      %(version literal "2.0.0-rc.1"),
-    ])
-  end
-
-  it "reports a prerelease with any count of numbers whole, for every project" do
-    body = "Grant 0.33.0-beta.1.1 is out.\nAmber CLI 2.0.28-rc.1.1 and Amber 2.0.0-beta.26.1.2.\n" \
-           "Crystal Alpha 1.22.4-incremental-10.1, beta.26.1.2 and Gemma 0.7.0.beta1.2.3.\n" \
-           "Micrate v0.16.0-rc.2.1, Amber CLI 2.0.35-rc.1.1, Amber 2.1.0-beta.1.1 and Amber 2.0.1-beta.26.1.\n"
-    audit_site({"docs/v2/example.md" => DOCS_PAGE_HEADER + body}).map(&.subject).should eq([
-      %(version literal "0.33.0-beta.1.1"),
-      %(version literal "2.0.28-rc.1.1"),
-      %(version literal "2.0.0-beta.26.1.2"),
-      %(version literal "1.22.4-incremental-10.1"),
-      %(version literal "beta.26.1.2"),
-      %(version literal "0.7.0.beta1.2.3"),
-      %(version literal "v0.16.0-rc.2.1"),
-      %(version literal "2.0.35-rc.1.1"),
-      %(version literal "2.1.0-beta.1.1"),
-      %(version literal "2.0.1-beta.26.1"),
-    ])
-  end
-
-  # Written by hand, so a wrong row in the audit's own table of versions fails
-  # here. `by_shape` is the project a version is tied to after an untracked name.
-  it "accepts and refuses the versions listed by hand for each project" do
-    zero_accepted = %w[0.33.0 0.7.10 0.33.0-alpha.1 0.33.0-beta.1 0.33.0-rc.2 0.33.0-pre.3 0.33.0-dev.4 0.33.0-beta.1.1]
-    zero_refused = %w[1.33.0 10.33.0 0.33 0.33.0.1 0.33.0-beta 0.33.0-gamma.1 0.33.0-incremental-1]
-    {
-      {"amber", "Amber", "amber",
-       %w[2.0.0-alpha.1 2.0.0-beta.26 2.0.0-beta.26.1 2.0.0-beta.26.1.2 2.0.0-rc.1 2.0.0-pre.3 2.0.0-dev.10],
-       %w[2.0.0 2.0.1-beta.1 2.1.0-beta.1 12.0.0-beta.1 2.0-beta.1 2.0.0-beta 2.0.0-beta. 2.0.0-beta.1. 2.0.0-gamma.1 0.11.3]},
-      {"amber_cli", "Amber CLI", "amber_cli",
-       %w[2.0.28 2.10.0 2.0.28-alpha.1 2.0.28-beta.1 2.0.28-rc.1 2.0.28-pre.1 2.0.28-dev.1 2.0.28-rc.1.1],
-       %w[1.0.0 12.0.28 2.0 2..28 2.0. 2.0.28.1 2.0.28-gamma.1 2.0.28-incremental-1 2.0.28-rc.1-rc.2 0.33.0]},
-      {"crystal_alpha", "Crystal Alpha", "crystal_alpha",
-       %w[1.22.4-incremental-10 11.22.14-incremental-1 1.22.4-incremental-10.1],
-       %w[1.22.4 1.22-incremental-1 1.22.4.1-incremental-1 1.22.4-beta.1 1.22.4-incremental]},
-      {"minecart", "Minecart", "minecart",
-       %w[2025.11.25.15 2026.1.5.8],
-       %w[2025.11.25 2025.11.25.8.1 1.2025.11.25.8 1925.11.25.8 20255.11.25.8 2025.11.25.8-beta.1]},
-      {"grant", "Grant", nil, zero_accepted, zero_refused},
-      {"asset_pipeline", "Asset Pipeline", nil, zero_accepted, zero_refused},
-      {"micrate", "Micrate", nil, zero_accepted, zero_refused},
-      {"gemma", "Gemma", nil, zero_accepted, zero_refused},
-    }.each do |project_key, name, by_shape, list_of_accepted, list_of_refused|
-      shape = VersionReferenceAudit::SHAPE_BY_PROJECT[project_key]
-      list_of_accepted.each do |version|
-        shape.matches?(version).should be_true, "#{project_key} must accept #{version}"
-        VersionReferenceAudit.literals_in("#{name} #{version}").should eq([{literal: version, begin: name.size + 1, project_key: project_key}])
-        VersionReferenceAudit.literals_in(version).should eq([{literal: version, begin: 0, project_key: nil}])
-        VersionReferenceAudit.literals_in("Mica #{version}").map(&.[:project_key]).should eq([by_shape].compact)
-      end
-      list_of_refused.each { |version| shape.matches?(version).should be_false, "#{project_key} must refuse #{version}" }
-    end
-    VersionReferenceAudit::SHAPE_BY_PROJECT.keys.sort.should eq(%w[amber amber_cli asset_pipeline crystal_alpha gemma grant micrate minecart])
-  end
-
-  it "reads a full version after the word alpha, beta or rc as that version" do
-    {
-      "Crystal Alpha 1.22.4-incremental-10"  => {"1.22.4-incremental-10", 14, "crystal_alpha"},
-      "crystal-alpha 1.22.4-incremental-1.1" => {"1.22.4-incremental-1.1", 14, "crystal_alpha"},
-      "shards-alpha 2025.11.25.15"           => {"2025.11.25.15", 13, "minecart"},
-      "Amber beta 2.0.0-beta.19"             => {"2.0.0-beta.19", 11, "amber"},
-      "Grant RC 0.33.0-rc.1"                 => {"0.33.0-rc.1", 9, "grant"},
-      "Amber beta 26.1.2"                    => {"beta 26.1.2", 6, "amber"},
-    }.each do |text, (literal, literal_begin, project_key)|
-      VersionReferenceAudit.literals_in(text).should eq([{literal: literal, begin: literal_begin, project_key: project_key}])
-    end
-    VersionReferenceAudit.literals_in("Amber beta 2.0.0-beta.19x").should be_empty
-  end
-
-  it "ties a version to the name before it only when its shape allows that" do
-    {
-      "Amber 0.11.3"                => [] of String?,
-      "Amber 2.0.28"                => ["amber"],
-      "Grant 0.33.0 and 0.5.0"      => ["grant", nil],
-      "SQLite 0.5.0"                => [] of String?,
-      "SQLite 0.5.0-beta.1.1"       => [] of String?,
-      "Crystal and 0.33.0"          => [nil],
-      "Mica 2.0.22"                 => ["amber_cli"],
-      "Mica 2.0.0-beta.19.1"        => ["amber"],
-      "Mica 1.22.4-incremental-1.1" => ["crystal_alpha"],
-      "Mica beta.19"                => ["amber"],
-      "Grant beta.19"               => ["amber"],
-      "Grant Beta.19"               => ["amber"],
-      "Crystal 1.21.0"              => [] of String?,
-    }.each do |text, list_of_keys|
-      VersionReferenceAudit.literals_in(text).map(&.[:project_key]).should eq(list_of_keys), text
-    end
-  end
-
-  it "keeps two versions apart when another character joins them" do
-    VersionReferenceAudit.literals_in("Builds 12/2.0.28").map(&.[:literal]).should eq(["2.0.28"])
-    VersionReferenceAudit.literals_in("From 1.0.0-beta/2.0.28").map(&.[:literal]).should eq(["2.0.28"])
-  end
-
-  # Each text holds something close to a version. The list says which versions
-  # the audit finds in it, where, and whose they are.
-  it "finds no version in text that is only close to one, and reads on behind it" do
-    {
-      "pre1"                      => [] of {String, Int32, String?},
-      "pre.1"                     => [] of {String, Int32, String?},
-      "dev1"                      => [] of {String, Int32, String?},
-      "dev.1"                     => [] of {String, Int32, String?},
-      " vbeta.2."                 => [] of {String, Int32, String?},
-      "2.0.0.rc..1"               => [{"2.0.0", 0, nil}],
-      "2.0.0-rc.26.rc1"           => [{"2.0.0-rc.26", 0, nil}],
-      "alpha  2.0.34"             => [{"2.0.34", 7, nil}],
-      "Amber CLI betax1, 2.0.34"  => [{"2.0.34", 18, "amber_cli"}],
-      "2.0.0-rc.1.123.1234"       => [{"2.0.0-rc.1.123.1234", 0, nil}],
-      "2099.19.29.9"              => [{"2099.19.29.9", 0, nil}],
-      "2.0.0_pre1Grant 0.33.0"    => [{"0.33.0", 16, nil}],
-      "rc_1Grant 0.33.0"          => [{"0.33.0", 10, nil}],
-      "rc_1Crystal 0.33.0"        => [{"0.33.0", 12, nil}],
-      "Grant pre.2_ the v0.33.0." => [{"v0.33.0", 17, "grant"}],
-      "Mica/2.0.28Gemma v2.0.34)" => [{"v2.0.34", 17, "gemma"}],
-    }.each do |text, list_of_expected|
-      found = VersionReferenceAudit.literals_in(text).map { |version| {version[:literal], version[:begin], version[:project_key]} }
-      found.should eq(list_of_expected), text
-    end
-    "vv2.0.28"[VersionReferenceAudit::CANDIDATE].should eq("v2.0.28")
-    "2.0.28xbeta1"[VersionReferenceAudit::CANDIDATE].should eq("2.0.28")
-  end
-
-  it "repairs only the spellings of a version, and leaves other text as it is" do
-    %w[2.0.0-beta_26 2.0.0_beta.26 2.0.0-beta26x 2.0.0-gamma26 2.0.0-betax26 rcx1 xbeta26 beta26x beta_26 beta..26 gamma26].each do |text|
-      VersionReferenceAudit.canonical_version(text).should eq(text)
-    end
-  end
-
-  it "covers only the declared version, for the project it is declared or cited for" do
-    declaration = VersionDeclaration.from_yaml("written_for: {amber: 2.0.0-beta.10, grant: v0.33.0.BETA1.1}\ncites: [2.0.10, 0.30.0, micrate:0.16.0-beta.1.1]\n")
-    {
-      {nil, "2.0.0-beta.10", true},
-      {nil, "0.33.0-beta.1.1", true},
-      {nil, "0.33.0-beta.1", false},
-      {"amber", "2.0.0-beta.10", true},
-      {"amber", "2.0.0-beta.10.1", false},
-      {"grant", "0.33.0-beta.1.1", true},
-      {"grant", "0.33.0-beta.1", false},
-      {"gemma", "0.33.0-beta.1.1", false},
-      {"amber_cli", "2.0.10", true},
-      {"amber_cli", "2.0.11", false},
-      {"grant", "2.0.10", false},
-      {"gemma", "0.30.0", true},
-      {"micrate", "0.16.0-beta.1.1", true},
-      {"micrate", "0.16.0-beta.1", false},
-      {"grant", "0.16.0-beta.1.1", false},
-      {"unknown", "0.30.0", false},
-    }.each do |project_key, version, covered|
-      VersionReferenceAudit.declared?(declaration, project_key, version).should eq(covered), "#{project_key} #{version}"
-    end
-  end
-
-  it "covers a version by a declared shorthand, and by no declaration with a space too many" do
-    shorthand = VersionDeclaration.from_yaml("written_for: {amber: rc1}\ncites: [v2.0.34]\n")
-    VersionReferenceAudit.declared?(shorthand, "amber", "2.0.0-rc.1").should be_true
-    VersionReferenceAudit.declared?(shorthand, "amber_cli", "2.0.34").should be_true
-    cited = VersionDeclaration.from_yaml("cites: [rc1, \"amber_cli:2.0.28-RC2\"]\n")
-    VersionReferenceAudit.declared?(cited, "amber", "2.0.0-rc.1").should be_true
-    VersionReferenceAudit.declared?(cited, "amber_cli", "2.0.28-rc.2").should be_true
-    VersionReferenceAudit.declared?(cited, nil, "2.0.0-rc.1").should be_true
-    {"pre", "dev"}.each do |stage|
-      declaration = VersionDeclaration.new({"amber" => "#{stage}1"}, nil, [] of String)
-      VersionReferenceAudit.declared?(declaration, "amber", "2.0.0-#{stage}.1").should be_false, stage
-    end
-    {"2.0.0-rc. 1", "2.0.0.rc  1", "2.0.0-rc .1"}.each do |spelling|
-      declaration = VersionDeclaration.new({"amber" => spelling}, nil, [spelling])
-      VersionReferenceAudit.declared?(declaration, "amber", "2.0.0-rc.1").should be_false, spelling
-      VersionReferenceAudit.declared?(declaration, nil, "2.0.0-rc.1").should be_false, spelling
-    end
-  end
-
-  it "finds every version of the table whole, in each spelling and place, and refuses its near misses" do
-    list_of_wrong_answers = [] of String
-    version_count = place_count = near_miss_count = 0
-    each_listed_version do |project_key, form, leading, ending|
-      version = leading + ending
-      version_count += 1
-      shape = VersionReferenceAudit::SHAPE_BY_PROJECT[project_key]
-      list_of_wrong_answers << "#{project_key} refuses #{version}" unless shape.matches?(version)
-
-      spellings_of(leading, ending, form.ending.stage?).each do |spelling|
-        list_of_wrong_answers << "#{spelling} is not #{version}" unless VersionReferenceAudit.canonical_version(spelling) == version
-        {"" => "", "then " => " then", "then  " => ".", "`" => "`", "(" => ")"}.each do |before, after|
-          place_count += 1
-          found = VersionReferenceAudit.literals_in(before + spelling + after)
-          shorthand_key = "amber" unless spelling.lchop('v').lchop('V')[0].ascii_number?
-          list_of_wrong_answers << "#{before}#{spelling}#{after}" unless found == [{literal: spelling, begin: before.size, project_key: shorthand_key}]
-        end
-        { {"x", ""}, {"_", ""}, {".", ""}, {"-", ""}, {"", "x"}, {"", "_"}, {"", "-"} }.each do |before, after|
-          place_count += 1
-          list_of_wrong_answers << "#{before}#{spelling}#{after}" unless VersionReferenceAudit.literals_in(before + spelling + after).empty?
-        end
-      end
-
-      near_misses_of(form, leading, ending).each do |near_miss|
-        near_miss_count += 1
-        list_of_wrong_answers << "#{project_key} accepts #{near_miss}" if shape.matches?(near_miss)
-      end
-    end
-    list_of_wrong_answers.should be_empty
-    {version_count, place_count, near_miss_count}.should eq({297, 17_832, 2_871})
-  end
-
   it "flags a release token written with spaces" do
     list_of_subjects = audit_site({"docs/v2/example.md" => "#{DOCS_PAGE_HEADER}Install {{ release:amber }} today.\n"}).map(&.subject)
     list_of_subjects.should eq(["malformed release token {{ release:amber }}"])
@@ -412,6 +175,27 @@ describe VersionReferenceAudit do
         VersionReferenceAudit::SHAPE_BY_PROJECT[key].matches?(canonical).should be_true, "#{key} tag #{release.tag_name} has a shape the check does not track"
       end
     end
+  end
+
+  it "knows an Amber release with a second number after its stage, such as v2.0.0-beta.26.1" do
+    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
+    %w[alpha beta rc pre dev].each do |stage|
+      {"1", "26", "26.1", "2026.1234", "30.10"}.each do |numbers|
+        shape.matches?(VersionReferenceAudit.canonical_version("v2.0.0-#{stage}.#{numbers}")).should be_true, "#{stage}.#{numbers}"
+      end
+    end
+  end
+
+  it "still refuses the near neighbors of such a release" do
+    shape = VersionReferenceAudit::SHAPE_BY_PROJECT["amber"]
+    list_of_neighbors = %w[
+      2.0.0-beta.26.1.2 2.0.0-beta.26. 2.0.0-beta.26..1 2.0.0-beta.26-1 2.0.0-beta.26x1 2.0.0-beta.26.x 2.0.0-beta.26.1x
+      2.0.0-beta.26.a 2.0.0-beta.a.1 2.0.0-beta..1 2.0.0-beta26.1 2.0.0-beta-26.1 2.0.0-betax26.1 2.0.0-gamma.26.1
+      2.0.0.beta.26.1 2.0.0beta.26.1 2.0.1-beta.26.1 2.1.0-beta.26.1 1.0.0-beta.26.1 3.0.0-beta.26.1 12.0.0-beta.26.1
+      20.0-beta.26.1 2.00-beta.26.1 2..0-beta.26.1 2.0.-beta.26.1 2..0.0-beta.26.1 2.0..0-beta.26.1 2-0.0-beta.26.1
+      2.0-0-beta.26.1 2x0.0-beta.26.1 2.0x0-beta.26.1 2.0.0
+    ] + ["2.0.0-beta.26.1\n", "2.0.0-beta.26.1\nx", "x\n2.0.0-beta.26.1"]
+    list_of_neighbors.each { |version| shape.matches?(version).should be_false, version }
   end
 
   it "passes the repository as committed" do

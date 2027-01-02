@@ -50,7 +50,7 @@ module SiteReleases
     raise "Cannot locate starter section in #{path}" unless start
     body = updated[start..]
     cli = versions.fetch("amber_cli")
-    body.gsub!(/(CLI `?|amber_cli\/blob\/v)2\.\d+\.\d+/) { "#{$1}#{cli}" }
+    body.gsub!(/(CLI `?|amber_cli\/blob\/v|docs\/releases\/)2\.\d+\.\d+/) { "#{$1}#{cli}" }
     {"Amber" => "amber", "Grant" => "grant", "asset_pipeline" => "asset_pipeline", "Asset Pipeline" => "asset_pipeline"}.each do |label, key|
       body.gsub!(/(#{label} `)\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?`/) { "#{$1}#{targets[key]}`" }
     end

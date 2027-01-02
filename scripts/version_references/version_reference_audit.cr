@@ -16,68 +16,32 @@ module VersionReferenceAudit
   EXCEPTIONS_PATH   = "scripts/version_literal_exceptions.yml"
   DECLARATIONS_PATH = "scripts/version_declarations.yml"
 
-  # The words of a prerelease, and the numbers after one: one or more, joined by
-  # dots. Every number after the word belongs to the version.
-  STAGES           = "alpha|beta|rc|pre|dev"
-  SHORTHAND_STAGES = "alpha|beta|rc"
-  NUMBERS          = "\\d+(?:\\.\\d+)*"
-
-  # What stands after the leading numbers of a project's versions.
-  enum VersionEnding
-    Plain
-    OptionalStage
-    Stage
-    Incremental
-
-    def pattern : String
-      stage = "-(?:#{STAGES})\\.#{NUMBERS}"
-      case self
-      in .plain?          then ""
-      in .optional_stage? then "(?:#{stage})?"
-      in .stage?          then stage
-      in .incremental?    then "-incremental-#{NUMBERS}"
-      end
-    end
-  end
-
-  # The versions of one project: its leading numbers, where N is any number and
-  # D one digit, and the ending. `own_shape` is false when several projects
-  # share the shape, so only a name can say whose version it is.
-  record VersionForm, leading : String, ending : VersionEnding, own_shape : Bool = true do
-    def shape : Regex
-      /\A#{Regex.escape(leading).gsub('N', "\\d+").gsub('D', "\\d")}#{ending.pattern}\z/
-    end
-  end
-
-  # The one place that says which versions each project in the release catalog
-  # has. The search and the spelling repair below use the same words and numbers,
-  # and the spec walks every row. It also checks every tag in
-  # config/github_releases.json against its project's row, so a new tag shape
-  # fails CI instead of passing this check silently. Crystal's own 1.x releases
-  # and Amber 1.x are not tracked by the catalog and are not checked.
-  VERSION_FORM_BY_PROJECT = {
-    "amber"          => VersionForm.new("2.0.0", :stage),
-    "amber_cli"      => VersionForm.new("2.N.N", :optional_stage),
-    "crystal_alpha"  => VersionForm.new("N.N.N", :incremental),
-    "minecart"       => VersionForm.new("20DD.N.N.N", :plain),
-    "grant"          => VersionForm.new("0.N.N", :optional_stage, own_shape: false),
-    "asset_pipeline" => VersionForm.new("0.N.N", :optional_stage, own_shape: false),
-    "micrate"        => VersionForm.new("0.N.N", :optional_stage, own_shape: false),
-    "gemma"          => VersionForm.new("0.N.N", :optional_stage, own_shape: false),
-  }
-
-  # Applied to the canonical spelling (see `canonical_version`).
-  SHAPE_BY_PROJECT = VERSION_FORM_BY_PROJECT.transform_values(&.shape)
-
   # A version-shaped run of text, in any case and in the spellings people
   # type: "2.0.0-beta.19", "v2.0.0-BETA.19", "2.0.0.beta.19", "2.0.0-beta19",
   # "Beta.19". Boundaries are checked in code so the pattern stays free of
   # lookaround (the Mica regex engine has none).
-  ANY_ENDING = "(?:[-.](?:#{STAGES})\\.?#{NUMBERS}|-incremental-#{NUMBERS})?"
-  CANDIDATE  = /(?:v?\d+\.|(?:#{SHORTHAND_STAGES})[. ]?)#{NUMBERS}#{ANY_ENDING}/i
+  CANDIDATE = /v?\d+(?:\.\d+)+(?:[-.](?:alpha|beta|rc|pre|dev)\.?\d+|-incremental-\d+)?|(?:alpha|beta|rc)[. ]?\d+/i
 
-  PRERELEASE_SUFFIX = /[-.](#{STAGES})[. ]?(#{NUMBERS})\z/
-  SHORTHAND         = /\A(?:#{SHORTHAND_STAGES})[. ]?#{NUMBERS}\z/
+  PRERELEASE_SUFFIX = /[-.](alpha|beta|rc|pre|dev)\.?(\d+)\z/
+  SHORTHAND         = /\A(?:alpha|beta|rc)[. ]?\d+\z/
+
+  ZERO_SHAPE = /\A0\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/
+
+  # The version shape of each project in the release catalog, applied to the
+  # canonical spelling (see `canonical_version`). A spec checks every tag in
+  # config/github_releases.json against its project's shape, so a new tag
+  # shape fails CI instead of passing this check silently. Crystal's own 1.x
+  # releases and Amber 1.x are not tracked by the catalog and are not checked.
+  SHAPE_BY_PROJECT = {
+    "amber"          => /\A2\.0\.0-(?:alpha|beta|rc|pre|dev)\.\d+(?:\.\d+)?\z/,
+    "amber_cli"      => /\A2\.\d+\.\d+(?:-(?:alpha|beta|rc|pre|dev)\.\d+)?\z/,
+    "crystal_alpha"  => /\A\d+\.\d+\.\d+-incremental-\d+\z/,
+    "minecart"       => /\A20\d\d\.\d+\.\d+\.\d+\z/,
+    "grant"          => ZERO_SHAPE,
+    "asset_pipeline" => ZERO_SHAPE,
+    "micrate"        => ZERO_SHAPE,
+    "gemma"          => ZERO_SHAPE,
+  }
 
   # Project names that tie a version to a project: the last name before a
   # version on its line (after any earlier version) says whose version it is.
@@ -261,13 +225,6 @@ module VersionReferenceAudit
       literal = candidate_match[0]
       literal_begin = candidate_match.begin
       literal_end = candidate_match.end
-      # "Crystal Alpha 1.22.4-incremental-10" and "the beta 2.0.0-beta.10" name
-      # the full version after the word, not a shorthand.
-      stage_word, _, full_version = literal.partition(' ')
-      if tracked?(full_version)
-        literal = full_version
-        literal_begin += stage_word.size + 1
-      end
       standalone = standalone?(line, literal_begin, literal_end)
       if standalone && tracked?(literal)
         # "beta.N" on its own is always Amber's shorthand; a full version is
@@ -279,7 +236,7 @@ module VersionReferenceAudit
                         project_for_literal(line[segment_begin...literal_begin], canonical)
                       end
         # Amber 0.x (2017-2018) is older than anything the catalog tracks.
-        project_key = UNTRACKED_PROJECT if project_key == "amber" && project_by_shape(canonical).nil?
+        project_key = UNTRACKED_PROJECT if project_key == "amber" && ZERO_SHAPE.matches?(canonical)
         list_of_literals << {literal: literal, begin: literal_begin, project_key: project_key} unless project_key == UNTRACKED_PROJECT
       end
       segment_begin = literal_end
@@ -295,13 +252,16 @@ module VersionReferenceAudit
   # "v2.0.0-BETA.10", "2.0.0.beta.10" and "beta.10" => "2.0.0-beta.10";
   # "v0.30.0" => "0.30.0".
   def canonical_version(literal : String) : String
-    literal.downcase.lchop('v').sub(SHORTHAND, "2.0.0-\\0").sub(PRERELEASE_SUFFIX, "-\\1.\\2")
+    version = literal.downcase.lchop('v')
+    return "2.0.0-#{version.sub(/[. ]?(\d+)\z/) { |_, number_match| ".#{number_match[1]}" }}" if SHORTHAND.matches?(version)
+
+    version.sub(PRERELEASE_SUFFIX) { |_, suffix_match| "-#{suffix_match[1]}.#{suffix_match[2]}" }
   end
 
   # The project whose version shape is unambiguous; nil for 0.x.y, which
   # Grant, Asset Pipeline, Micrate and Gemma share.
   def project_by_shape(canonical : String) : String?
-    VERSION_FORM_BY_PROJECT.keys.find { |key| VERSION_FORM_BY_PROJECT[key].own_shape && SHAPE_BY_PROJECT[key].matches?(canonical) }
+    {"amber", "amber_cli", "crystal_alpha", "minecart"}.find { |key| SHAPE_BY_PROJECT[key].matches?(canonical) }
   end
 
   # Whether the declaration covers this version for this project. A version
@@ -321,7 +281,7 @@ module VersionReferenceAudit
       if cited_project = cited.project_key
         cited_project == project_key
       else
-        SHAPE_BY_PROJECT[project_key]?.try(&.matches?(canonical))
+        SHAPE_BY_PROJECT[project_key]?.try(&.matches?(canonical)) || false
       end
     end
   end
@@ -503,11 +463,9 @@ module VersionReferenceAudit
   private def project_for_literal(text_before : String, canonical : String) : String?
     named_project = project_named_before(text_before)
     return named_project unless named_project == UNTRACKED_PROJECT
+    return UNTRACKED_PROJECT if ZERO_SHAPE.matches?(canonical) && untracked_name_right_before?(text_before)
 
-    project_key = project_by_shape(canonical)
-    return UNTRACKED_PROJECT if project_key.nil? && untracked_name_right_before?(text_before)
-
-    project_key
+    project_by_shape(canonical)
   end
 
   private def untracked_name_right_before?(text_before : String) : Bool

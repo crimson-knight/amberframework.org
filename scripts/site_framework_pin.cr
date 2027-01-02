@@ -21,6 +21,8 @@ module SiteFrameworkPin
   private def self.reviewed_files?(root : String) : Bool
     manifest = File.join(root, "shard.yml")
     lock = File.join(root, "shard.lock")
+    return false unless File.file?(manifest) && File.file?(lock)
+
     reviewed?(File.read(manifest), File.read(lock))
   rescue IO::Error
     false
@@ -45,7 +47,7 @@ module SiteFrameworkPin
   private def self.selection(source : String, section : String) : Hash(String, String)?
     documents = YAML::Nodes.parse_all(source)
     return unless documents.size == 1
-    root = documents.first.nodes.first
+    root = documents.first.nodes.first? || return
     entries = mapping(root) || return
     collection = entries[section]? || return
     dependencies = mapping(collection) || return

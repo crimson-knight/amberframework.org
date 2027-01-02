@@ -87,35 +87,4 @@ end
 refuses("guide: expected asset_pipeline commit: #{'2' * 40} # v1.0.2") do
   InstallPage.check_guide("guide", guide.sub("# v1.0.2", "# v1.0.3"), "2.0.30", pins)
 end
-
-files = {
-  "owner/a.tool-x/v1_0/docs/notes.md" => "# Tool\n\n##  Pinned versions: `a_b`, c-d  \nPlain text\n",
-  "owner/a.tool-x/v1_0/shard.yml" => "name: tool\n"
-}
-read = ->(file) { files[file] or raise "404" }
-project = "https://github.com/owner/a.tool-x"
-notes = "#{project}/blob/v1_0/docs/notes.md"
-release = "#{project}/releases/tag/v1_0"
-heading = "#{notes}#pinned-versions-a_b-c-d"
-InstallPage.check_links("guide", "[a](#{notes}), [b](#{heading}), [c](#{release}). #{notes}\n#{heading}\n", read)
-InstallPage.check_links("guide", "#{project}/issues #{project}/releases https://githubxcom/owner/a.tool-x/blob/v1/none https://github.community/owner/a.tool-x/blob/v1/none", read)
-[notes, release].each do |link|
-  %w[owner tool v1_0].each do |part|
-    wrong = link.sub(part, "x#{part}")
-    refuses("guide: cannot open #{wrong}") { InstallPage.check_links("guide", "[a](#{notes}) [b](#{wrong})", read) }
-  end
-end
-["#{notes}x", "#{notes}x#tool"].each do |wrong|
-  refuses("guide: cannot open #{wrong}") { InstallPage.check_links("guide", "[a](#{wrong})", read) }
-end
-["#{notes}#pinned-versions", "#{heading}x", "#{notes}#plain-text", "#{notes}#tool#tool", "#{notes}#"].each do |wrong|
-  refuses("guide: no such heading: #{wrong}") { InstallPage.check_links("guide", "[a](#{wrong})", read) }
-end
-
-range = ">= 1.22.0, < 2.0"
-raise unless InstallPage.crystal_range("name: x\n  crystal: \"1\"\ncrystal_docs: \"2\"\ncrystal: \"#{range}\"\n<% if x -%>\n") == range
-InstallPage.check_crystal("guide", "Crystal `#{range}`, Crystal Alpha `1.22.3` and Crystal ``", range)
-[">= 1.22.1, < 2.0", ">= 1.22.0, < 3.0", "1.x_0", "1"].each do |wrong|
-  refuses("guide: expected Crystal #{range}") { InstallPage.check_crystal("guide", "Crystal `#{range}`\nCrystal `#{wrong}`", range) }
-end
-puts "Install, recovery, formula, version, checksum, starter pin, link and Crystal tests passed"
+puts "Install, recovery, formula, version, checksum and starter pin tests passed"

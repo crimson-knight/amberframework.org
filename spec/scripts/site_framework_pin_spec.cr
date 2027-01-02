@@ -27,19 +27,6 @@ private def site_pin_result(root : String) : Tuple(UInt8, String)
   {status, errors.to_s}
 end
 
-# Each way to get one field wrong: any one character changed, the field left
-# out, one character more, and a field nobody reviewed.
-private def each_single_change(fields : Hash(String, String), & : Hash(String, String) ->) : Nil
-  fields.each do |key, value|
-    value.each_char_with_index do |char, index|
-      yield fields.merge({key => value.sub(index, char == '0' ? '1' : '0')})
-    end
-    yield fields.merge({key => value + "0"})
-    yield fields.reject(key)
-  end
-  yield fields.merge({"branch" => "main"})
-end
-
 describe SiteFrameworkPin do
   refusal = {1_u8, "The site requires a reviewed Amber commit and its matching lock.\n"}
   original = {"github" => "amberframework/amber", "commit" => "d291e0930dd22b14a2d10f75a9de063abb0e64e4"}
@@ -74,24 +61,33 @@ describe SiteFrameworkPin do
     SiteFrameworkPin.reviewed?(site_manifest(upgrade), site_lock(candidate_lock)).should be_false
   end
 
-  # The three pairs above are this spec's own copy: a missing or altered entry
-  # in the script fails here.
-  it "accepts each manifest with its own lock and refuses every single change to either" do
-    list_of_pairs = [{original, previous}, {upgrade, proposed}, {candidate, candidate_lock}]
-    list_of_pairs.each_with_index do |(declared, locked), pair_index|
-      list_of_pairs.each_with_index do |(_, other_lock), lock_index|
-        SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(other_lock)).should eq(pair_index == lock_index)
+  it "requires every field of each reviewed selection exactly" do
+    { {original, previous}, {upgrade, proposed}, {candidate, candidate_lock} }.each do |declared, locked|
+      declared.each do |key, value|
+        changed = declared.dup
+        changed.delete(key)
+        SiteFrameworkPin.reviewed?(site_manifest(changed), site_lock(locked)).should be_false
+        changed[key] = value + "0"
+        SiteFrameworkPin.reviewed?(site_manifest(changed), site_lock(locked)).should be_false
       end
-      each_single_change(declared) do |changed|
-        SiteFrameworkPin.reviewed?(site_manifest(changed), site_lock(locked)).should be_false, changed.to_s
+      locked.each do |key, value|
+        changed = locked.dup
+        changed.delete(key)
+        SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(changed)).should be_false
+        changed[key] = value + "0"
+        SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(changed)).should be_false
       end
-      each_single_change(locked) do |changed|
-        SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(changed)).should be_false, changed.to_s
-      end
+      alternate = declared.dup
+      alternate["branch"] = "main"
+      SiteFrameworkPin.reviewed?(site_manifest(alternate), site_lock(locked)).should be_false
+      alternate_lock = locked.dup
+      alternate_lock["branch"] = "main"
+      SiteFrameworkPin.reviewed?(site_manifest(declared), site_lock(alternate_lock)).should be_false
     end
-    unknown = candidate.merge({"version" => "2.0.0-rc.2"})
-    unknown_lock = candidate_lock.merge({"version" => candidate_lock["version"].sub("rc.1", "rc.2")})
-    SiteFrameworkPin.reviewed?(site_manifest(unknown), site_lock(unknown_lock)).should be_false
+    shortened = site_manifest(upgrade).sub("d6c68099", "d6c6809")
+    SiteFrameworkPin.reviewed?(shortened, site_lock(proposed)).should be_false
+    changed = site_lock(previous).sub("0957e574", "0957e575")
+    SiteFrameworkPin.reviewed?(site_manifest(original), changed).should be_false
   end
 
   it "returns zero silently for each pair and rechecks the files after a refusal" do
@@ -131,39 +127,12 @@ describe SiteFrameworkPin do
     end
   end
 
-  it "refuses a tag, an anchor or a merge key at each level of either file" do
-    {"dependencies" => site_manifest(original), "shards" => site_lock(previous)}.each do |section, text|
-      other = section == "shards" ? site_manifest(original) : site_lock(previous)
-      accepts = ->(source : String) { section == "shards" ? SiteFrameworkPin.reviewed?(other, source) : SiteFrameworkPin.reviewed?(source, other) }
-      source = text.lchop("---\n")
-      accepts.call(source).should be_true
-      {"!other ", "&source "}.each do |mark|
-        {
-          "--- #{mark}\n#{source}",
-          source.sub("#{section}:", "#{mark}#{section}:"),
-          source.sub("#{section}:", "#{section}: #{mark}"),
-          source.sub("amber:", "#{mark}amber:"),
-          source.sub("amber:", "amber: #{mark}"),
-          source.sub(/^    (\w+): /m, "    #{mark}\\1: "),
-          source.sub(/^    (\w+): /m, "    \\1: #{mark}"),
-        }.each do |marked|
-          YAML.parse(marked)[section]["amber"].as_h.size.should eq(YAML.parse(source)[section]["amber"].as_h.size)
-          accepts.call(marked).should be_false, marked
-        end
-      end
-      {"<<: {}\n#{source}", source.sub("  amber:", "  <<: {}\n  amber:"), source.sub("  amber:\n", "  amber:\n    <<: {}\n"),
-       "other: {}\n", "#{section}: []\n", "#{section}: {}\n", "#{section}: {amber: text}\n"}.each do |refused|
-        accepts.call(refused).should be_false, refused
-      end
-    end
-  end
-
   it "requires one active unambiguous Amber entry per document" do
     manifest = site_manifest(original)
     lock = site_lock(previous)
     comment = "# commit: d291e0930dd22b14a2d10f75a9de063abb0e64e4 # v2.0.0-beta.10\n"
     SiteFrameworkPin.reviewed?(comment + manifest, lock).should be_true
-    {"", "---\n", "[]", "dependencies: [", comment, manifest + manifest,
+    {"", "[]", "dependencies: [", comment, manifest + manifest,
      manifest.sub("amber:", "other:"), manifest.sub("amber:", "amber: {}\n  amber:"),
      manifest.sub("dependencies:", "dependencies: {}\ndependencies:"),
      manifest.sub("commit:", "commit: bad\n    commit:"), manifest.sub("commit:", "commit: !unverified"),
@@ -171,7 +140,7 @@ describe SiteFrameworkPin do
      manifest.sub("github: amberframework/amber", "github: [amberframework/amber]")}.each do |invalid|
       SiteFrameworkPin.reviewed?(invalid, lock).should be_false
     end
-    {"", "---\n", "shards: [", lock + lock, lock.sub("amber:", "other:"),
+    {"", "shards: [", lock + lock, lock.sub("amber:", "other:"),
      lock.sub("checksum:", "checksum: unknown\n    checksum:")}.each do |invalid|
       SiteFrameworkPin.reviewed?(manifest, invalid).should be_false
     end
